@@ -82,6 +82,7 @@
 - **槽位挂点变换**：挂载单品到 `IFAK` 的 `slot_1_pos`..`slot_4_pos` 时，统一缩放 **`0.42f`** 并以单品中心 `[0, 3.6, 0]` 对齐挂点枢轴，同时跳过单品自带的 `left_hand` / `right_hand` 骨骼。
 - **半透明材质**：`painkillers.png`（铝塑药泡）与 `family_medbox.png`（水蓝半透明顶盖）含 RGBA 半透明 Alpha，渲染器务必返回 **`RenderType.entityTranslucent(texture)`**。
 - **GUI 图标防发糊**：背包 1×1 小格优先用 `icons/*_64.png`，多格大件优先用 `icons/*_128.png`（均为统一左向微侧 22° 模型直出高清 PNG）；手持/穿戴/地面摆放用 3D 模型。
+- **光影 LabPBR 1.3 材质直连**：`杂物箱`（全部 4 套皮肤）与 `金属重型医疗箱` 均已配套生成 **`<name>_s.png`**（金属/黄金/玻璃/皮革/哑光精准分通道，`A=255` 防意外发光）与 **`<name>_n.png`**（法线+AO+高度）。导入 `src/main/resources/assets/<modid>/textures/.../` 时，**务必把 `_s.png` 和 `_n.png` 原样放在对应主贴图同目录下**，玩家开启 Iris / Complementary / Photon / BSL 光影的 LabPBR 后即可原生呈现真实金属反射与皮革法线立体光影！
 - **不要直接 K 帧/改写 `*_pos` 锚点**：所有手臂与槽位动画均作用于父级 `left_hand` / `right_hand` / `slot_K`，`*_pos` 仅作纯替换/挂载点。
 
 ---
