@@ -36,7 +36,8 @@ def inventory_icon(source, name, base=None):
     copy(source / (name + "_64.png"), assets / "textures/item" / (name + ".png"))
     icon = {"parent": "minecraft:item/generated", "textures": {"layer0": "fieldkit:item/" + name}}
     if base is None:
-        model = icon
+        model = {"loader": "neoforge:separate_transforms", "base": {"parent": "fieldkit:item/bedrock_display"},
+                 "perspectives": {"gui": icon}}
     else:
         model = {"loader": "neoforge:separate_transforms", "gui_light": "front",
                  "base": base, "perspectives": {"gui": icon}}
@@ -85,7 +86,7 @@ bench = next((root / "assets_src/tarkov-storage-models").rglob(name + ".geo.json
 geometry(bench / (name + ".geo.json"), name)
 textures(bench, name)
 inventory_icon(bench / "icons", name)
-write(assets / "models/block" / (name + ".json"), {"textures": {"particle": "fieldkit:equipment/" + name}})
+write(assets / "models/block" / (name + ".json"), {"textures": {"particle": "fieldkit:item/" + name}})
 write(assets / "blockstates" / (name + ".json"), {"variants": {"": {"model": "fieldkit:block/" + name}}})
 write(loot / (name + ".json"), {"type": "minecraft:block",
       "pools": [{"rolls": 1, "conditions": [{"condition": "minecraft:survives_explosion"}],

@@ -32,6 +32,7 @@ public final class FieldClient {
     static final ModConfigSpec.BooleanValue SMOOTH_BARS = OPTIONS.comment("Smooth inventory status-gauge changes.").define("smoothStatusBars", true);
     public FieldClient(IEventBus bus, ModContainer container) {
         container.registerConfig(ModConfig.Type.CLIENT, OPTIONS.build());
+        bus.addListener(EquipmentItemRenderer::register);
         bus.addListener(this::screens);
         bus.addListener(this::layers);
         bus.addListener((EntityRenderersEvent.RegisterRenderers event) ->
