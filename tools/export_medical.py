@@ -74,10 +74,13 @@ def mask(animations,name,bones):
 for ident in (pack_id,pill_id):
     is_pack=ident==pack_id
     model=pack if is_pack else pills
-    # TaCZ replaces hard-coded hand locator names with full-size player arms.
-    # These models already include the artist's animated gloves and sleeves.
+    # Keep the animated attachment points. The local player's renderer supplies the arms.
     for bone in model["minecraft:geometry"][0]["bones"]:
-        if bone["name"] in ("lefthand_pos","righthand_pos"): bone["name"]="glove_"+bone["name"]
+        for side in ("left", "right"):
+            locator = side + "hand_pos"
+            if bone["name"] in (locator, "dose_" + locator):
+                bone["name"] = bone["name"].replace(locator, side + "_wrist")
+                bone.pop("cubes", None)
     for node in ("idle_view","iron_view","refit_view"):
         model["minecraft:geometry"][0]["bones"].append({"name":node,"pivot":[0,8.8,-14.8] if is_pack else [0,7.6,-13.6],"rotation":[19.15 if is_pack else 17.10,180,0]})
     if is_pack:
