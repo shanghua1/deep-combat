@@ -20,6 +20,7 @@ public abstract class GearScreen<T extends GearMenu> extends AbstractContainerSc
     private boolean eatRelease;
     protected GearScreen(T menu, Inventory inventory, Component title) { super(menu, inventory, title); }
     protected boolean onPane(double x,double y) { return panes.at(x,y)!=null; }
+    public java.util.List<net.minecraft.client.renderer.Rect2i> extraAreas(){return panes.bounds();}
     public int paneLayerZ() { return panes.layerZ(); }
     @Override public void render(net.minecraft.client.gui.GuiGraphics g,int mx,int my,float delta) {
         panes.update();

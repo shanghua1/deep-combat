@@ -142,5 +142,6 @@
   "color.fieldkit.canvas_sack_snow": "Snow",
   "item.fieldkit.canvas_sack_night": "Canvas Bag",
   "block.fieldkit.canvas_sack_night": "Canvas Bag",
-  "color.fieldkit.canvas_sack_night": "Night"
+  "color.fieldkit.canvas_sack_night": "Night",
+  "screen.fieldkit.creative_palette": "Creative Inventory"
 }

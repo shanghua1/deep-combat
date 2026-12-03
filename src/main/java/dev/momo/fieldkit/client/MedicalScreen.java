@@ -56,9 +56,11 @@ public final class MedicalScreen extends Screen {
     }
     @SubscribeEvent public static void tick(ClientTickEvent.Post e){
         var mc=Minecraft.getInstance();
+        var stack=hand();
+        var tag=MedicalActions.tag(stack);
+        int phase=stack.getItem() instanceof MedicalItem ? tag.getInt("med_phase") : 0;
+        updateTreatmentView(mc,phase);
         if(kit() && mc.screen==null) {
-            var tag=MedicalActions.tag(hand());
-            int phase=tag.getInt("med_phase");
             if(phase==MedicalActions.SELECT || phase==MedicalActions.LOAD)
                 mc.setScreen(new MedicalScreen(phase==MedicalActions.LOAD,tag.getInt("med_session")));
         }
@@ -70,22 +72,19 @@ public final class MedicalScreen extends Screen {
             e.setFOV(item.kit && (phase==0 || phase==MedicalActions.LOAD)?52:50);
         }
     }
-    private net.minecraft.client.CameraType savedCamera;
-    private boolean savedHideGui;
-    @Override protected void init() {
-        if(!loading && savedCamera==null){
-            savedCamera=minecraft.options.getCameraType();
-            savedHideGui=minecraft.options.hideGui;
-            minecraft.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
-            minecraft.options.hideGui=false;
+    private static net.minecraft.client.CameraType savedCamera;
+    private static boolean savedHideGui;
+    private static void updateTreatmentView(Minecraft mc,int phase) {
+        if(phase!=0 && phase!=MedicalActions.LOAD && savedCamera==null) {
+            savedCamera=mc.options.getCameraType();
+            savedHideGui=mc.options.hideGui;
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            mc.options.hideGui=false;
+        } else if((phase==0 || phase==MedicalActions.LOAD) && savedCamera!=null) {
+            mc.options.setCameraType(savedCamera);
+            mc.options.hideGui=savedHideGui;
+            savedCamera=null;
         }
-    }
-    @Override public void removed() {
-        if(savedCamera!=null){
-            minecraft.options.setCameraType(savedCamera);
-            minecraft.options.hideGui=savedHideGui;
-        }
-        super.removed();
     }
     @SubscribeEvent public static void camera(ViewportEvent.ComputeCameraAngles e){
         if(Minecraft.getInstance().screen instanceof MedicalScreen s && !s.loading){

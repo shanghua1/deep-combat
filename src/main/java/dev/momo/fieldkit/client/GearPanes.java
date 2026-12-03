@@ -56,6 +56,11 @@ final class GearPanes {
         }
         return null;
     }
+    java.util.List<net.minecraft.client.renderer.Rect2i> bounds(){
+        var result=new java.util.ArrayList<net.minecraft.client.renderer.Rect2i>();
+        for(var p:panes)result.add(new net.minecraft.client.renderer.Rect2i(p.x,p.y,p.width,p.height));
+        return result;
+    }
     void update() { sync(); }
     int layerZ() { return 220*panes.size(); }
     boolean closeTop() {

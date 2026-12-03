@@ -120,6 +120,18 @@ for ident in (pack_id,pill_id):
     glyph=Image.new("RGBA",(64,64),"white");glyph.putalpha(Image.open(icon).convert("RGBA").getchannel("A"))
     silhouette.paste(glyph,(64,0))
     silhouette.save(assets/"textures/medical"/(ident+"_hud.png"))
+    exterior = copy.deepcopy(model)
+    skeleton = exterior["minecraft:geometry"][0]
+    parts = {bone["name"]:bone for bone in skeleton["bones"]}
+    excluded = {"left_hand","right_hand","dose_mount",*(f"s{i}_mount" for i in range(1,5))}
+    def visible_outside(bone):
+        while bone is not None:
+            if bone["name"] in excluded:
+                return False
+            bone = parts.get(bone.get("parent"))
+        return True
+    skeleton["bones"] = [bone for bone in parts.values() if visible_outside(bone)]
+    write(assets/"geo_models/medical"/(ident+"_exterior.json"),exterior)
     write(assets/"geo_models/medical"/(ident+".json"),model)
     # GeckoLib wraps vectors in an object. TaCZ's Bedrock decoder reads the array itself.
     for animation in animations.values():

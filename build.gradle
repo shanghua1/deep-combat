@@ -2,7 +2,7 @@ plugins {
     id 'java'
     id 'net.neoforged.moddev' version '2.0.141'
 }
-version = '0.4.0'
+version = '0.4.1'
 group = 'dev.momo'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
@@ -10,6 +10,9 @@ repositories {
     maven { url = 'https://api.modrinth.com/maven'; content { includeGroup 'maven.modrinth' } }
 }
 dependencies {
+    def jeiApi = file('run/mods/jei-1.21.1-neoforge-19.64.0.455.jar')
+    if (jeiApi.exists()) compileOnly files(jeiApi)
+    else compileOnly 'maven.modrinth:jei:iv3KiVkE'
     def installed = file('run/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar')
     if (installed.exists()) compileOnly files(installed)
     else implementation 'maven.modrinth:timeless-and-classics-zero:tJiZL0He'

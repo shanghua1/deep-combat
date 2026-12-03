@@ -38,7 +38,47 @@ public final class FieldScreen extends GearScreen<FieldMenu> {
         super(menu, inventory, title);
         imageWidth = LoadoutLayout.WIDTH;
     }
+    private FloatingCreativeInventory creative;
+    private int creativeX(){return leftPos+(exteriorRings()?12:52);}
+    private boolean overCreativeButton(double x,double y){
+        return minecraft.player!=null && minecraft.player.isCreative() && x>=creativeX() && x<creativeX()+13 && y>=topPos+25 && y<topPos+38;
+    }
+    void closeCreative(){
+        if(creative==null)return;
+        var old=creative;creative=null;
+        old.removed();
+        if(minecraft.player!=null)minecraft.player.inventoryMenu.setCarried(ItemStack.EMPTY);
+    }
+    @Override public void removed(){closeCreative();super.removed();}
+    @Override protected void containerTick(){
+        super.containerTick();
+        if(creative!=null){
+            if(!minecraft.player.isCreative())closeCreative();
+            else creative.tick();
+        }
+    }
+    @Override public boolean keyReleased(int key,int scan,int mods){
+        return creative!=null ? creative.keyReleased(key,scan,mods) : super.keyReleased(key,scan,mods);
+    }
+    @Override public boolean charTyped(char ch,int modifiers){
+        return creative!=null ? creative.charTyped(ch,modifiers) : super.charTyped(ch,modifiers);
+    }
+    @Override public boolean keyPressed(int key,int scan,int mods){
+        if(creative==null)return super.keyPressed(key,scan,mods);
+        if(key==org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE){closeCreative();return true;}
+        var popup=creative;boolean used=popup.keyPressed(key,scan,mods);
+        if(creative!=null)popup.syncCursor();
+        return used;
+    }
+    @Override public void onClose(){if(creative!=null)closeCreative();else super.onClose();}
+    @Override public java.util.List<net.minecraft.client.renderer.Rect2i> extraAreas(){
+        var areas=super.extraAreas();
+        if(exteriorRings())areas.add(new net.minecraft.client.renderer.Rect2i(leftPos-54,topPos,54,160));
+        if(creative!=null)areas.add(creative.bounds());
+        return areas;
+    }
     @Override protected void init() {
+        closeCreative();
         imageHeight = Math.min(292, height - 8);
         super.init();
         scroll = Mth.clamp(scroll, 0, maxScroll());
@@ -85,7 +125,21 @@ public final class FieldScreen extends GearScreen<FieldMenu> {
     }
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         scroll = Mth.clamp(scroll, 0, maxScroll());
-        super.render(g, mouseX, mouseY, partialTick);
+        boolean covered=creative!=null && creative.contains(mouseX,mouseY);
+        super.render(g,covered?-9999:mouseX,covered?-9999:mouseY,partialTick);
+        if(minecraft.player!=null && minecraft.player.isCreative()){
+            int x=creativeX(),y=topPos+25;
+            g.pose().pushPose();g.pose().translate(0,0,130);
+            g.fill(x,y,x+13,y+13,overCreativeButton(mouseX,mouseY)?0xff93958a:0xff595b55);
+            g.pose().translate(x+1,y+1,0);g.pose().scale(.69F,.69F,1);
+            g.renderItem(net.minecraft.world.item.Items.CHEST.getDefaultInstance(),0,0);g.pose().popPose();
+        }
+        if(creative!=null){
+            g.pose().pushPose();g.pose().translate(0,0,Math.max(450,paneLayerZ()+280));
+            creative.render(g,mouseX,mouseY,partialTick);g.pose().popPose();return;
+        }
+        if(!onPane(mouseX,mouseY) && overCreativeButton(mouseX,mouseY))
+            g.renderTooltip(font,Component.translatable("screen.fieldkit.creative_palette"),mouseX,mouseY);
         renderTooltip(g, mouseX, mouseY);
         if (onPane(mouseX,mouseY)) return;
         if (minecraft.player != null && menu.getCarried().isEmpty()) {
@@ -287,6 +341,7 @@ public final class FieldScreen extends GearScreen<FieldMenu> {
         return relX >= box.x() && relX < box.x() + box.width() && relY >= top && relY < top + box.height();
     }
     @Override public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
+        if(creative!=null && creative.contains(x,y))return creative.mouseScrolled(x,y,horizontal,vertical);
         if (onPane(x,y)) return true;
         if (overViewport(x, y) && maxScroll() > 0 && vertical != 0) {
             scroll = Mth.clamp(scroll - vertical * 18.0, 0, maxScroll());
@@ -299,6 +354,15 @@ public final class FieldScreen extends GearScreen<FieldMenu> {
         if (travel > 0) scroll = Mth.clamp((screenY - topPos - 8 - thumbGrab) * maxScroll() / travel, 0, maxScroll());
     }
     @Override public boolean mouseClicked(double x, double y, int button) {
+        if(creative!=null){
+            var popup=creative;
+            if(popup.contains(x,y)){popup.mouseClicked(x,y,button);if(creative!=null)popup.syncCursor();return true;}
+            closeCreative();
+            if(overCreativeButton(x,y))return true;
+        }
+        if(!onPane(x,y) && button==0 && overCreativeButton(x,y)){
+            creative=FloatingCreativeInventory.open(this,minecraft);return true;
+        }
         if (!onPane(x,y) && button == 0 && maxScroll() > 0 && x >= leftPos + TRACK - 1 && x < leftPos + TRACK + 5
                 && y >= topPos + 8 && y < topPos + rightHeight() - 8) {
             double local = y - topPos - thumbTop();
@@ -309,10 +373,12 @@ public final class FieldScreen extends GearScreen<FieldMenu> {
         return super.mouseClicked(x, y, button);
     }
     @Override public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
+        if(creative!=null){creative.mouseDragged(x,y,button,dx,dy);creative.syncCursor();return true;}
         if (thumbGrab >= 0 && button == 0) { moveThumb(y); return true; }
         return super.mouseDragged(x, y, button, dx, dy);
     }
     @Override public boolean mouseReleased(double x, double y, int button) {
+        if(creative!=null){creative.mouseReleased(x,y,button);creative.syncCursor();return true;}
         if (thumbGrab >= 0 && button == 0) { thumbGrab = -1; return true; }
         return super.mouseReleased(x, y, button);
     }

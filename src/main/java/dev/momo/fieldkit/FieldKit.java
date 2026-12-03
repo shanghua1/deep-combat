@@ -136,6 +136,9 @@ public final class FieldKit {
         @Override public Type<Open> type() { return TYPE; }
     }
     private void network(RegisterPayloadHandlersEvent event) {
+        event.registrar("2").playToServer(dev.momo.fieldkit.menu.CreativeCursor.TYPE,dev.momo.fieldkit.menu.CreativeCursor.CODEC,(packet,ctx)->{
+            if(ctx.player() instanceof ServerPlayer player) packet.apply(player);
+        });
         event.registrar("2").playToServer(MedicalActions.Command.TYPE,MedicalActions.Command.CODEC,(message,ctx)->{
             if(ctx.player() instanceof ServerPlayer player) MedicalActions.command(player,message);
         });

@@ -25,6 +25,9 @@ public final class WornGearLayer extends RenderLayer<AbstractClientPlayer, Playe
         if (state.rig() && net.minecraft.core.registries.BuiltInRegistries.ITEM.get(state.rigId()) instanceof dev.momo.fieldkit.GearItem rig) {
             poses.pushPose();
             poses.scale(chestArmor ? 1.11F : 1F, 1F, chestArmor ? 1.25F : 1F);
+            float scale=rig.wornModelScale();
+            poses.translate(0,.35F*(1-scale),0);
+            poses.scale(scale,scale,scale);
             poses.translate(.5, .696, -.5);
             poses.scale(-1, -1, 1);
             renderer.renderSingleBlock(rig.getBlock().defaultBlockState(), poses, buffers, light, overlay);

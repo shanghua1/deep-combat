@@ -142,5 +142,6 @@
   "color.fieldkit.canvas_sack_snow": "雪地",
   "item.fieldkit.canvas_sack_night": "帆布包",
   "block.fieldkit.canvas_sack_night": "帆布包",
-  "color.fieldkit.canvas_sack_night": "夜色"
+  "color.fieldkit.canvas_sack_night": "夜色",
+  "screen.fieldkit.creative_palette": "创造物品栏"
 }

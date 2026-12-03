@@ -57,6 +57,9 @@ public final class GearItem extends BlockItem {
         this.height = compartments.stream().flatMapToInt(group -> group.shape().cells().stream()
             .mapToInt(cell -> group.top(cell) + group.pitch())).max().orElse(0);
     }
+    public float wornModelScale() {
+        return family!=null && family.key().equals("as_medical_rig") ? 1.08F : 1F;
+    }
     public int capacity() { return capacity; }
     public Footprint footprint() { return footprint; }
     public static boolean rotated(ItemStack stack) { return stack.getOrDefault(FieldKit.ROTATED.get(), false); }
