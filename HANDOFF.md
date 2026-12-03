@@ -1,67 +1,93 @@
-# 《深度作战 · Deep Combat》（基于 Field Kit 0.3.0）统一协作与交接文档
+# 《深度作战 · Deep Combat》（基于 Field Kit 0.3.0）统一框架交接文档
 
 > **GitHub 公开仓库**：`https://github.com/shanghua1/deep-combat`  
 > **共享工作区**：`C:\Users\shanghua\Documents\Codex\2026-12-02\jie-jie-2\work\field-inventory`  
-> **协作角色**：**Codex**（核心框架与底座实现）× **Antigravity**（Blockbench 3D 建模/贴图/COD 动画制作、资产同步、联调与细节功能扩展）
+> **协作角色**：**Codex**（第一轮核心 Java 框架与底座）× **Antigravity**（Blockbench 3D 建模/贴图/COD 动画制作、资产同步、联调与后续小功能扩充）
 
 ---
 
-## 一、双 Agent 共享文件夹接力规范（请务必遵守）
+## 一、双 Agent 共享目录接力规则（务必遵守）
 
-1. **只改各自负责的边界，轮流接力不撞车**：
-   - `assets_src/`：由 **Antigravity** 维护全部 `.bbmodel` 源工程、导出模型（`.geo.json`/`.json`）、贴图、动画、图标与演示视频；必要时同步进 `src/main/resources/assets/...`。
-   - `src/main/java/`：第一轮由 **Codex** 搭完核心框架并 `git commit`；之后 **Antigravity** 接手扩展更多单品药/装备注册、数值细节与联调。
-2. **每次干完一轮必做两件事**：
-   - 执行 `git status` 确认无脏临时文件后做一次语义清晰的 `git commit`（可选 `git push`）；
-   - 更新本文档底部的「**最新交接状态**」，写明已完成项、关键类名和下一步待办。
-
----
-
-## 二、当前基线（Field Kit `0.3.0`）
-
-- 平台：**Minecraft 1.21.1 · NeoForge 21.1.265 · Java 21**（当前 `modid: fieldkit`）。
-- 已完成底座：塔科夫真实占格背包/胸挂（`GridShape` / `SlotFrame` / `LoadoutLayout`）、R 旋转、套包多窗口、地面摆放、重量负重移速惩罚、`PlayerVitals` 体征与圆环 HUD。
-- 现有两件装备：`fieldkit:basic_rig`（FX便携式胸挂）、`fieldkit:field_pack`（FX轻量背包）。
+1. **边界分工**：
+   - `assets_src/`：由 **Antigravity** 维护全部 `.bbmodel` 源工程、导出的 `.geo.json` / `.json` / `.animation.json`、贴图、图标与演示视频。
+   - `src/main/java/` & `build.gradle`：第一轮由 **Codex** 在完整保留 `Field Kit 0.3.0` 现有功能（占格、旋转、套包小窗、重量、体征圆环、地面摆放）的前提下搭好新框架底座，完成后 `git commit`；后续交由 **Antigravity** 扩充其余药品/装备与细节打磨。
+2. **每次交接必做**：
+   - 保持 `.gradle/`、`build/`、`run/` 不进 Git；确认 `gradlew.bat build` 通过后 `git commit`；
+   - 更新本文档底部的「**最新交接状态**」，列出新增核心类与下一步待办。
 
 ---
 
-## 三、统一 Mod 合并演进目标（装备 + 护甲改装 + 模块化医疗 + TACZ 联动）
+## 二、核心玩法与系统需求总览（用户全部明确要求）
 
-所有装备与医疗物资已合并规划至本工程，按**统一模块化改装台 + 槽位 DataComponent + 挂点渲染器**架构实现：
+### 1. TACZ 生态复用与 HUD 机制
+- **复用 TACZ 能力**：希望尽可能对接/复用 TACZ 现成能力（探头、趴下、瞄准兼容、检视、改装台、暴雪粒子可选预留），避免重复造轮子。
+- **右下角信息 HUD（仿 TACZ 充能武器思路）**：
+  - 手持医疗容器或单品药时，右下角显示**物品白色剪影 + 剩余百分比/次数信息**（用多少消耗百分之多少，比纯耐久条更直观；耐久条也可同时保留辅助显示）。
+- **技术路径兼容提醒**：当前工程为 **Minecraft 1.21.1 · NeoForge 21.1.265 · Java 21**；所有新动画模型均采用 **GeckoLib 4（`format_version: 1.12.0`）+ TACZ 1.1.4+ 手臂挂点规范**（`camera`、`left_hand -> lefthand_pos`、`right_hand -> righthand_pos`）。请优先评估 1.21.1 可用的 TACZ 联动方案；若版本暂无稳定 TACZ 依赖，请先用 **GeckoLib 4 + 独立可插拔的 TACZ 风格剪影 HUD & 手臂替换渲染器** 跑通闭环，并预留软联动接口。
 
-### 1. TACZ 生态对接目标
-- 希望尽可能复用 **TACZ** 现成体验：手持医疗品/装备时右下角**白色剪影与余量/百分比信息 HUD**、探头/趴下/瞄准兼容、检视（Inspect）、改装台（Workbench）与配件挂点体系。
-- 本仓库所有第一人称动画模型均已按 **TACZ 1.1.4+ 手臂替换规范** 配置 `camera`、`left_hand -> lefthand_pos`、`right_hand -> righthand_pos`，同时为标准 **GeckoLib 4（`1.12.0`）** 格式——无论直接联动 1.21.1 版 TACZ 还是用 GeckoLib 4 自研兼容渲染器都可无缝复用。
+### 2. 塔科夫式模块化医疗系统（改装槽位 + 分段动画 + 技能熟练度）
+- **改装台自由配药（彻底模块化）**：
+  - 医疗容器（以 `IFAK` 为黄金模板）本身是**干净空壳 + 标准挂点槽位**（`slot_1_pos`..`slot_4_pos`），玩家可在改装台自由塞入任意**单品药品**——**想塞什么都行，4 格全塞止痛片一打开就真实渲染 4 板止痛片！**
+- **用完真实消失 + 空壳保留**：
+  - 某个槽位内的单品用光后，**模型里该槽位的物资真的消失**，露出内部弹力带；全部用光后容器变为空包，玩家可选择**丢弃或保留并回改装台重新装填**。
+  - 单品止痛片自带 `pill_1`..`pill_6` 六颗独立胶囊骨骼，每吃一颗隐藏对应骨骼、留下真实深色空药泡洞。
+- **第一人称分段状态机 + 鼠标自由选药**：
+  1. **随机掏包**：50% 随机触发 `draw_strap`（拎顶部红织带单摆甩出，左手接稳）或 `draw_direct`（直接干脆抄出）。
+  2. **拉拉链开包（按医疗技能分级）**：新手 Lv.1 播 `open_unzip_novice`（分边拉、拐角微卡顿），老兵播 `open_unzip_veteran`（双手同步抓双红拉链头一口气拉到底掀盖）。
+  3. **展开待选循环（`open_select_idle`）**：前盖全开 `-96°`，解锁光标 / 显示 2×2 槽位选框，**让玩家用鼠标自由点击想用的那一格**。
+  4. **按槽位抽出交接（`grab_slot_1..4`）**：抽出对应槽位挂载的任意单品并下沉容器，**无缝衔接至该单品的容器使用动画**。
+  5. **单独使用 vs 容器内使用有区分**：
+     - 单独拿止痛片：`use_standalone`（新手 `5.40s`：正面端详 → 翻背从上看到下读说明 → 两次按压破箔 → 吞服）/ `use_veteran`（老兵 `2.55s`：免翻背一按破箔）；
+     - 从 IFAK 内拿出使用：**衔接流畅且略微加快速度**——`use_from_container_novice`（`3.65s`）/ `use_from_container_veteran`（`2.08s`）。
+  6. **收尾与检视**：用完/取消播 `close_zip`（拍盖 + 拉回双红拉链头）→ `put_away`；支持单独药品检视（`inspect`）与展开态容器检视（`inspect_open`）。
+- **塔科夫医疗技能升级系统**：
+  - 玩家通过打药积累医疗熟练度等级（前期新手动作谨慎不熟练，后期升级解锁老兵动作）。
 
-### 2. 《深度作战》装备与护甲改装模块（资产位于 `assets_src/tarkov-gear-models/`）
-- **8 款胸挂/背包 × 28 套皮肤 + 22° 模型直出 `64/128` 图标**（含 `AS精英系列`、`FX轻装系列`、`运动系列`、`帆布包`、`简易挎包`），详见：`assets_src/tarkov-gear-models/Codex接入清单_模型与图标.md`。
-- **AS 雪地重装套装（GeckoLib 4 四件套）**：`as_snow_armor.geo.json` + 4 独立件；其中 `AS-EXFIL` 头盔 `armorHead` 已内置模块化挂点：
-  - `headset_pos` (`[0,24,0]`，原装耳机收纳在可隐藏子骨骼 `default_headset`)
-  - `nvg_pos` (`[0,30.95,-5.24]`)、`visor_pos` (`[0,29.60,-4.65]`)
-- **装备改装台配件（`assets_src/tarkov-gear-models/装备配件/`）**：
-  - **战术防弹插板（SAPI，`java_block`，4 防护等级皮肤 `lv3_steel` / `lv4_ceramic` / `lv5_titanium` / `lv6_uhmwpe`）**：可手持、可放置于地面/桌面；插入护甲 `front_plate`/`back_plate`/`side_plate` 数据槽后**不在穿戴模型上显示**（零穿模）。
-  - **模块化战术拾音耳机（`geckolib_model`，3 配色 `black`/`tan`/`snow`）**：双形态骨骼对齐 `armorHead` `[0,24,0]`——**挂入头盔 `headset_pos` 时实时可见**（隐藏 `headband_bare` 与头盔 `default_headset`，显示 `earcups_core + rail_mounts`）；裸戴时隐藏 `rail_mounts`、显示 `headband_bare`。
-
-### 3. 模块化医疗系统（资产位于 `assets_src/tarkov-medical-models/`）
-- 详见：`assets_src/tarkov-medical-models/深度医疗_Codex框架交接文档.md` 与 `assets_src/tarkov-medical-models/Codex接入清单_医疗模型与图标.md`。
-- **黄金模板 1 — 单兵急救包 IFAK（`血包/单兵急救包/`）**：纯净 4 槽位空壳（`slot_1_pos..slot_4_pos`，单品统一按中心 `[0,3.6,0]`、缩放 `0.42` 挂载；支持 4 槽全塞止痛片！），内置 `strap_pivot` + 滑动双红拉链头 `zipper_pull_l/r` + **13 套沉稳节奏分段 COD 动画**：
-  - 随机掏包：`draw_strap` (`1.42s`) / `draw_direct` (`0.86s`)
-  - 技能分级开包：`open_unzip_novice` (`2.45s`) / `open_unzip_veteran` (`1.24s`)
-  - 鼠标选药循环：`open_select_idle` (`3.40s` loop)
-  - 槽位抽出交接：`grab_slot_1..4` (`1.22s`) → 无缝切换单品 `use_from_container_*`
-  - 收尾与检视：`idle_closed` / `close_zip` (`1.52s`) / `put_away` (`0.70s`) / `inspect_open` (`4.10s`)
-- **黄金模板 2 — 止痛片（`单品药品/止痛片/`）**：6 颗独立可隐藏胶囊骨骼 `pill_1..pill_6`（`RenderType.entityTranslucent`）+ **9 套技能分级 COD 动画**（`draw`, `put_away`, `idle`, `inspect`, `use_standalone`, `use_veteran`, `use_from_container_novice`, `use_from_container_veteran`, `use_from_container`）。
-- 实机演示视频：`assets_src/tarkov-medical-models/docs/videos/ifak_modular_full_demo.mp4`
-- 其余 3 款血包已建精模待后续补槽位动画：`简易急救包`、`家庭医疗箱`（半透明水蓝盖）、`金属重型医疗箱`；预留空目录 `手术包/`。
+### 3. 装备与护甲改装台（耳机可见 + 插板隐藏）
+- **护甲防弹插板槽（穿戴不显示，可摆放）**：
+  - 护甲（如 `AS-IOTV重型防弹衣`）配置 `front_plate` / `back_plate` / `side_plate` 数据槽位；
+  - `战术防弹插板 (SAPI)` 共 1 套 `java_block` 精模 × 4 防护等级贴图（3~6 级），**支持手持、支持直接摆放在地面/桌面展示**，但**插入护甲后在玩家穿戴模型上不额外渲染**（零穿模，仅提供防弹等级与独立耐久）。
+- **头盔战术耳机槽（挂载实时显示 + 可裸戴）**：
+  - 头盔（如 `AS-EXFIL`）在 `armorHead` 下提供标准挂点 `headset_pos`（`[0,24,0]`，原装耳机收纳在可隐藏子骨骼 `default_headset`），并预留 `nvg_pos`（`[0,30.95,-5.24]`）与 `visor_pos`（`[0,29.60,-4.65]`）。
+  - `战术拾音耳机`（`tactical_headset.geo.json`，3 配色）内置双形态骨骼：
+    - **挂载到头盔 `headset_pos` 时**：隐藏头盔 `default_headset` 与耳机 **`headband_bare`**，渲染 **`earcups_core + rail_mounts`**（耳机实时卡在头盔两侧导轨上显示！）；
+    - **无头盔裸戴或独立展示时**：隐藏 **`rail_mounts`**，渲染 **`earcups_core + headband_bare`**。
 
 ---
 
-## 四、最新交接状态
+## 三、资产目录索引与关键技术契约（防踩坑清单）
+
+所有已验收的 3D 模型、贴图、动画与图标均已放入本仓库 **`assets_src/`**：
+
+1. **装备与配件（`assets_src/tarkov-gear-models/`）**
+   - 详单：`assets_src/tarkov-gear-models/Codex接入清单_模型与图标.md`
+   - 包含：8 款胸挂/背包 × 28 套皮肤 + `AS雪地重装套装` 四件套 + `装备配件/战术防弹插板/`（4 级）+ `装备配件/战术拾音耳机/`（3 配色）。
+2. **医疗容器与单品（`assets_src/tarkov-medical-models/`）**
+   - 详单：`assets_src/tarkov-medical-models/深度医疗_Codex框架交接文档.md`、`Codex接入清单_医疗模型与图标.md`
+   - 包含：`血包/单兵急救包/`（模块化 4 槽空壳 + 13 套动画）、`单品药品/止痛片/`（6 独立胶囊 + 9 套动画）、`简易急救包`、`家庭医疗箱`、`金属重型医疗箱`、预留空目录 `手术包/`，以及实机演示视频 `docs/videos/ifak_modular_full_demo.mp4`。
+
+### 必看防踩坑 4 条：
+- **槽位挂点变换**：挂载单品到 `IFAK` 的 `slot_1_pos`..`slot_4_pos` 时，统一缩放 **`0.42f`** 并以单品中心 `[0, 3.6, 0]` 对齐挂点枢轴，同时跳过单品自带的 `left_hand` / `right_hand` 骨骼。
+- **半透明材质**：`painkillers.png`（铝塑药泡）与 `family_medbox.png`（水蓝半透明顶盖）含 RGBA 半透明 Alpha，渲染器务必返回 **`RenderType.entityTranslucent(texture)`**。
+- **GUI 图标防发糊**：背包 1×1 小格优先用 `icons/*_64.png`，多格大件优先用 `icons/*_128.png`（均为统一左向微侧 22° 模型直出高清 PNG）；手持/穿戴/地面摆放用 3D 模型。
+- **不要直接 K 帧/改写 `*_pos` 锚点**：所有手臂与槽位动画均作用于父级 `left_hand` / `right_hand` / `slot_K`，`*_pos` 仅作纯替换/挂载点。
+
+---
+
+## 四、建议 Codex 第一轮框架范围（把额度花在刀刃上）
+
+1. **依赖与基线保护**：保持 `Field Kit 0.3.0` 现有全部功能完好，在 `build.gradle` 引入 **GeckoLib 4（1.21.1）**（及可行的 TACZ 联动/兼容层）。
+2. **通用模块化改装台 + DataComponent**：一套底座同时支持「头盔插拔耳机」「护甲插拔 SAPI 防弹插板」「IFAK 4 槽自由塞入单品药（验证 4 槽全塞止痛片）」，含百分比/余量数据与医疗熟练度等级。
+3. **通用渲染器与状态机闭环**：
+   - 跑通 `AS-EXFIL` + 沙色/黑色/雪地耳机实时可见切换 & SAPI 插板地面摆放/护甲隐藏；
+   - 跑通 `IFAK`（`draw_strap/draw_direct` → `open_unzip_novice/veteran` → `open_select_idle` 鼠标点击 4 格 → `grab_slot_1..4` → `止痛片 use_from_container_novice/veteran` → `pill_1..6` 逐颗隐藏 & 空槽消失 → `close_zip`）+ 右下角白色剪影与余量 HUD。
+4. **交付方式**：编译通过并 `git commit` 后，更新下方状态交给 **Antigravity** 扩充其余单品药、头盔夜视仪/面罩、其余 3 款医疗箱模块化改造与细节调优。
+
+---
+
+## 五、最新交接状态
 
 - **2026-12-03（Antigravity）**：
-  - 在 `field-inventory` 就地初始化 Git 仓库并推送至公开仓库 `shanghua1/deep-combat`（`main` 分支），零改动保留 `Field Kit 0.3.0` 基线代码；
-  - 同步导入全部已验收的装备/护甲配件/医疗模型与动画至 `assets_src/`；
-  - **建议 Codex 下一轮优先项**：
-    1. 评估并接入 1.21.1 所需依赖（GeckoLib 4 + 如可用之 TACZ 1.21.1 联动或兼容 HUD 剪影/状态机底座）；
-    2. 搭建通用模块化改装台与槽位 `DataComponent`（先跑通「AS-EXFIL 挂载沙色耳机」+「护甲插入 SAPI 插板」+「IFAK 4 槽自由塞止痛片 + 开包鼠标点选分段动画」最小闭环）；
-    3. 完成后 commit 并更新本节，交由 Antigravity 接手扩充剩余单品药、头盔配件（夜视仪/面罩）与其余 3 款医疗容器！
+  - 完成 `Field Kit 0.3.0` Git 基线初始化并推送至 `https://github.com/shanghua1/deep-combat`（`main` 分支）；
+  - 同步全套装备、AS 重甲、防弹插板、双形态战术耳机、IFAK（13 套沉稳节奏分段动画）、止痛片（9 套技能分级动画）及实机演示 MP4 至 `assets_src/`；
+  - 核对并补全全部用户需求至本 `HANDOFF.md`，**现可交由 Codex 启动第一轮核心框架开发**。
