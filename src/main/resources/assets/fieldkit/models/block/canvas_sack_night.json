@@ -1,0 +1,7 @@
+{
+  "textures": {
+    "0": "fieldkit:block/canvas_sack_night",
+    "particle": "#0"
+  },
+  "parent": "fieldkit:block/canvas_sack"
+}

@@ -59,7 +59,10 @@ public final class GearBlock extends Block implements EntityBlock {
     }
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new GearBlockEntity(pos, state); }
     @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof GearBlockEntity gear) player.openMenu(gear);
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof GearBlockEntity gear) {
+            if(asItem()==dev.momo.fieldkit.FieldKit.RIG.get() || asItem()==dev.momo.fieldkit.FieldKit.BAG.get()) player.openMenu(gear);
+            else player.openMenu(gear,buf->buf.writeResourceLocation(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(asItem())));
+        }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
     @Override public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {

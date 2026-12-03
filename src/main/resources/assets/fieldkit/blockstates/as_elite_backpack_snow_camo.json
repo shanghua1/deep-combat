@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "fieldkit:block/as_elite_backpack_snow_camo"
+    },
+    "facing=east": {
+      "model": "fieldkit:block/as_elite_backpack_snow_camo",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "fieldkit:block/as_elite_backpack_snow_camo",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "fieldkit:block/as_elite_backpack_snow_camo",
+      "y": 270
+    }
+  }
+}

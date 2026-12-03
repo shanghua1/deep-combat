@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "fieldkit:block/as_elite_backpack_night_black"
+    },
+    "facing=east": {
+      "model": "fieldkit:block/as_elite_backpack_night_black",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "fieldkit:block/as_elite_backpack_night_black",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "fieldkit:block/as_elite_backpack_night_black",
+      "y": 270
+    }
+  }
+}

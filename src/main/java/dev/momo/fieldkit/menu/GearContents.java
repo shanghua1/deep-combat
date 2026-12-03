@@ -24,11 +24,14 @@ public final class GearContents extends SimpleContainer {
         this.expected = expected;
         this.commitParent = commitParent;
     }
-    boolean active() { return mounted.get().is(expected); }
+    private boolean matches(ItemStack stack) {
+        return stack.getItem() instanceof GearItem gear && gear.mount()==expected.mount() && gear.compartments().equals(expected.compartments());
+    }
+    boolean active() { return matches(mounted.get()); }
 
     private void refresh() {
         ItemStack stack = mounted.get();
-        if (!stack.is(expected)) stack = ItemStack.EMPTY;
+        if (!matches(stack)) stack = ItemStack.EMPTY;
         ItemContainerContents contents = stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
         if (stack == owner && contents == snapshot) return;
         owner = stack;
@@ -56,7 +59,7 @@ public final class GearContents extends SimpleContainer {
     }
     @Override public void clearContent() { refresh(); if (active()) super.clearContent(); }
     @Override public void setChanged() {
-        if (!owner.is(expected) || mounted.get() != owner) return;
+        if (!matches(owner) || mounted.get() != owner) return;
         if (owner.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY) != snapshot) {
             refresh();
             return;

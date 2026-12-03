@@ -1,0 +1,7 @@
+{
+  "textures": {
+    "0": "fieldkit:block/as_elite_backpack_night_black",
+    "particle": "#0"
+  },
+  "parent": "fieldkit:block/as_elite_backpack"
+}

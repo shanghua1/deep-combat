@@ -1,0 +1,7 @@
+{
+  "textures": {
+    "0": "fieldkit:block/simple_satchel_forest",
+    "particle": "#0"
+  },
+  "parent": "fieldkit:block/simple_satchel"
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "fieldkit:block/as_medical_rig_urban_gray"
+    },
+    "facing=east": {
+      "model": "fieldkit:block/as_medical_rig_urban_gray",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "fieldkit:block/as_medical_rig_urban_gray",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "fieldkit:block/as_medical_rig_urban_gray",
+      "y": 270
+    }
+  }
+}

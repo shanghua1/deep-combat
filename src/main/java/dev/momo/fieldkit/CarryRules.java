@@ -28,7 +28,6 @@ public final class CarryRules {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         var equipment = player.getData(FieldKit.EQUIPMENT);
         ItemStack rig = equipment.getStackInSlot(0), bag = equipment.getStackInSlot(1);
-        boolean wearingRig = rig.is(FieldKit.RIG.get());
         int speedPercent = wornSpeed(rig) + wornSpeed(bag);
         var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) {
@@ -45,7 +44,8 @@ public final class CarryRules {
         for (int i = 1; i <= 4; i++) sum += mass(player.inventoryMenu.getSlot(i).getItem());
         int yellow = (int)Math.round(YELLOW.get() * 1000);
         int red = Math.max(yellow + 1, (int)Math.round(RED.get() * 1000));
-        var state = new CarryState((int)Math.min(Integer.MAX_VALUE, sum), yellow, red, wearingRig, bag.is(FieldKit.BAG.get()), speedPercent);
+        var registry=net.minecraft.core.registries.BuiltInRegistries.ITEM;
+        var state = new CarryState((int)Math.min(Integer.MAX_VALUE, sum), yellow, red, registry.getKey(rig.getItem()),registry.getKey(bag.getItem()), speedPercent);
         if (!state.equals(player.getData(FieldKit.CARRY))) player.setData(FieldKit.CARRY, state);
         if (player.isSprinting() && CarryState.movementTier(player) != CarryState.Tier.GREEN) player.setSprinting(false);
     }

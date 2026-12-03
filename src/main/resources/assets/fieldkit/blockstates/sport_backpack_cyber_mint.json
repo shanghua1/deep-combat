@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "fieldkit:block/sport_backpack_cyber_mint"
+    },
+    "facing=east": {
+      "model": "fieldkit:block/sport_backpack_cyber_mint",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "fieldkit:block/sport_backpack_cyber_mint",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "fieldkit:block/sport_backpack_cyber_mint",
+      "y": 270
+    }
+  }
+}

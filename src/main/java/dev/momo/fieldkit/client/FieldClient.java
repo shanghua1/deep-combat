@@ -43,6 +43,7 @@ public final class FieldClient {
         event.register(FieldKit.MENU.get(), FieldScreen::new);
         event.register(FieldKit.GROUND_RIG.get(), GroundGearScreen::new);
         event.register(FieldKit.GROUND_PACK.get(), GroundGearScreen::new);
+        event.register(FieldKit.GROUND_VARIANT.get(), GroundGearScreen::new);
     }
     private void layers(EntityRenderersEvent.AddLayers event) {
         for (var skin : event.getSkins()) {

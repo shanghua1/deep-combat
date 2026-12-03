@@ -23,13 +23,14 @@ public final class GearTooltip implements ClientTooltipComponent {
         String colorKey = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(gear).toLanguageKey("color");
         color = Component.translatable("tooltip.fieldkit.color", Component.translatable(colorKey));
         stats=List.of(
-            Component.translatable("tooltip.fieldkit.shell_load",CarryState.kg(details.shellGrams()),CarryState.kg(details.totalGrams()-details.shellGrams())),
-            Component.translatable("tooltip.fieldkit.total",CarryState.kg(details.totalGrams())),
+            gear.pendingWeight() && details.shellGrams()==0 ? Component.translatable("tooltip.fieldkit.pending_weight") :
+                Component.translatable("tooltip.fieldkit.shell_load",CarryState.kg(details.shellGrams()),CarryState.kg(details.totalGrams()-details.shellGrams())),
+            Component.translatable(gear.pendingWeight() && details.shellGrams()==0?"tooltip.fieldkit.contents":"tooltip.fieldkit.total",CarryState.kg(details.totalGrams())),
             Component.translatable("tooltip.fieldkit.worn_speed",CarryState.percent(gear.speedPercent())),
             Component.translatable("tooltip.fieldkit.footprint", details.outerSize().columns(), details.outerSize().rows()));
         var mc=Minecraft.getInstance();
         int width=Math.min(154,mc.getWindow().getGuiScaledWidth()-42);
-        description=mc.font.split(Component.translatable(gear.mount()==GearItem.Mount.RIG ? "tooltip.fieldkit.rig_desc" : "tooltip.fieldkit.pack_desc"),(int)(width/SMALL));
+        description=mc.font.split(Component.translatable(gear.descriptionKey()),(int)(width/SMALL));
     }
     @Override public int getHeight() { return 74 + description.size()*9; }
     @Override public int getWidth(Font font) {

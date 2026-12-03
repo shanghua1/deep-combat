@@ -1,0 +1,7 @@
+{
+  "textures": {
+    "0": "fieldkit:block/as_medical_rig_police_blue",
+    "particle": "#0"
+  },
+  "parent": "fieldkit:block/as_medical_rig"
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "fieldkit:block/sport_sling_volt_grape"
+    },
+    "facing=east": {
+      "model": "fieldkit:block/sport_sling_volt_grape",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "fieldkit:block/sport_sling_volt_grape",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "fieldkit:block/sport_sling_volt_grape",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "textures": {
+    "0": "fieldkit:block/as_medical_rig_urban_gray",
+    "particle": "#0"
+  },
+  "parent": "fieldkit:block/as_medical_rig"
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "fieldkit:block/sport_backpack"
+    },
+    "facing=east": {
+      "model": "fieldkit:block/sport_backpack",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "fieldkit:block/sport_backpack",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "fieldkit:block/sport_backpack",
+      "y": 270
+    }
+  }
+}

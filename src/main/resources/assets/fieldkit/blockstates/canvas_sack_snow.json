@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "fieldkit:block/canvas_sack_snow"
+    },
+    "facing=east": {
+      "model": "fieldkit:block/canvas_sack_snow",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "fieldkit:block/canvas_sack_snow",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "fieldkit:block/canvas_sack_snow",
+      "y": 270
+    }
+  }
+}

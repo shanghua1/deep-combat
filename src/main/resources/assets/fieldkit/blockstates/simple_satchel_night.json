@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "fieldkit:block/simple_satchel_night"
+    },
+    "facing=east": {
+      "model": "fieldkit:block/simple_satchel_night",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "fieldkit:block/simple_satchel_night",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "fieldkit:block/simple_satchel_night",
+      "y": 270
+    }
+  }
+}

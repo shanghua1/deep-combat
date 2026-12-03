@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "fieldkit:block/sport_backpack_crimson_street"
+    },
+    "facing=east": {
+      "model": "fieldkit:block/sport_backpack_crimson_street",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "fieldkit:block/sport_backpack_crimson_street",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "fieldkit:block/sport_backpack_crimson_street",
+      "y": 270
+    }
+  }
+}

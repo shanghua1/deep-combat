@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "fieldkit:block/as_elite_backpack_police_blue"
+    },
+    "facing=east": {
+      "model": "fieldkit:block/as_elite_backpack_police_blue",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "fieldkit:block/as_elite_backpack_police_blue",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "fieldkit:block/as_elite_backpack_police_blue",
+      "y": 270
+    }
+  }
+}

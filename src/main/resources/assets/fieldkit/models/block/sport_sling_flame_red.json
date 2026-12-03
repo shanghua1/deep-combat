@@ -1,0 +1,7 @@
+{
+  "textures": {
+    "0": "fieldkit:block/sport_sling_flame_red",
+    "particle": "#0"
+  },
+  "parent": "fieldkit:block/sport_sling"
+}

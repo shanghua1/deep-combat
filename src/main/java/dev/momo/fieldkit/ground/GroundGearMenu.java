@@ -26,7 +26,7 @@ public final class GroundGearMenu extends GearMenu {
     private final Map<Long,GearCell> cellsByPosition=new HashMap<>();
     public GroundGearMenu(int id,Inventory inv,GearItem gear) { this(id,inv,gear,new SimpleContainer(gear.capacity())); }
     public GroundGearMenu(int id,Inventory inv,GearItem gear,Container storage) {
-        super(gear.mount()==GearItem.Mount.RIG ? FieldKit.GROUND_RIG.get() : FieldKit.GROUND_PACK.get(),id,inv);
+        super(gear==FieldKit.RIG.get()?FieldKit.GROUND_RIG.get():gear==FieldKit.BAG.get()?FieldKit.GROUND_PACK.get():FieldKit.GROUND_VARIANT.get(),id,inv);
         this.gear=gear; container=storage;
         checkContainerSize(storage,gear.capacity());
         int i=0;

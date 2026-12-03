@@ -61,7 +61,7 @@ public final class FieldScreen extends GearScreen<FieldMenu> {
     private int contentHeight() {
         int bottom = 216;
         if (menu.mounted(1).getItem() instanceof GearItem item) {
-            bottom = Math.max(bottom, LoadoutLayout.BAG_Y + item.gridHeight() + 9);
+            bottom = Math.max(bottom, item.layoutY() + item.gridHeight() + 9);
         }
         return bottom + menu.rigExtra();
     }
@@ -148,14 +148,14 @@ public final class FieldScreen extends GearScreen<FieldMenu> {
         g.pose().pushPose();
         g.pose().translate(0, -offset(), 0);
         label(g, "rig", 151, 12);
-        renderEquipment(g, 0, RIG_GHOST, LoadoutLayout.RIG_X, LoadoutLayout.RIG_Y);
+        renderEquipment(g, 0, RIG_GHOST);
         g.pose().translate(0, menu.rigExtra(), 0);
         divider(g, 149, 83, 296);
         label(g, "pockets", 151, 99);
         for (SlotGroup group : LoadoutLayout.POCKETS) GridPainter.draw(g, group);
         divider(g, 149, 144, 296);
         label(g, "backpack", 151, 155);
-        renderEquipment(g, 1, PACK_GHOST, LoadoutLayout.BAG_X, LoadoutLayout.BAG_Y);
+        renderEquipment(g, 1, PACK_GHOST);
         g.pose().popPose();
         g.disableScissor();
         if (maxScroll() > 0) {
@@ -216,14 +216,14 @@ public final class FieldScreen extends GearScreen<FieldMenu> {
         g.fill(x+1, 23, 90, 155 - compact(), 0xffffffff);
         g.fillGradient(x+1, 23, 89, 154 - compact(), 0xff1c1c1c, 0xff323232);
     }
-    private void renderEquipment(GuiGraphics g, int index, ResourceLocation ghost, int ox, int oy) {
+    private void renderEquipment(GuiGraphics g, int index, ResourceLocation ghost) {
         ItemStack stack = menu.mounted(index);
         GridPainter.draw(g, LoadoutLayout.mount(index, !stack.isEmpty()));
         if (stack.getItem() instanceof GearItem item) {
-            for (SlotGroup group : item.compartments()) GridPainter.draw(g, group.moved(ox, oy));
+            for (SlotGroup group : item.compartments()) GridPainter.draw(g, group.moved(item.layoutX(),item.layoutY()));
             SlotGroup mount = LoadoutLayout.mount(index, true);
             Component modifier = Component.translatable("status.fieldkit.gear_speed", CarryState.percent(item.speedPercent()));
-            Component weight = Component.translatable("tooltip.fieldkit.total", CarryState.kg(CarryRules.mass(stack)));
+            Component weight = Component.translatable(item.pendingWeight() && CarryRules.unitGrams(stack)==0 ? "tooltip.fieldkit.contents" : "tooltip.fieldkit.total", CarryState.kg(CarryRules.mass(stack)));
             float scale = Math.min(.8f, 52f / Math.max(font.width(modifier),font.width(weight)));
             g.pose().pushPose();
             g.pose().translate(151, mount.y()+mount.pitch()+3, 0);

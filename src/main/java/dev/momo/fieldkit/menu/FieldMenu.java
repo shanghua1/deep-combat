@@ -116,8 +116,10 @@ public final class FieldMenu extends GearMenu {
             add(slot, group, FIRST);
         }
         for (GearItem gear : Formats.ALL) {
-            if (gear.mount() == GearItem.Mount.RIG) addGearCells(gear, LoadoutLayout.RIG_X, LoadoutLayout.RIG_Y);
-            else addGearCells(gear, LoadoutLayout.BAG_X, LoadoutLayout.BAG_Y + Formats.RIG_RESERVE);
+            var shared=stores.entrySet().stream().filter(e->e.getKey().mount()==gear.mount()
+                && e.getKey().compartments().equals(gear.compartments())).map(Map.Entry::getValue).findFirst();
+            if(shared.isPresent()) stores.put(gear,shared.get());
+            else addGearCells(gear,gear.layoutX(),gear.layoutY()+(gear.mount()==GearItem.Mount.BACKPACK?Formats.RIG_RESERVE:0));
         }
         craftingStart = slots.size();
         for (int cell = 0; cell < 4; cell++) {

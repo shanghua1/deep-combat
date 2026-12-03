@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "fieldkit:block/simple_satchel_forest"
+    },
+    "facing=east": {
+      "model": "fieldkit:block/simple_satchel_forest",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "fieldkit:block/simple_satchel_forest",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "fieldkit:block/simple_satchel_forest",
+      "y": 270
+    }
+  }
+}

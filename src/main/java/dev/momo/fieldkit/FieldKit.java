@@ -49,8 +49,11 @@ public final class FieldKit {
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ID);
     public static final Supplier<GearBlock> RIG_BLOCK = BLOCKS.register("basic_rig", () -> new GearBlock(GearItem.Mount.RIG));
     public static final Supplier<GearBlock> PACK_BLOCK = BLOCKS.register("field_pack", () -> new GearBlock(GearItem.Mount.BACKPACK));
+    public static final java.util.List<GearCatalog.Variant> VARIANTS = GearCatalog.register(BLOCKS,ITEMS);
     public static final Supplier<BlockEntityType<GearBlockEntity>> GEAR_ENTITY = ENTITIES.register("ground_gear",
-        () -> BlockEntityType.Builder.of(GearBlockEntity::new, RIG_BLOCK.get(), PACK_BLOCK.get()).build(null));
+        () -> BlockEntityType.Builder.of(GearBlockEntity::new, java.util.stream.Stream.concat(
+            java.util.stream.Stream.of(RIG_BLOCK.get(), PACK_BLOCK.get()),VARIANTS.stream().map(v->v.block().get()))
+            .toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
     public static final Supplier<GearItem> RIG = ITEMS.register("basic_rig", () ->
         new GearItem(RIG_BLOCK.get(), GearItem.Mount.RIG, LoadoutLayout.BASIC_RIG, new GearItem.Footprint(2, 3), GearQuality.GREEN, 500, -5));
     public static final Supplier<GearItem> BAG = ITEMS.register("field_pack", () ->
@@ -68,6 +71,9 @@ public final class FieldKit {
         () -> new MenuType<>((id, inv) -> new GroundGearMenu(id, inv, RIG.get()), FeatureFlags.DEFAULT_FLAGS));
     public static final Supplier<MenuType<GroundGearMenu>> GROUND_PACK = MENUS.register("ground_pack",
         () -> new MenuType<>((id, inv) -> new GroundGearMenu(id, inv, BAG.get()), FeatureFlags.DEFAULT_FLAGS));
+    public static final Supplier<MenuType<GroundGearMenu>> GROUND_VARIANT = MENUS.register("ground_variant",
+        () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create((id,inv,buf)->new GroundGearMenu(id,inv,
+            (GearItem)net.minecraft.core.registries.BuiltInRegistries.ITEM.get(buf.readResourceLocation()))));
     public static final Supplier<AttachmentType<CarryState>> CARRY = DATA.register("carry",
         () -> AttachmentType.builder(() -> CarryState.EMPTY).sync(CarryState.CODEC).build());
 
@@ -90,6 +96,7 @@ public final class FieldKit {
         if (event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)) {
             event.accept(RIG.get());
             event.accept(BAG.get());
+            VARIANTS.forEach(v->event.accept(v.item().get()));
         }
     }
     private static void swapHands(net.neoforged.neoforge.event.entity.living.LivingSwapItemsEvent.Hands event) {

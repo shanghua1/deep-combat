@@ -22,19 +22,19 @@ public final class WornGearLayer extends RenderLayer<AbstractClientPlayer, Playe
         var renderer = Minecraft.getInstance().getBlockRenderer();
         int overlay = LivingEntityRenderer.getOverlayCoords(player, 0);
         boolean chestArmor = !player.getItemBySlot(EquipmentSlot.CHEST).isEmpty();
-        if (state.rig()) {
+        if (state.rig() && net.minecraft.core.registries.BuiltInRegistries.ITEM.get(state.rigId()) instanceof dev.momo.fieldkit.GearItem rig) {
             poses.pushPose();
             poses.scale(chestArmor ? 1.11F : 1F, 1F, chestArmor ? 1.25F : 1F);
             poses.translate(.5, .696, -.5);
             poses.scale(-1, -1, 1);
-            renderer.renderSingleBlock(FieldKit.RIG_BLOCK.get().defaultBlockState(), poses, buffers, light, overlay);
+            renderer.renderSingleBlock(rig.getBlock().defaultBlockState(), poses, buffers, light, overlay);
             poses.popPose();
         }
-        if (state.pack()) {
+        if (state.pack() && net.minecraft.core.registries.BuiltInRegistries.ITEM.get(state.packId()) instanceof dev.momo.fieldkit.GearItem pack) {
             poses.pushPose();
             poses.translate(-.5, .735, chestArmor ? .92 : .87);
             poses.scale(1, -1, -1);
-            renderer.renderSingleBlock(FieldKit.PACK_BLOCK.get().defaultBlockState(), poses, buffers, light, overlay);
+            renderer.renderSingleBlock(pack.getBlock().defaultBlockState(), poses, buffers, light, overlay);
             poses.popPose();
         }
         poses.popPose();

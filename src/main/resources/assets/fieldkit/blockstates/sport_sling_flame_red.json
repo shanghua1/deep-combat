@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "fieldkit:block/sport_sling_flame_red"
+    },
+    "facing=east": {
+      "model": "fieldkit:block/sport_sling_flame_red",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "fieldkit:block/sport_sling_flame_red",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "fieldkit:block/sport_sling_flame_red",
+      "y": 270
+    }
+  }
+}

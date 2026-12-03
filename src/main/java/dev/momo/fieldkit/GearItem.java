@@ -23,6 +23,7 @@ public final class GearItem extends BlockItem {
         }
     }
     private final Mount mount;
+    private final GearCatalog.Family family;
     private final GearQuality quality;
     private final Footprint footprint;
     private final Footprint turned;
@@ -35,7 +36,14 @@ public final class GearItem extends BlockItem {
         this(block, mount, compartments, Footprint.SINGLE, quality, emptyGrams, speedPercent);
     }
     public GearItem(Block block, Mount mount, List<SlotGroup> compartments, Footprint footprint, GearQuality quality, int emptyGrams, int speedPercent) {
+        this(block,mount,compartments,footprint,quality,emptyGrams,speedPercent,null);
+    }
+    public GearItem(Block block,GearCatalog.Family family) {
+        this(block,family.mount(),family.groups(),family.footprint(),family.quality(),0,0,family);
+    }
+    private GearItem(Block block, Mount mount,List<SlotGroup> compartments,Footprint footprint,GearQuality quality,int emptyGrams,int speedPercent,GearCatalog.Family family) {
         super(block, new Item.Properties().stacksTo(1));
+        this.family=family;
         this.mount = mount;
         this.quality = quality;
         this.footprint = footprint;
@@ -71,7 +79,15 @@ public final class GearItem extends BlockItem {
     public int defaultGrams() { return emptyGrams; }
     public int speedPercent() { return speedPercent; }
     public GearQuality quality() { return quality; }
+    public boolean pendingWeight() { return family!=null; }
+    public String descriptionKey() {
+        return family==null ? (mount==Mount.RIG ? "tooltip.fieldkit.rig_desc":"tooltip.fieldkit.pack_desc") : "description.fieldkit."+family.key();
+    }
+    public int layoutX() { return gridWidth()>90 ? 149 : 207; }
+    public int layoutY() { return mount==Mount.RIG ? 18 : gridWidth()>90 ? 239 : 167; }
     @Override public Component getName(ItemStack stack) {
+        if (family!=null) return Component.empty().append(Component.literal(family.prefix()).withStyle(ChatFormatting.WHITE))
+            .append(Component.translatable("gear.fieldkit."+family.key()).withColor(quality.text));
         return Component.empty().append(Component.literal("FX").withStyle(ChatFormatting.WHITE))
             .append(Component.translatable(mount == Mount.RIG ? "gear.fieldkit.rig" : "gear.fieldkit.pack").withColor(quality.text));
     }
