@@ -53,8 +53,9 @@
     2. 平移抵消单品默认几何中心 `[0, -3.6/16, 0]`（即以单品中心 `[0, 3.6, 0]` 对齐 `slot_K_pos` 枢轴）；
     3. 渲染该单品模型的本体骨骼（跳过单品自带的 `left_hand`/`right_hand` 骨骼！），并按该 `ItemStack` 剩余次数隐藏已消耗子骨骼（例如止痛片 `pill_1`..`pill_6`）。
 
-### 3. 逐颗/逐件可见性 & 半透明渲染
+### 3. 逐颗/逐件可见性、负尺寸描边（`hover_outline`）与半透明渲染
 - **止痛片 `pill_1`..`pill_6`**：总次数 6 次，已消耗 `k` 次时依次隐藏 `pill_1`..`pill_k`（留出真实深色空药泡洞）。
+- **原生负尺寸悬停描边标准（`hover_outline`）**：所有独立单品药品（已以 `止痛片` 为范本）均在本体下内置负尺寸 Inverted-Hull 骨骼 **`hover_outline`**（`size` 三轴为负，外扩约 `0.20~0.28 px`，映射贴图专用冰白微光色块）；平时隐藏，鼠标悬停在对应槽位时直接显示 `hover_outline` 并可叠加柔和呼吸自发光。
 - **半透明材质**：`painkillers.png` 与 `family_medbox.png` 含 RGBA 半透明像素，渲染器请返回 `RenderType.entityTranslucent(texture)`。
 
 ---

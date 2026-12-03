@@ -65,6 +65,8 @@
 
 ## 三、资产目录索引与关键技术契约（防踩坑清单）
 
+> 完整建模、负尺寸描边（`hover_outline`）、TACZ 挂点与沉稳动画节奏铁律已固化至：**`docs/MODELING_STANDARDS.md`**（后续所有新模型统一严格遵循）。
+
 所有已验收的 3D 模型、贴图、动画与图标均已放入本仓库 **`assets_src/`**：
 
 1. **装备与配件（`assets_src/tarkov-gear-models/`）**
