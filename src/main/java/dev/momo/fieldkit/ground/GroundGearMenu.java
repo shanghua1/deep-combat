@@ -84,7 +84,7 @@ public final class GroundGearMenu extends GearMenu {
         if (!slot.isActive() || !slot.hasItem() || !slot.mayPickup(player) || windows().bound(slot)) return ItemStack.EMPTY;
         ItemStack stack=slot.getItem(), original=stack.copy();
         boolean moved=index<limit ? moveItemStackTo(stack,limit,end-1,false) : moveItemStackTo(stack,0,limit,false);
-        if (!moved && index<limit && stack.getItem() instanceof GearItem) moved=moveItemStackTo(stack,end-1,end,false);
+        if (!moved && index<limit && dev.momo.fieldkit.ItemProfile.large(stack)) moved=moveItemStackTo(stack,end-1,end,false);
         if (!moved) return ItemStack.EMPTY;
         if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY); else slot.setChanged();
         slot.onTake(player,stack); return original;

@@ -26,7 +26,8 @@ public final class MedicalItem extends ModernKineticGunItem {
         this.model=FieldKit.id(kit ? "ifak_medkit" : medicine.id);
     }
     @Override public ResourceLocation getGunId(ItemStack item) { return model; }
-    @Override public Component getName(ItemStack stack) { return Component.translatable(getDescriptionId()); }
+    @Override public Component getName(ItemStack stack) { var name=Component.translatable(getDescriptionId());
+        return kit ? name : name.withColor(dev.momo.fieldkit.ItemProfile.quality(stack).text); }
     @Override public int getCurrentAmmoCount(ItemStack stack) { return kit ? MedicalActions.occupied(stack) : MedicalActions.doses(stack); }
     @Override public boolean hasBulletInBarrel(ItemStack stack) { return false; }
     @Override public void shoot(ShooterDataHolder holder,ItemStack stack,Supplier<Float> pitch,Supplier<Float> yaw,LivingEntity entity) {}

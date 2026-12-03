@@ -33,6 +33,12 @@ public final class TacticalArmor extends ArmorItem implements GearStorage {
         if (piece != Type.CHESTPLATE && !storage.isEmpty()) throw new IllegalArgumentException("Chest storage requires chest armor");
     }
 
+    public int wornSpeed() {
+        return switch(piece) {case HELMET -> -3; case CHESTPLATE -> -5; case LEGGINGS -> -2; default -> 0;};
+    }
+    @Override public Component getName(ItemStack stack) {
+        return Component.translatable(getDescriptionId()).withColor(dev.momo.fieldkit.GearQuality.GOLD.text);
+    }
     public List<ArmorRefit.Slot> refitSlots() { return refitSlots; }
     public boolean hasStorage() { return !storage.isEmpty(); }
     public static boolean hasStorage(ItemStack stack) {

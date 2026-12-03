@@ -54,6 +54,8 @@ public final class CarryRules {
             rig = ItemStack.EMPTY;
         }
         int speedPercent = wornSpeed(rig) + wornSpeed(bag);
+        for (var stack:player.getArmorSlots()) if (stack.getItem() instanceof dev.momo.fieldkit.armor.TacticalArmor armor)
+            speedPercent+=armor.wornSpeed();
         var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) {
             var previous = speed.getModifier(GEAR_SPEED);
@@ -101,6 +103,7 @@ public final class CarryRules {
     }
     private static int defaultGrams(Item item) {
         if (item instanceof GearItem gear) return gear.defaultGrams();
+        if (item instanceof dev.momo.fieldkit.armor.TacticalArmor || item instanceof dev.momo.fieldkit.armor.HeadsetItem) return 0;
         if (item instanceof ArmorItem) return 1_000;
         if (item == Items.SHIELD) return 1_500;
         if (item == Items.IRON_INGOT || item == Items.COPPER_INGOT || item == Items.GOLD_INGOT) return 500;

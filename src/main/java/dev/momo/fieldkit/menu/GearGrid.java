@@ -52,7 +52,7 @@ public final class GearGrid {
         return index >= 0 && index < 15 ? at(((PlayerGrids)inventory).fieldkit$grids(), index) : null;
     }
     private static Footprint sizeOf(ItemStack stack) {
-        return stack.getItem() instanceof GearItem gear ? gear.footprint(stack) : Footprint.SINGLE;
+        return dev.momo.fieldkit.ItemProfile.size(stack);
     }
     private void refresh() {
         int unlocked = first == 0 && shape == LoadoutLayout.BELT && container instanceof Inventory inv
@@ -117,13 +117,13 @@ public final class GearGrid {
         for (int i=0; i<15; i++) {
             if (inventory.getItem(i).isEmpty() && playerGrid(inventory,i).mayPlace(i, incoming)) return i;
         }
-        if (incoming.getItem() instanceof GearItem && inventory.getItem(40).isEmpty()) return 40;
+        if (dev.momo.fieldkit.ItemProfile.large(incoming) && inventory.getItem(40).isEmpty()) return 40;
         for (int i=15; i<inventory.items.size(); i++) if (inventory.getItem(i).isEmpty()) return i;
         return -1;
     }
     public static int pickupSlot(Inventory inventory, ItemStack incoming) {
         int initial=freeSlot(inventory,incoming);
-        if (!(incoming.getItem() instanceof GearItem gear) || initial >= 0 && initial < 9 || gear.footprint().rows()==gear.footprint().columns())
+        if (initial >= 0 && initial < 9 || sizeOf(incoming).rows()==sizeOf(incoming).columns())
             return initial;
         var turned=incoming.copy();
         GearItem.turn(turned);

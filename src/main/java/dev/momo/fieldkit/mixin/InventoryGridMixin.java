@@ -26,7 +26,7 @@ abstract class InventoryGridMixin implements GearGrid.PlayerGrids {
     @Inject(method="add(ILnet/minecraft/world/item/ItemStack;)Z", at=@At("HEAD"), cancellable=true)
     private void fieldkit$fitIncoming(int index, ItemStack stack, CallbackInfoReturnable<Boolean> result) {
         Inventory inventory = (Inventory)(Object)this;
-        if (index == -1 && stack.getItem() instanceof GearItem) {
+        if (index == -1 && dev.momo.fieldkit.ItemProfile.large(stack)) {
             int destination = GearGrid.pickupSlot(inventory, stack);
             result.setReturnValue(destination >= 0 && inventory.add(destination, stack));
         } else if (index >= 0 && !GearGrid.allows(inventory, index, stack)) result.setReturnValue(false);

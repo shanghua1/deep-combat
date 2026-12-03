@@ -278,6 +278,10 @@ public final class FieldScreen extends GearScreen<FieldMenu> {
             if (stack.getItem() instanceof GearItem item && item.speedPercent()!=0)
                 lines.add(Component.empty().append(stack.getHoverName()).append("  " + CarryState.percent(item.speedPercent())));
         }
+        for (var stack:minecraft.player.getArmorSlots()) {
+            if (stack.getItem() instanceof dev.momo.fieldkit.armor.TacticalArmor armor && armor.wornSpeed()!=0)
+                lines.add(Component.empty().append(stack.getHoverName()).append("  "+CarryState.percent(armor.wornSpeed())));
+        }
         return lines;
     }
     private static void divider(GuiGraphics g, int x, int y, int end) {

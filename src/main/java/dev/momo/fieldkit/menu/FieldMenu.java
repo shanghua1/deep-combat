@@ -255,7 +255,7 @@ public final class FieldMenu extends GearMenu {
         }
         if (!moved && index < OFFHAND) moved = moveItemStackTo(stack, STORAGE, craftingStart, false);
         if (!moved && index >= OFFHAND) moved = moveItemStackTo(stack, HOTBAR, OFFHAND, false);
-        if (!moved && stack.getItem() instanceof GearItem && index != OFFHAND)
+        if (!moved && dev.momo.fieldkit.ItemProfile.large(stack) && index != OFFHAND)
             moved = moveItemStackTo(stack, OFFHAND, OFFHAND+1, false);
         if (!moved && index < POCKET) moved = moveItemStackTo(stack, POCKET, OFFHAND, false);
         if (!moved && index >= POCKET && index < OFFHAND) moved = moveItemStackTo(stack, HOTBAR, POCKET, false);

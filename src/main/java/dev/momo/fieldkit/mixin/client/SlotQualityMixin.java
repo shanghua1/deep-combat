@@ -18,8 +18,8 @@ abstract class SlotQualityMixin {
     }
     @Inject(method="renderFloatingItem", at=@At("HEAD"), cancellable=true)
     private void fieldkit$heldPreview(GuiGraphics g,net.minecraft.world.item.ItemStack stack,int x,int y,String text,CallbackInfo ci) {
-        if (!((Object)this instanceof dev.momo.fieldkit.client.GearScreen<?> screen) || !(stack.getItem() instanceof dev.momo.fieldkit.GearItem gear)) return;
-        var size=gear.footprint(stack);
+        if (!((Object)this instanceof dev.momo.fieldkit.client.GearScreen<?> screen) || !dev.momo.fieldkit.ItemProfile.large(stack)) return;
+        var size=dev.momo.fieldkit.ItemProfile.size(stack);
         int w=size.columns()*18, h=size.rows()*18;
         g.pose().pushPose(); g.pose().translate(0,0,232+screen.paneLayerZ());
         g.fill(x,y,x+w,y+h,0x35464e50);

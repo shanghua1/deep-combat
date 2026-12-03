@@ -118,9 +118,10 @@ final class GearPanes {
                 if (!cell.isActive()) continue;
                 int x=p.contentX()+p.window.localX(cell), y=p.contentY()+cell.y;
                 var span=cell.visibleSize();
-                if (cell.getItem().getItem() instanceof GearItem && (span.columns()>1 || span.rows()>1))
+                if (span.columns()>1 || span.rows()>1)
                     GridPainter.gear(g,cell.getItem(),x-1,y-1,span.columns()*18,span.rows()*18);
                 else if (cell.hasItem()) {
+                    GridPainter.quality(g,cell.getItem(),x,y,16);
                     g.renderItem(cell.getItem(),x,y);
                     g.renderItemDecorations(font,cell.getItem(),x,y);
                 }

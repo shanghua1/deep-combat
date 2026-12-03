@@ -128,7 +128,20 @@ public final class JunkBox extends ChestBlock {
         }
     }
 
-    public static final class Item extends BlockItem {
+    public static final class Item extends BlockItem implements dev.momo.fieldkit.GearStorage {
+        public List<dev.momo.fieldkit.layout.SlotGroup> compartments(){return LoadoutLayout.JUNK_BOX;}
+        public int capacity(){return 63;}
+        public int gridWidth(){return 9*18;}
+        public int gridHeight(){return 7*18;}
+        @Override public net.minecraft.world.InteractionResultHolder<ItemStack> use(net.minecraft.world.level.Level level, net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand) {
+            return dev.momo.fieldkit.GearStorage.openHeld(level,player,hand);
+        }
+        @Override public net.minecraft.world.InteractionResult useOn(net.minecraft.world.item.context.UseOnContext context) {
+            var player=context.getPlayer();
+            if (player!=null && !player.isSecondaryUseActive()) return use(context.getLevel(),player,context.getHand()).getResult();
+            return super.useOn(context);
+        }
+
         public Item(JunkBox box) { super(box, new Properties().stacksTo(1)); }
         @Override public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
             super.appendHoverText(stack, context, lines, flag);

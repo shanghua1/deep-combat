@@ -13,7 +13,7 @@ public final class HeadsetItem extends Item {
         this.finish = finish;
     }
     @Override public Component getName(ItemStack stack) {
-        return Component.translatable("item.fieldkit.comtac8");
+        return Component.translatable("item.fieldkit.comtac8").withColor(dev.momo.fieldkit.GearQuality.GOLD.text);
     }
     @Override public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("color.fieldkit.comtac8_" + finish).withColor(0xaaaaaa));

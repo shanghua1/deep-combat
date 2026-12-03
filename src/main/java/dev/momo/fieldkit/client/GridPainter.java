@@ -11,14 +11,15 @@ import net.minecraft.resources.ResourceLocation;
 public final class GridPainter {
     /** One quality-colored rectangle and one item icon for the complete occupied area. */
     public static void gear(GuiGraphics g, net.minecraft.world.item.ItemStack stack, int x, int y, int width, int height) {
-        var gear = (dev.momo.fieldkit.GearItem)stack.getItem();
-        g.fillGradient(x+1, y+1, x+width-1, y+height-1, gear.quality().top, gear.quality().bottom);
+        var quality = dev.momo.fieldkit.ItemProfile.quality(stack);
+        if (quality!=null) g.fillGradient(x+1, y+1, x+width-1, y+height-1, quality.top, quality.bottom);
         g.fill(x+1, y+1, x+width-1, y+2, 0x80606055);
         GearPreview.draw(g,stack,x,y,width,height);
     }
     public static void quality(GuiGraphics g, net.minecraft.world.item.ItemStack stack, int x, int y, int size) {
-        if (stack.getItem() instanceof dev.momo.fieldkit.GearItem gear)
-            g.fillGradient(x, y, x + size, y + size, gear.quality().top, gear.quality().bottom);
+        var quality=dev.momo.fieldkit.ItemProfile.quality(stack);
+        if (quality!=null)
+            g.fillGradient(x, y, x + size, y + size, quality.top, quality.bottom);
     }
     private static final ResourceLocation SLOT = ResourceLocation.withDefaultNamespace("container/slot");
     private static final ResourceLocation PANEL = AbstractContainerScreen.INVENTORY_LOCATION;

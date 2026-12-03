@@ -93,6 +93,11 @@ public final class FieldClient {
     private void itemWeight(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
         if (event.getEntity() == null || stack.isEmpty() || stack.getItem() instanceof GearItem) return;
+        if (stack.getItem() instanceof dev.momo.fieldkit.armor.TacticalArmor armor) {
+            if (armor.wornSpeed()!=0) event.getToolTip().add(net.minecraft.network.chat.Component.translatable("status.fieldkit.gear_speed",CarryState.percent(armor.wornSpeed())));
+            return;
+        }
+        if (stack.getItem() instanceof dev.momo.fieldkit.armor.HeadsetItem) return;
         int unit = CarryRules.unitGrams(stack), total = CarryRules.mass(stack);
         var line = stack.getCount() > 1 || total != unit
             ? Component.translatable("tooltip.fieldkit.unit_total", CarryState.kg(unit), CarryState.kg(total))

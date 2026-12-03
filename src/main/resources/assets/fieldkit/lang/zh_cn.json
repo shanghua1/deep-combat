@@ -41,6 +41,7 @@
   "status.fieldkit.yellow_hint": "超过 %s kg 无法奔跑",
   "status.fieldkit.red_hint": "超过 %s kg 仅可步行，无法跳跃",
   "quality.fieldkit.green": "绿色品质",
+  "quality.fieldkit.purple": "紫色",
   "quality.fieldkit.blue": "蓝色品质",
   "tooltip.fieldkit.shell_load": "自重 %s kg  ·  内容 %s kg",
   "tooltip.fieldkit.total": "总重 %s kg",

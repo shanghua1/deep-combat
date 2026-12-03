@@ -41,6 +41,7 @@
   "status.fieldkit.yellow_hint": "Over %s kg: sprinting disabled",
   "status.fieldkit.red_hint": "Over %s kg: walking only, jumping disabled",
   "quality.fieldkit.green": "Green quality",
+  "quality.fieldkit.purple": "Purple",
   "quality.fieldkit.blue": "Blue quality",
   "tooltip.fieldkit.shell_load": "Empty %s kg  ·  Contents %s kg",
   "tooltip.fieldkit.total": "Total %s kg",

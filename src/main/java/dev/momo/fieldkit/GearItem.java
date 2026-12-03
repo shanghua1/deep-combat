@@ -67,6 +67,14 @@ public final class GearItem extends BlockItem implements GearStorage {
     public static void turn(ItemStack stack) {
         if (rotated(stack)) stack.remove(FieldKit.ROTATED.get()); else stack.set(FieldKit.ROTATED.get(), true);
     }
+    @Override public net.minecraft.world.InteractionResultHolder<ItemStack> use(net.minecraft.world.level.Level level, net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand) {
+        return dev.momo.fieldkit.GearStorage.openHeld(level,player,hand);
+    }
+    @Override public net.minecraft.world.InteractionResult useOn(net.minecraft.world.item.context.UseOnContext context) {
+        var player=context.getPlayer();
+        if (player!=null && !player.isSecondaryUseActive()) return use(context.getLevel(),player,context.getHand()).getResult();
+        return super.useOn(context);
+    }
     @Override public net.minecraft.world.InteractionResult place(net.minecraft.world.item.context.BlockPlaceContext context) {
         var player = context.getPlayer();
         if (player != null && context.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND) {

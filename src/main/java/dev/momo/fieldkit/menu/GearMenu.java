@@ -34,7 +34,7 @@ public abstract class GearMenu extends AbstractContainerMenu {
     public boolean rotate(Player player, int index) {
         Slot slot = index < 0 ? null : getSlot(index);
         ItemStack stack = slot == null ? getCarried() : slot.getItem();
-        if (!(stack.getItem() instanceof GearItem) || slot != null && (!slot.isActive() || !slot.mayPickup(player))) return false;
+        if (!(dev.momo.fieldkit.ItemProfile.large(stack)) || slot != null && (!slot.isActive() || !slot.mayPickup(player))) return false;
         var turned = stack.copy();
         GearItem.turn(turned);
         if (slot instanceof GearCell && !slot.mayPlace(turned)) {
@@ -76,7 +76,7 @@ public abstract class GearMenu extends AbstractContainerMenu {
         if (!slot.isActive() || windows.bound(slot) || !slot.mayPickup(player) || !slot.hasItem()) return ItemStack.EMPTY;
         ItemStack stack = slot.getItem(), original = stack.copy();
         boolean moved = moveItemStackTo(stack,playerStart,playerEnd,false);
-        if (!moved && stack.getItem() instanceof GearItem) moved = moveItemStackTo(stack,offhand,offhand+1,false);
+        if (!moved && dev.momo.fieldkit.ItemProfile.large(stack)) moved = moveItemStackTo(stack,offhand,offhand+1,false);
         if (!moved) return ItemStack.EMPTY;
         if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY); else slot.setChanged();
         slot.onTake(player,stack);

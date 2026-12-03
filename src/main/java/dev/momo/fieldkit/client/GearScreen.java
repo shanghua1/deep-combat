@@ -98,8 +98,8 @@ public abstract class GearScreen<T extends GearMenu> extends AbstractContainerSc
     @Override public boolean keyPressed(int key, int scan, int mods) {
         if (key==org.lwjgl.glfw.GLFW.GLFW_KEY_R && !hasControlDown() && !hasAltDown()) {
             Slot target=pending!=null ? pending : hoveredSlot;
-            boolean carrying=menu.getCarried().getItem() instanceof dev.momo.fieldkit.GearItem;
-            if (carrying || menu.getCarried().isEmpty() && target!=null && target.getItem().getItem() instanceof dev.momo.fieldkit.GearItem) {
+            boolean carrying=dev.momo.fieldkit.ItemProfile.large(menu.getCarried());
+            if (carrying || menu.getCarried().isEmpty() && target!=null && dev.momo.fieldkit.ItemProfile.large(target.getItem())) {
                 pending=null;
                 int index=carrying ? -1 : target.index;
                 menu.rotate(minecraft.player,index);
