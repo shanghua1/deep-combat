@@ -12,6 +12,10 @@ public final class LoadoutLayout {
     public static final GridShape BELT = GridShape.register(FieldKit.id("staggered_hotbar"), "#####","####.");
     public static final SlotGroup HOTBAR = group(10, 186, BELT, SlotFrame.VANILLA);
     public static final SlotGroup OFFHAND = group(106, 204, SINGLE, SlotFrame.OFFHAND);
+    public static final List<SlotGroup> CRAFT_INPUTS = List.of(
+        group(-48,24,SINGLE,SlotFrame.VANILLA), group(-30,24,SINGLE,SlotFrame.VANILLA),
+        group(-48,42,SINGLE,SlotFrame.VANILLA), group(-30,42,SINGLE,SlotFrame.VANILLA));
+    public static final SlotGroup CRAFT_RESULT = group(-39,72,SINGLE,SlotFrame.VANILLA);
     public static final List<SlotGroup> POCKETS = List.of(
         group(195, 97, SINGLE, SlotFrame.POCKET), group(220, 97, TALL, SlotFrame.POCKET),
         group(245, 97, TALL, SlotFrame.POCKET), group(270, 97, SINGLE, SlotFrame.POCKET));

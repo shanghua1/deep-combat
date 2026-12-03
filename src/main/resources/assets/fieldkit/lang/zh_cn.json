@@ -1,4 +1,7 @@
 {
+  "tooltip.fieldkit.color": "配色  %s",
+  "color.fieldkit.basic_rig": "原色",
+  "color.fieldkit.field_pack": "原色",
   "gear.fieldkit.use_offhand": "这件装备放不进当前快捷栏位置，可用副手放置",
   "tooltip.fieldkit.footprint": "占 %s 列 × %s 行  ·  R 旋转  ·  双击打开",
   "screen.fieldkit.no_turn": "周围的格子放不下，拿起后可以旋转",

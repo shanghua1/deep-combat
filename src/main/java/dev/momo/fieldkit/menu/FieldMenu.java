@@ -1,5 +1,13 @@
 package dev.momo.fieldkit.menu;
 
+import net.minecraft.world.inventory.CraftingContainer;
+import net.minecraft.world.inventory.TransientCraftingContainer;
+import net.minecraft.world.inventory.ResultContainer;
+import net.minecraft.world.inventory.ResultSlot;
+import net.minecraft.world.Container;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import dev.momo.fieldkit.FieldKit;
 import dev.momo.fieldkit.GearItem;
 import dev.momo.fieldkit.layout.GridShape.Cell;
@@ -34,6 +42,10 @@ public final class FieldMenu extends GearMenu {
     private final ItemStackHandler equipment;
     private final Map<GearItem, GearContents> stores = new HashMap<>();
     private final Player owner;
+    private final CraftingContainer crafting =
+        new TransientCraftingContainer(this, 2, 2);
+    private final ResultContainer result = new ResultContainer();
+    private final int craftingStart;
     private static final Cell FIRST = new Cell(0, 0);
     private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     private static final ResourceLocation[] ICONS = {InventoryMenu.EMPTY_ARMOR_SLOT_HELMET, InventoryMenu.EMPTY_ARMOR_SLOT_CHESTPLATE,
@@ -107,6 +119,41 @@ public final class FieldMenu extends GearMenu {
             if (gear.mount() == GearItem.Mount.RIG) addGearCells(gear, LoadoutLayout.RIG_X, LoadoutLayout.RIG_Y);
             else addGearCells(gear, LoadoutLayout.BAG_X, LoadoutLayout.BAG_Y + Formats.RIG_RESERVE);
         }
+        craftingStart = slots.size();
+        for (int cell = 0; cell < 4; cell++) {
+            var group = LoadoutLayout.CRAFT_INPUTS.get(cell);
+            add(new Slot(crafting, cell, group.iconX(FIRST), group.iconY(FIRST)), group, FIRST);
+        }
+        var out = LoadoutLayout.CRAFT_RESULT;
+        add(new ResultSlot(owner, crafting, result, 0, out.iconX(FIRST), out.iconY(FIRST)), out, FIRST);
+    }
+
+    @Override public void slotsChanged(Container changed) {
+        if (changed != crafting || !(owner instanceof ServerPlayer player)) return;
+        var level = player.serverLevel();
+        var input = crafting.asCraftInput();
+        var stack = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level)
+            .filter(recipe -> result.setRecipeUsed(level, player, recipe))
+            .map(recipe -> recipe.value().assemble(input, level.registryAccess()))
+            .filter(item -> item.isItemEnabled(level.enabledFeatures())).orElse(ItemStack.EMPTY);
+        result.setItem(0, stack);
+        int output = craftingStart + 4;
+        setRemoteSlot(output, stack);
+        player.connection.send(new ClientboundContainerSetSlotPacket(containerId, incrementStateId(), output, stack));
+    }
+    @Override public void removed(Player player) {
+        super.removed(player);
+        if (!player.level().isClientSide) clearContainer(player, crafting);
+        result.clearContent();
+    }
+    @Override public boolean canTakeItemForPickAll(ItemStack stack, Slot slot) {
+        return slot.container != result && super.canTakeItemForPickAll(stack, slot);
+    }
+    @Override public boolean canOpen(Slot slot, Player player) {
+        return slot != null && slot.container != result && super.canOpen(slot, player);
+    }
+    @Override public boolean rotate(Player player, int index) {
+        return index != craftingStart + 4 && super.rotate(player, index);
     }
 
     private void addInventorySlot(Inventory inventory, int index, SlotGroup group, Cell cell) {
@@ -151,10 +198,10 @@ public final class FieldMenu extends GearMenu {
         }
     }
     @Override public boolean stillValid(Player player) { return player == owner && player.isAlive(); }
-    @Override protected net.minecraft.world.Container mountedContents(Slot origin) {
+    @Override protected Container mountedContents(Slot origin) {
         return origin.index >= MOUNTS && origin.index < STORAGE ? stores.get(origin.getItem().getItem()) : null;
     }
-    @Override protected Slot mountOf(net.minecraft.world.Container contents) {
+    @Override protected Slot mountOf(Container contents) {
         for (var entry:stores.entrySet()) if (entry.getValue()==contents) return getSlot(MOUNTS+entry.getKey().mount().ordinal());
         return null;
     }
@@ -165,11 +212,19 @@ public final class FieldMenu extends GearMenu {
         if (!source.isActive() || !source.hasItem() || !source.mayPickup(player) || windows().bound(source)) return ItemStack.EMPTY;
         ItemStack stack = source.getItem();
         ItemStack original = stack.copy();
+        if (index >= craftingStart) {
+            if (!moveItemStackTo(stack, HOTBAR, OFFHAND, false) && !moveItemStackTo(stack, STORAGE, craftingStart, false)) return ItemStack.EMPTY;
+            if (source.container == result) source.onQuickCraft(stack, original);
+            if (stack.isEmpty()) source.setByPlayer(ItemStack.EMPTY); else source.setChanged();
+            source.onTake(player, stack);
+            if (source.container == result && !stack.isEmpty()) player.drop(stack, false);
+            return original;
+        }
         boolean moved = false;
         if (index < ARMOR_START || index >= STORAGE) {
             moved = moveItemStackTo(stack, ARMOR_START, STORAGE, false);
         }
-        if (!moved && index < OFFHAND) moved = moveItemStackTo(stack, STORAGE, rootSlots(), false);
+        if (!moved && index < OFFHAND) moved = moveItemStackTo(stack, STORAGE, craftingStart, false);
         if (!moved && index >= OFFHAND) moved = moveItemStackTo(stack, HOTBAR, OFFHAND, false);
         if (!moved && stack.getItem() instanceof GearItem && index != OFFHAND)
             moved = moveItemStackTo(stack, OFFHAND, OFFHAND+1, false);

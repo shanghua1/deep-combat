@@ -1,4 +1,7 @@
 {
+  "tooltip.fieldkit.color": "Colorway  %s",
+  "color.fieldkit.basic_rig": "Original",
+  "color.fieldkit.field_pack": "Original",
   "gear.fieldkit.use_offhand": "This gear needs more belt space. Place it from your offhand.",
   "tooltip.fieldkit.footprint": "%s × %s cells  ·  R to rotate  ·  Double-click to open",
   "screen.fieldkit.no_turn": "No room to rotate here. Pick it up to turn it.",

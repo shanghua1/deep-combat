@@ -4,8 +4,8 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="fieldkit"
-version="0.3.0"
-displayName="行装 / Field Kit"
+version="0.3.1"
+displayName="深度作战 / Deep Combat"
 description="A compartment-based player inventory for Minecraft."
 
 [[mixins]]
@@ -16,6 +16,13 @@ modId="neoforge"
 type="required"
 versionRange="[21.1.265,21.2)"
 ordering="NONE"
+side="BOTH"
+
+[[dependencies.fieldkit]]
+modId="tacz"
+type="required"
+versionRange="[1.1.8,)"
+ordering="AFTER"
 side="BOTH"
 
 [[dependencies.fieldkit]]

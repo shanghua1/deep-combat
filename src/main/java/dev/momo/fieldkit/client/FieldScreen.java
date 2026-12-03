@@ -51,6 +51,7 @@ public final class FieldScreen extends GearScreen<FieldMenu> {
         return new SlotGroup(112 - pitch / 2, 24 + row * (34 - (compact() + 2) / 4), pitch, base.shape(), base.frame());
     }
     private FieldMenu.HitBox leftBounds(FieldMenu.HitBox box) {
+        if (box.x() < 0) return exteriorRings() ? box : new FieldMenu.HitBox(box.x()+56, box.y()-4, box.size());
         if (box.x() == LoadoutLayout.armor(0).x() && box.y() < 160) {
             var group = armor((box.y() - 24) / 34);
             return new FieldMenu.HitBox(group.x(), group.y(), group.pitch());
@@ -106,6 +107,18 @@ public final class FieldScreen extends GearScreen<FieldMenu> {
         g.pose().pushPose();
         g.pose().translate(leftPos, topPos, 0);
         GridPainter.panel(g, 0, 0, 135, LoadoutLayout.HEIGHT - compact());
+        if (exteriorRings()) GridPainter.panel(g, -54, 0, 50, 96);
+        int craftX = exteriorRings() ? -48 : 8, craftY = exteriorRings() ? 24 : 20;
+        g.drawString(font, Component.translatable("container.crafting"), craftX, 9, TEXT, false);
+        g.pose().pushPose();
+        if (!exteriorRings()) g.pose().translate(56,-4,0);
+        for (SlotGroup group : LoadoutLayout.CRAFT_INPUTS) GridPainter.draw(g,group);
+        GridPainter.draw(g,LoadoutLayout.CRAFT_RESULT);
+        g.pose().popPose();
+        int arrow = craftX+18;
+        g.fill(arrow-1,craftY+38,arrow+1,craftY+44,0xff626262);
+        g.fill(arrow-3,craftY+41,arrow+3,craftY+43,0xff626262);
+        g.fill(arrow-2,craftY+43,arrow+2,craftY+44,0xff626262);
         GridPainter.panel(g, RIGHT, 0, imageWidth - RIGHT, rightHeight());
         if (minecraft.player != null) {
             long now = System.nanoTime();
@@ -115,7 +128,7 @@ public final class FieldScreen extends GearScreen<FieldMenu> {
             StatusRing.Icon icon = hunger ? (food==0 ? EMPTY_HUNGRY_FOOD : HUNGRY_FOOD) : (food==0 ? EMPTY_FOOD : FOOD);
             foodRing.draw(g, ringX(1), ringY(1), ringSize(), food/20d, now, icon);
         }
-        label(g, "character", exteriorRings() ? 10 : 47, 9);
+        label(g, "character", exteriorRings() ? 10 : 55, 9);
         label(g, "armor", 98, 9);
         portraitWell(g);
         for (int row = 0; row < 4; row++) GridPainter.draw(g, armor(row));
@@ -157,28 +170,29 @@ public final class FieldScreen extends GearScreen<FieldMenu> {
             float tick = player.tickCount + partialTick;
             float dx = Mth.clamp((leftPos + 48 - mx) / 125f, -0.85f, 0.85f);
             float dy = Mth.clamp((topPos + 70 - my) / 170f, -0.55f, 0.55f);
-            InventoryScreen.renderEntityInInventoryFollowsAngle(g, leftPos + 11, topPos + 24, leftPos + 88, topPos + 153 - compact(),
-                62 - Math.round(compact() * .44F), 0.03f, dx + 0.035f * Mth.sin(tick * 0.046f), dy, player);
+            InventoryScreen.renderEntityInInventoryFollowsAngle(g, leftPos + (exteriorRings()?11:51), topPos + 24, leftPos + 88, topPos + 153 - compact(),
+                (exteriorRings()?62:41) - Math.round(compact() * .32F), 0.03f, dx + 0.035f * Mth.sin(tick * 0.046f), dy, player);
         }
     }
     private void label(GuiGraphics g, String name, int x, int y) {
         g.drawString(font, Component.translatable("screen.fieldkit." + name), x, y, TEXT, false);
     }
-    private boolean exteriorRings() { return leftPos >= 34; }
+    private boolean exteriorRings() { return leftPos >= 55; }
     private static StatusRing.Icon foodIcon(String suffix, boolean empty) {
         return new StatusRing.Icon(ResourceLocation.withDefaultNamespace("hud/food_empty"+suffix),
             empty ? null : ResourceLocation.withDefaultNamespace("hud/food_full"+suffix), 9, 9);
     }
     private int ringSize() { return exteriorRings() ? 24 : 17; }
-    private int ringX(int index) { return exteriorRings() ? -32 : 6 + 20*index; }
-    private int ringY(int index) { return exteriorRings() ? 1 + 31*index : 3; }
+    private int ringX(int index) { return exteriorRings() ? -36 : 7 + 20*index; }
+    private int ringY(int index) { return exteriorRings() ? 103 + 31*index : 86; }
     private boolean overRing(int index, double mouseX, double mouseY) {
         double r = ringSize() / 2d;
         double dx = mouseX - leftPos - ringX(index) - r, dy = mouseY - topPos - ringY(index) - r;
         return dx*dx + dy*dy <= r*r;
     }
     @Override protected boolean hasClickedOutside(double mx, double my, int left, int top, int button) {
-        return !overRing(0,mx,my) && !overRing(1,mx,my) && super.hasClickedOutside(mx,my,left,top,button);
+        return !(exteriorRings() && mx>=left-54 && mx<left-4 && my>=top && my<top+96)
+            && !overRing(0,mx,my) && !overRing(1,mx,my) && super.hasClickedOutside(mx,my,left,top,button);
     }
     private List<Component> speedSources() {
         List<Component> lines = new ArrayList<>();
@@ -197,9 +211,10 @@ public final class FieldScreen extends GearScreen<FieldMenu> {
         g.fill(x, y + 1, end, y + 2, 0xffe4e4e4);
     }
     private void portraitWell(GuiGraphics g) {
-        g.fill(9, 22, 90, 155 - compact(), 0xff373737);
-        g.fill(10, 23, 90, 155 - compact(), 0xffffffff);
-        g.fillGradient(10, 23, 89, 154 - compact(), 0xff1c1c1c, 0xff323232);
+        int x=exteriorRings()?9:49;
+        g.fill(x, 22, 90, 155 - compact(), 0xff373737);
+        g.fill(x+1, 23, 90, 155 - compact(), 0xffffffff);
+        g.fillGradient(x+1, 23, 89, 154 - compact(), 0xff1c1c1c, 0xff323232);
     }
     private void renderEquipment(GuiGraphics g, int index, ResourceLocation ghost, int ox, int oy) {
         ItemStack stack = menu.mounted(index);
