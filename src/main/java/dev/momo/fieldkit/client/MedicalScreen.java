@@ -111,11 +111,18 @@ public final class MedicalScreen extends Screen {
         var slots=MedicalActions.contents(hand());
         for(int i=0;i<4;i++){
             if(platePoses[i]==null || net.minecraft.Util.getMillis()-projectedAt[i]>250 || MedicalActions.doses(slots.get(i))==0)continue;
-            var inv=new org.joml.Matrix4f(platePoses[i]).invert();
-            float u=(float)(2*x/width-1), v=(float)(1-2*y/height);
-            var near=inv.transformProject(new org.joml.Vector3f(u,v,-1));
-            var direction=inv.transformProject(new org.joml.Vector3f(u,v,.9f)).sub(near);
-            if(org.joml.Intersectionf.testRayAab(near.x,near.y,near.z,direction.x,direction.y,direction.z,
+            var mvp = platePoses[i];
+            if (mvp.m33() <= 0) continue;
+            var inverse = new org.joml.Matrix4f(mvp).invert();
+            // The perspective eye maps to clip (0, 0, z, 0) even when a hand shader rescales depth.
+            var eye = inverse.transform(new org.joml.Vector4f(0, 0, 1, 0));
+            if (!eye.isFinite() || eye.w == 0) continue;
+            eye.div(eye.w);
+            float u = (float)(2*x/width-1), v = (float)(1-2*y/height);
+            float plateDepth = mvp.m32() / mvp.m33();
+            var direction = inverse.transformProject(new org.joml.Vector3f(u, v, plateDepth))
+                    .sub(eye.x, eye.y, eye.z);
+            if(org.joml.Intersectionf.testRayAab(eye.x,eye.y,eye.z,direction.x,direction.y,direction.z,
                 -1.18f/16,-1.39f/16,-.15f/16,1.18f/16,1.39f/16,.15f/16))return i;
         }
         return -1;
