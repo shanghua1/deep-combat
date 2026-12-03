@@ -177,5 +177,13 @@
   "status.fieldkit.full": "At capacity",
   "status.fieldkit.limit_hint": "Movement stops at %s kg",
   "skill.fieldkit.core": "Physical",
-  "skill.fieldkit.mastery": "Mastery"
+  "skill.fieldkit.mastery": "Mastery",
+  "skill.fieldkit.load.hint": "Train by walking under load.",
+  "skill.fieldkit.speed.hint": "Train by walking with a light load.",
+  "skill.fieldkit.health.hint": "Train by staying active at full health.",
+  "skill.fieldkit.tenacity.hint": "Train by recovering health.",
+  "skill.fieldkit.strength.hint": "Train by jumping.",
+  "skill.fieldkit.metabolism.hint": "Train by experiencing harmful effects.",
+  "skill.fieldkit.pack_master.hint": "Train by walking with a backpack equipped.",
+  "skill.fieldkit.care.hint": "Train by using medical items."
 }

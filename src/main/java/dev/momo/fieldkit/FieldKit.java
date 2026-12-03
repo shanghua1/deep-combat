@@ -101,6 +101,7 @@ public final class FieldKit {
             if (e.getEntity() instanceof ServerPlayer p) MedicalActions.logout(p);
         });
         NeoForge.EVENT_BUS.addListener(MedicalActions::atBench);
+        NeoForge.EVENT_BUS.addListener(dev.momo.fieldkit.skill.Training::medicalItemFinished);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer player) {
                 dev.momo.fieldkit.skill.Training.applyAttributes(player);

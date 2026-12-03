@@ -84,6 +84,25 @@ public final class Training {
     }
     public static int medicalUses(Player p) { return p.getData(FieldKit.MEDICAL_XP); }
     public static final int PRACTICED_LEVEL = 2;
+    private static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> MEDICAL_ITEMS =
+        net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, FieldKit.id("medical_items"));
+
+    public static void medicalItemFinished(net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Finish e) {
+        if (!(e.getEntity() instanceof ServerPlayer p)) return;
+        var used = e.getItem();
+        // Animated treatments report consumption at their own authoritative dose frame.
+        if (used.getItem() instanceof dev.momo.fieldkit.medical.MedicalItem) return;
+        if (used.is(MEDICAL_ITEMS)) { completedTreatment(p); return; }
+        var potion = used.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
+        if (potion != null && used.getItem() instanceof net.minecraft.world.item.PotionItem) {
+            for (var effect : potion.getAllEffects()) {
+                if (effect.getEffect().is(net.minecraft.world.effect.MobEffects.HEAL) || effect.getEffect().is(net.minecraft.world.effect.MobEffects.REGENERATION)) {
+                    completedTreatment(p);
+                    return;
+                }
+            }
+        }
+    }
     /** Count a consumed dose exactly once, whether standalone or taken from a container. */
     public static void completedTreatment(ServerPlayer p) {
         int current = medicalUses(p);

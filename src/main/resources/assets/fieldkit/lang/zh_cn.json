@@ -177,5 +177,13 @@
   "status.fieldkit.full": "负重已满",
   "status.fieldkit.limit_hint": "%s kg 起无法移动",
   "skill.fieldkit.core": "体能",
-  "skill.fieldkit.mastery": "专精"
+  "skill.fieldkit.mastery": "专精",
+  "skill.fieldkit.load.hint": "负重行走提升负重。",
+  "skill.fieldkit.speed.hint": "轻装行走提升速度。",
+  "skill.fieldkit.health.hint": "满血活动提升健康。",
+  "skill.fieldkit.tenacity.hint": "恢复生命提升坚韧。",
+  "skill.fieldkit.strength.hint": "跳跃提升强健。",
+  "skill.fieldkit.metabolism.hint": "承受负面效果提升代谢。",
+  "skill.fieldkit.pack_master.hint": "穿着背包行走提升背包大师。",
+  "skill.fieldkit.care.hint": "使用医疗道具提升护理。"
 }
