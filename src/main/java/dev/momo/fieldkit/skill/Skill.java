@@ -4,7 +4,7 @@ import java.util.Locale;
 
 public enum Skill {
     LOAD(45, 4, 1), SPEED(60, 6, 1), HEALTH(12, 2, 0), TENACITY(30, 3, 0),
-    STRENGTH(60, 6, 2), METABOLISM(18, 2, 0), PACK_MASTER(400, 150, 25), CARE(4, 2, 0);
+    STRENGTH(60, 6, 2), METABOLISM(18, 2, 0), PACK_MASTER(400, 150, 25), CARE(20, 10, 0);
 
     private final int base, growth, curve;
     Skill(int base, int growth, int curve) {

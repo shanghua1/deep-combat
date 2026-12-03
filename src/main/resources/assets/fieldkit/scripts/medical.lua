@@ -12,6 +12,7 @@ function M:initialize(ctx)
     ctx:ensureTracksAmount(0,14)
     self.layers={}
     self.drawn=false
+    self.lastPaceTime=nil
     self.phase=-1
     self.hover=-1
 end
@@ -31,6 +32,17 @@ function state.update(self,ctx)
     elseif self.phase==4 and phase==3 then
         phase=4
     end
+    -- The animation runner supplies normal playback. Advance only the extra
+    -- fraction on the opening/use track, using TaCZ's pause-aware clock.
+    local bonus = data:getInt("med_speed_bonus")
+    if (phase==1 or phase==4) and not veteran and bonus>0 then
+        local now=ctx:getCurrentTimestamp()
+        if self.phase==phase and self.lastPaceTime and not ctx:isStopped(main) then
+            local elapsed=math.max(0,now-self.lastPaceTime)
+            ctx:adjustAnimationProgress(main,elapsed*bonus/1000000,false)
+        end
+        self.lastPaceTime=now
+    else self.lastPaceTime=nil end
     if self.phase~=phase then
         self.phase=phase
         self.hover=-1

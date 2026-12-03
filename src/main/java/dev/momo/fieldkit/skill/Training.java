@@ -83,7 +83,11 @@ public final class Training {
         return effect.getEffect().value().getCategory() == MobEffectCategory.HARMFUL;
     }
     public static int medicalUses(Player p) { return p.getData(FieldKit.MEDICAL_XP); }
-    public static final int PRACTICED_LEVEL = 2;
+    public static final int PRACTICED_LEVEL = 30;
+    public static int noviceSpeedPermille(int level) {
+        if (level >= PRACTICED_LEVEL) return 0; // Practiced clips carry their own timing.
+        return Math.round(350f * Math.max(0, level) / (PRACTICED_LEVEL - 1));
+    }
     private static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> MEDICAL_ITEMS =
         net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, FieldKit.id("medical_items"));
 

@@ -26,12 +26,18 @@ public final class MedicalActions {
     private static final class Session {
         final ItemStack stack;
         final boolean experienced;
-        final int id, handSlot;
+        final int id, handSlot, speedBonus;
         int phase, ticks, slot;
         net.minecraft.core.BlockPos bench;
         Session(ServerPlayer p,ItemStack stack) {
-            this.stack=stack; experienced=Training.level(p, Skill.CARE) >= Training.PRACTICED_LEVEL;
+            this.stack=stack;
+            int level=Training.level(p, Skill.CARE);
+            experienced=level >= Training.PRACTICED_LEVEL;
+            speedBonus=Training.noviceSpeedPermille(level);
             this.id=1+p.getRandom().nextInt(Integer.MAX_VALUE-1); handSlot=p.getInventory().selected;
+        }
+        int actionTicks(int noviceTicks, int practicedTicks) {
+            return experienced ? practicedTicks : Math.ceilDiv(noviceTicks * 1000, 1000 + speedBonus);
         }
     }
     public record Command(int action,int slot,int session) implements CustomPacketPayload {
@@ -85,14 +91,14 @@ public final class MedicalActions {
         if(!(stack.getItem() instanceof MedicalItem m) || p.isSpectator() || !p.isAlive() || sessions.containsKey(p) || p.containerMenu!=p.inventoryMenu) return;
         if(!m.kit && doses(stack)==0)return;
         var s=new Session(p,stack);sessions.put(p,s);
-        CustomData.update(DataComponents.CUSTOM_DATA,stack,t->{t.putInt("med_session",s.id);t.putBoolean("med_veteran",s.experienced);});
-        phase(s,m.kit?OPENING:TREAT,m.kit?(s.experienced?25:49):(s.experienced?51:108));
+        CustomData.update(DataComponents.CUSTOM_DATA,stack,t->{t.putInt("med_session",s.id);t.putBoolean("med_veteran",s.experienced);t.putInt("med_speed_bonus",s.speedBonus);});
+        phase(s,m.kit?OPENING:TREAT,m.kit?s.actionTicks(49,25):s.actionTicks(108,51));
     }
     private static void phase(Session s,int phase,int ticks){s.phase=phase;s.ticks=ticks;put(s.stack,"med_phase",phase);}
     private static void end(ServerPlayer p){
         var s=sessions.remove(p);
         if(s!=null && s.phase==DISCARD) clearEmpty(s);
-        if(s!=null) CustomData.update(DataComponents.CUSTOM_DATA,s.stack,t->{t.remove("med_phase");t.remove("med_session");t.remove("med_slot");});
+        if(s!=null) CustomData.update(DataComponents.CUSTOM_DATA,s.stack,t->{t.remove("med_phase");t.remove("med_session");t.remove("med_slot");t.remove("med_speed_bonus");});
     }
     private static void clearEmpty(Session s) {
         if(((MedicalItem)s.stack.getItem()).kit) {
@@ -111,7 +117,7 @@ public final class MedicalActions {
                     if(slot>=0 && slot<4 && doses(slots.get(slot))==0){slots.set(slot,ItemStack.EMPTY);save(stack,slots);}
                 } else if(doses(stack)==0)stack.shrink(1);
             }
-            CustomData.update(DataComponents.CUSTOM_DATA,stack,t->{t.remove("med_phase");t.remove("med_session");t.remove("med_slot");});
+            CustomData.update(DataComponents.CUSTOM_DATA,stack,t->{t.remove("med_phase");t.remove("med_session");t.remove("med_slot");t.remove("med_speed_bonus");});
         }
     }
     public static void command(ServerPlayer p,Command msg){
@@ -148,7 +154,7 @@ public final class MedicalActions {
         var m=(MedicalItem)s.stack.getItem();
         switch(s.phase){
             case OPENING -> phase(s,SELECT,1200);
-            case GRAB -> phase(s,TREAT,s.experienced?42:73);
+            case GRAB -> phase(s,TREAT,s.actionTicks(73,42));
             case TREAT -> {
                 var slots=m.kit?contents(s.stack):null;
                 var dose=m.kit?slots.get(s.slot):s.stack;
