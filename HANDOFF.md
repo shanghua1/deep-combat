@@ -57,7 +57,7 @@
   - `战术防弹插板 (SAPI)` 共 1 套 `java_block` 精模 × 4 防护等级贴图（3~6 级），**支持手持、支持直接摆放在地面/桌面展示**，但**插入护甲后在玩家穿戴模型上不额外渲染**（零穿模，仅提供防弹等级与独立耐久）。
 - **头盔战术耳机槽（挂载实时显示 + 可裸戴）**：
   - 头盔（如 `AS-EXFIL`）在 `armorHead` 下提供标准挂点 `headset_pos`（`[0,24,0]`，原装耳机收纳在可隐藏子骨骼 `default_headset`），并预留 `nvg_pos`（`[0,30.95,-5.24]`）与 `visor_pos`（`[0,29.60,-4.65]`）。
-  - `战术拾音耳机`（`tactical_headset.geo.json`，3 配色）内置双形态骨骼：
+  - `3M Peltor ComTac VIII 旗舰战术拾音耳机`（`tactical_headset.geo.json`，`78 cubes` 零闪烁，4 配色 `comtac8_{snow_camo,desert_camo,wolf_gray,olive_drab}` + LabPBR 1.3）内置双形态骨骼：
     - **挂载到头盔 `headset_pos` 时**：隐藏头盔 `default_headset` 与耳机 **`headband_bare`**，渲染 **`earcups_core + rail_mounts`**（耳机实时卡在头盔两侧导轨上显示！）；
     - **无头盔裸戴或独立展示时**：隐藏 **`rail_mounts`**，渲染 **`earcups_core + headband_bare`**。
 
@@ -82,7 +82,7 @@
 - **槽位挂点变换**：挂载单品到 `IFAK` 的 `slot_1_pos`..`slot_4_pos` 时，统一缩放 **`0.42f`** 并以单品中心 `[0, 3.6, 0]` 对齐挂点枢轴，同时跳过单品自带的 `left_hand` / `right_hand` 骨骼。
 - **半透明材质**：`painkillers.png`（铝塑药泡）与 `family_medbox.png`（水蓝半透明顶盖）含 RGBA 半透明 Alpha，渲染器务必返回 **`RenderType.entityTranslucent(texture)`**。
 - **GUI 图标防发糊**：背包 1×1 小格优先用 `icons/*_64.png`，多格大件优先用 `icons/*_128.png`（均为统一左向微侧 22° 模型直出高清 PNG）；手持/穿戴/地面摆放用 3D 模型。
-- **光影 LabPBR 1.3 材质直连**：`杂物箱`（全部 4 套皮肤）与 `金属重型医疗箱` 均已配套生成 **`<name>_s.png`**（金属/黄金/玻璃/皮革/哑光精准分通道，`A=255` 防意外发光）与 **`<name>_n.png`**（法线+AO+高度）。导入 `src/main/resources/assets/<modid>/textures/.../` 时，**务必把 `_s.png` 和 `_n.png` 原样放在对应主贴图同目录下**，玩家开启 Iris / Complementary / Photon / BSL 光影的 LabPBR 后即可原生呈现真实金属反射与皮革法线立体光影！
+- **全仓库 LabPBR 1.3 光影材质直连**：本仓库内**所有模型与皮肤**（全部 28 款背包/胸挂、AS 雪地重装、4 级 SAPI 插板、4 配色 ComTac VIII 耳机、4 款血包、止痛片、4 皮肤杂物箱）均已配齐 **`<name>_s.png`** 与 **`<name>_n.png`**。导入 `src/main/resources/assets/<modid>/textures/.../` 时，**务必把 `_s.png` 和 `_n.png` 原样放在对应主贴图同目录下**，开启 Iris / Complementary / Photon / BSL 光影的 LabPBR 后即可自动呈现真金属/真黄金/玻璃/铝箔/荧光棒微光与皮革法线立体光影！
 - **不要直接 K 帧/改写 `*_pos` 锚点**：所有手臂与槽位动画均作用于父级 `left_hand` / `right_hand` / `slot_K`，`*_pos` 仅作纯替换/挂载点。
 
 ---
