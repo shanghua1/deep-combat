@@ -103,5 +103,5 @@
 
 - **2026-12-03（Antigravity）**：
   - 完成 `Field Kit 0.3.0` Git 基线初始化并推送至 `https://github.com/shanghua1/deep-combat`（`main` 分支）；
-  - 同步全套装备、AS 重甲、防弹插板、双形态战术耳机、IFAK（13 套沉稳节奏分段动画）、止痛片（9 套技能分级动画）及实机演示 MP4 至 `assets_src/`；
+  - 同步全套装备、AS 重甲、防弹插板、ComTac VIII v3 旗舰双形态战术耳机（`91 cubes` 零缝隙样条 + `512×512` 16 区精绘 4 配色 + LabPBR 1.3）、杂物箱 v3、IFAK（13 套沉稳节奏分段动画）、止痛片（9 套技能分级动画）及全仓库 100% LabPBR 1.3 材质至 `assets_src/`；
   - 核对并补全全部用户需求至本 `HANDOFF.md`，**现可交由 Codex 启动第一轮核心框架开发**。
