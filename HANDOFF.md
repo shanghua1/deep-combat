@@ -76,7 +76,7 @@
    - 详单：`assets_src/tarkov-medical-models/深度医疗_Codex框架交接文档.md`、`Codex接入清单_医疗模型与图标.md`
    - 包含：`血包/单兵急救包/`（模块化 4 槽空壳 + 13 套动画）、`单品药品/止痛片/`（6 独立胶囊 + 负尺寸 `hover_outline` + 9 套动画）、`简易急救包`、`家庭医疗箱`、`金属重型医疗箱`、预留空目录 `手术包/`，以及实机演示视频 `docs/videos/ifak_modular_full_demo.mp4`。
 3. **基地大容量储物容器（`assets_src/tarkov-storage-models/`）**
-   - **`杂物箱/`（v2 精修版，占地 2 格双格长箱，`geckolib_model`，`216 cubes` 零闪烁）**：内凹直角倒角棱边 + 八角多层包边防摔角（外包边凸起、内块下沉、45° 橡胶斜角、铆钉）+ 顶盖 3D 立体鸡蛋棉凸峰 + 双层滑轨托盘内构；含 `junk_box.geo.json`、`junk_box.animation.json`（4 套动画：`idle_closed`、`open`、`idle_open`、`close`）及 **4 套等比像素密度零摩尔纹 `512×512` 换皮贴图与 `64/128` 图标**（默认 `silver_alu` 银白航空铝合金 + `luxury_quilted_black` 黑金 45° 斜向菱格小羊皮红绒内衬 + `luxury_monogram_cognac` 焦糖棕斜向菱花老花硬箱 + `luxury_ivory_gold` 象牙白玫瑰金菱格高定）。
+   - **`杂物箱/`（v3 终极精修版，占地 2 格双格长箱，`geckolib_model`，`240 cubes` 零闪烁）**：内凹直角倒角棱边 + 八角平齐内收多层防摔角（外包边凸起、内块下沉、平齐橡胶防撞鼻、3D 铆钉，零内壁穿模）+ 顶盖细腻手绘立体鸡蛋棉/丝绒内衬 + 双层滑轨托盘内构；含 `junk_box.geo.json`、`junk_box.animation.json`（4 套动画：`idle_closed`、`open`、`idle_open`、`close`）及 **4 套等比像素密度零摩尔纹 `512×512` 换皮贴图与 `64/128` 图标**（默认 `silver_alu` 银白航空铝合金 + `luxury_quilted_black` 黑金 45° 斜向菱格小羊皮红绒内衬 + `luxury_monogram_cognac` 焦糖棕斜向菱花老花硬箱 + `luxury_ivory_gold` 象牙白玫瑰金菱格高定）。
 
 ### 必看防踩坑 4 条：
 - **槽位挂点变换**：挂载单品到 `IFAK` 的 `slot_1_pos`..`slot_4_pos` 时，统一缩放 **`0.42f`** 并以单品中心 `[0, 3.6, 0]` 对齐挂点枢轴，同时跳过单品自带的 `left_hand` / `right_hand` 骨骼。
