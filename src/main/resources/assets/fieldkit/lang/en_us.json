@@ -1,6 +1,7 @@
 {
   "item.fieldkit.ifak_medkit": "Individual First Aid Kit",
   "item.fieldkit.painkillers": "Painkillers",
+  "medical.fieldkit.slot": "Medical item",
   "medical.fieldkit.load": "Pack medical supplies",
   "medical.fieldkit.select": "Select medicine",
   "medical.fieldkit.swap": "Click an empty slot to load or a blister to retrieve it",

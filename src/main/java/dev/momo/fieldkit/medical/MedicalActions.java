@@ -21,7 +21,7 @@ import net.minecraft.world.item.component.ItemContainerContents;
 
 public final class MedicalActions {
     public static final int OPENING=1, SELECT=2, GRAB=3, TREAT=4, CLOSING=5, RETURN=6, DISCARD=7, LOAD=8;
-    public static final int BEGIN=0, PICK=1, CANCEL=2, REFILL=3, SWAP=4;
+    public static final int BEGIN=0, PICK=1, CANCEL=2, REFILL=3, SWAP=4, REFIT=5, INSTALL=6, REMOVE=7;
     private static final Map<ServerPlayer,Session> sessions=new WeakHashMap<>();
     private static final class Session {
         final ItemStack stack;
@@ -124,6 +124,12 @@ public final class MedicalActions {
         var stack=p.getMainHandItem();
         if(!(stack.getItem() instanceof MedicalItem m) || !p.isAlive() || p.isSpectator() || p.containerMenu!=p.inventoryMenu)return;
         var s=sessions.get(p);
+        if(msg.action==REFIT){
+            if(!m.kit || s!=null || m.hasAttachmentLock(stack))return;
+            var refit=new Session(p,stack);
+            sessions.put(p,refit);put(stack,"med_session",refit.id);phase(refit,LOAD,Integer.MAX_VALUE);
+            return;
+        }
         if(msg.action==BEGIN){start(p);return;}
         if(msg.action==CANCEL || msg.action==PICK){
             if(s==null || s.stack!=stack || s.id!=msg.session)return;
@@ -131,8 +137,24 @@ public final class MedicalActions {
             if(s.phase!=SELECT || msg.slot<0 || msg.slot>=4 || doses(contents(stack).get(msg.slot))==0)return;
             s.slot=msg.slot;put(stack,"med_slot",s.slot);phase(s,GRAB,25);return;
         }
-        if(!m.kit || s==null || s.stack!=stack || s.id!=msg.session || s.phase!=LOAD || !atBench(p,s))return;
+        if(!m.kit || s==null || s.stack!=stack || s.id!=msg.session || s.phase!=LOAD || (s.bench!=null && !atBench(p,s)))return;
         var slots=contents(stack);
+        if(msg.action==INSTALL || msg.action==REMOVE){
+            var inv=p.getInventory();
+            int target=msg.action==REMOVE ? msg.slot : msg.slot/ inv.getContainerSize();
+            if(msg.slot<0 || target>=slots.size())return;
+            var old=slots.get(target);
+            if(msg.action==REMOVE){
+                if(old.isEmpty())return;
+                slots.set(target,ItemStack.EMPTY);save(stack,slots);inv.placeItemBackInInventory(old);
+            }else{
+                int source=msg.slot % inv.getContainerSize();
+                if(doses(inv.getItem(source))<=0)return;
+                slots.set(target,inv.removeItem(source,1));save(stack,slots);
+                if(!old.isEmpty())inv.placeItemBackInInventory(old);
+            }
+            return;
+        }
         int target=msg.action==REFILL ? slots.indexOf(ItemStack.EMPTY) : msg.slot;
         if(target<0 || target>=4 || (msg.action!=SWAP && msg.action!=REFILL))return;
         var inv=p.getInventory();var old=slots.get(target);
@@ -149,7 +171,7 @@ public final class MedicalActions {
     public static void tick(ServerPlayer p){
         var s=sessions.get(p);if(s==null)return;
         if(!p.isAlive() || p.isSpectator() || p.getMainHandItem()!=s.stack || p.getInventory().selected!=s.handSlot || p.containerMenu!=p.inventoryMenu){end(p);return;}
-        if(s.phase==LOAD){if(!atBench(p,s))end(p);return;}
+        if(s.phase==LOAD){if(s.bench!=null && !atBench(p,s))end(p);return;}
         if(--s.ticks>0)return;
         var m=(MedicalItem)s.stack.getItem();
         switch(s.phase){
