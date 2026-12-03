@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "fieldkit:block/deep_combat_workbench"
+    }
+  }
+}

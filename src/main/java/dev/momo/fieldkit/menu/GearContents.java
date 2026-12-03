@@ -1,6 +1,7 @@
 package dev.momo.fieldkit.menu;
 
 import dev.momo.fieldkit.GearItem;
+import dev.momo.fieldkit.GearStorage;
 import java.util.function.Supplier;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.SimpleContainer;
@@ -10,22 +11,24 @@ import net.minecraft.world.item.component.ItemContainerContents;
 /** A live view of one item's container component. Child edits are committed through its parent slot. */
 public final class GearContents extends SimpleContainer {
     private final Supplier<ItemStack> mounted;
-    private final GearItem expected;
+    private final GearStorage expected;
     private final Runnable commitParent;
     private ItemStack owner = ItemStack.EMPTY;
     private ItemContainerContents snapshot = ItemContainerContents.EMPTY;
 
-    GearContents(Supplier<ItemStack> mounted, GearItem expected) {
+    GearContents(Supplier<ItemStack> mounted, GearStorage expected) {
         this(mounted, expected, () -> {});
     }
-    public GearContents(Supplier<ItemStack> mounted, GearItem expected, Runnable commitParent) {
+    public GearContents(Supplier<ItemStack> mounted, GearStorage expected, Runnable commitParent) {
         super(expected.capacity());
         this.mounted = mounted;
         this.expected = expected;
         this.commitParent = commitParent;
     }
     private boolean matches(ItemStack stack) {
-        return stack.getItem() instanceof GearItem gear && gear.mount()==expected.mount() && gear.compartments().equals(expected.compartments());
+        if (stack.getItem() == expected) return true;
+        return expected instanceof GearItem reference && stack.getItem() instanceof GearItem gear
+            && gear.mount() == reference.mount() && gear.compartments().equals(reference.compartments());
     }
     boolean active() { return matches(mounted.get()); }
 

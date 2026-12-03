@@ -1,0 +1,16 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "base": {
+    "parent": "fieldkit:block/sapi_plate_lv5_titanium",
+    "display": {}
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "fieldkit:item/sapi_plate_lv5_titanium"
+      }
+    }
+  }
+}

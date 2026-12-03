@@ -10,6 +10,8 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import dev.momo.fieldkit.FieldKit;
 import dev.momo.fieldkit.GearItem;
+import dev.momo.fieldkit.GearStorage;
+import dev.momo.fieldkit.armor.TacticalArmor;
 import dev.momo.fieldkit.layout.GridShape.Cell;
 import dev.momo.fieldkit.layout.LoadoutLayout;
 import dev.momo.fieldkit.layout.SlotGroup;
@@ -42,6 +44,7 @@ public final class FieldMenu extends GearMenu {
     private final ItemStackHandler equipment;
     private final Map<GearItem, GearContents> stores = new HashMap<>();
     private final Player owner;
+    private final Map<TacticalArmor, GearContents> vestStores = new HashMap<>();
     private final CraftingContainer crafting =
         new TransientCraftingContainer(this, 2, 2);
     private final ResultContainer result = new ResultContainer();
@@ -56,13 +59,25 @@ public final class FieldMenu extends GearMenu {
         static final List<GearItem> ALL = BuiltInRegistries.ITEM.stream().filter(GearItem.class::isInstance)
             .map(GearItem.class::cast).sorted(Comparator.comparing(GearItem::mount)
                 .thenComparing(gear -> BuiltInRegistries.ITEM.getKey(gear))).toList();
-        static final int RIG_RESERVE = ALL.stream().filter(gear -> gear.mount() == GearItem.Mount.RIG)
+        static final List<TacticalArmor> VESTS = BuiltInRegistries.ITEM.stream().filter(TacticalArmor.class::isInstance)
+            .map(TacticalArmor.class::cast).filter(TacticalArmor::hasStorage)
+            .sorted(Comparator.comparing(BuiltInRegistries.ITEM::getKey)).toList();
+        static final int RIG_RESERVE = java.util.stream.Stream.concat(VESTS.stream(),
+            ALL.stream().filter(gear -> gear.mount() == GearItem.Mount.RIG))
             .mapToInt(FieldMenu::extraRigHeight).max().orElse(0);
     }
-    private static int extraRigHeight(GearItem gear) {
+    private static int extraRigHeight(GearStorage gear) {
         return Math.max(0, LoadoutLayout.RIG_Y + gear.gridHeight() + 8 - 83);
     }
-    public int rigExtra() { return mounted(0).getItem() instanceof GearItem gear ? extraRigHeight(gear) : 0; }
+    public static int vestX(GearStorage storage) { return storage.gridWidth() > 90 ? 149 : LoadoutLayout.RIG_X; }
+    public ItemStack storageVest() {
+        ItemStack chest = owner.getItemBySlot(EquipmentSlot.CHEST);
+        return TacticalArmor.hasStorage(chest) ? chest : ItemStack.EMPTY;
+    }
+    public int rigExtra() {
+        var active = storageVest().isEmpty() ? mounted(0) : storageVest();
+        return active.getItem() instanceof GearStorage storage ? extraRigHeight(storage) : 0;
+    }
     public int displayY(int storedY) {
         return storedY >= 83 + Formats.RIG_RESERVE ? storedY - Formats.RIG_RESERVE + rigExtra() : storedY;
     }
@@ -91,7 +106,7 @@ public final class FieldMenu extends GearMenu {
             SlotGroup group = LoadoutLayout.armor(row);
             Slot slot = new Slot(inventory, 39 - row, group.iconX(FIRST), group.iconY(FIRST)) {
                 @Override public int getMaxStackSize() { return 1; }
-                @Override public boolean mayPlace(ItemStack stack) { return stack.canEquip(type, owner); }
+                @Override public boolean mayPlace(ItemStack stack) { return (!TacticalArmor.hasStorage(stack) || mounted(0).isEmpty()) && stack.canEquip(type, owner); }
                 @Override public boolean mayPickup(Player player) {
                     return player.isCreative() || !EnchantmentHelper.has(getItem(), EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE);
                 }
@@ -107,8 +122,9 @@ public final class FieldMenu extends GearMenu {
             SlotGroup group = LoadoutLayout.mount(mount.ordinal(), false).moved(0,
                 mount == GearItem.Mount.BACKPACK ? Formats.RIG_RESERVE : 0);
             Slot slot = new SlotItemHandler(equipment, mount.ordinal(), group.iconX(FIRST), group.iconY(FIRST)) {
+                @Override public boolean isActive() { return mount != GearItem.Mount.RIG || storageVest().isEmpty(); }
                 @Override public boolean mayPlace(ItemStack stack) {
-                    return stack.getItem() instanceof GearItem gear && gear.mount() == mount;
+                    return isActive() && stack.getItem() instanceof GearItem gear && gear.mount() == mount;
                 }
                 @Override public int getMaxStackSize() { return 1; }
                 @Override public int getMaxStackSize(ItemStack stack) { return 1; }
@@ -120,6 +136,11 @@ public final class FieldMenu extends GearMenu {
                 && e.getKey().compartments().equals(gear.compartments())).map(Map.Entry::getValue).findFirst();
             if(shared.isPresent()) stores.put(gear,shared.get());
             else addGearCells(gear,gear.layoutX(),gear.layoutY()+(gear.mount()==GearItem.Mount.BACKPACK?Formats.RIG_RESERVE:0));
+        }
+        for (TacticalArmor vest : Formats.VESTS) {
+            var contents = new GearContents(this::storageVest, vest);
+            vestStores.put(vest, contents);
+            addStorageCells(vest, contents, vestX(vest), LoadoutLayout.RIG_Y);
         }
         craftingStart = slots.size();
         for (int cell = 0; cell < 4; cell++) {
@@ -188,8 +209,12 @@ public final class FieldMenu extends GearMenu {
     public ItemStack mounted(int index) { return equipment.getStackInSlot(index); }
 
     private void addGearCells(GearItem item, int originX, int originY) {
-        GearContents contents = new GearContents(() -> mounted(item.mount().ordinal()), item);
+        GearContents contents = new GearContents(() -> item.mount() == GearItem.Mount.RIG && !storageVest().isEmpty()
+            ? ItemStack.EMPTY : mounted(item.mount().ordinal()), item);
         stores.put(item,contents);
+        addStorageCells(item, contents, originX, originY);
+    }
+    private void addStorageCells(GearStorage item, GearContents contents, int originX, int originY) {
         int index = 0;
         for (SlotGroup shape : item.compartments()) {
             SlotGroup group = shape.moved(originX, originY);
@@ -201,9 +226,11 @@ public final class FieldMenu extends GearMenu {
     }
     @Override public boolean stillValid(Player player) { return player == owner && player.isAlive(); }
     @Override protected Container mountedContents(Slot origin) {
+        if (origin.index == ARMOR_START + 1 && TacticalArmor.hasStorage(origin.getItem())) return vestStores.get(origin.getItem().getItem());
         return origin.index >= MOUNTS && origin.index < STORAGE ? stores.get(origin.getItem().getItem()) : null;
     }
     @Override protected Slot mountOf(Container contents) {
+        if (vestStores.containsValue(contents)) return getSlot(ARMOR_START + 1);
         for (var entry:stores.entrySet()) if (entry.getValue()==contents) return getSlot(MOUNTS+entry.getKey().mount().ordinal());
         return null;
     }

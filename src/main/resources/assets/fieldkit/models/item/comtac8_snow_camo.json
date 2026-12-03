@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "fieldkit:item/comtac8_snow_camo"
+  }
+}

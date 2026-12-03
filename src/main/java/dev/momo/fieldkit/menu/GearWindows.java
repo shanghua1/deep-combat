@@ -1,7 +1,8 @@
 package dev.momo.fieldkit.menu;
 
 import dev.momo.fieldkit.FieldKit;
-import dev.momo.fieldkit.GearItem;
+import dev.momo.fieldkit.GearStorage;
+import net.minecraft.world.item.Item;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -45,13 +46,13 @@ public final class GearWindows {
     }
     public final class Window {
         public final int id, first;
-        public final GearItem gear;
+        public final GearStorage gear;
         public final Storage storage;
         public long order;
         private Slot origin;
         private Window parent;
         private List<Bound> lineage = List.of();
-        Window(int id, GearItem gear) {
+        Window(int id, GearStorage gear) {
             this.id = id; this.gear = gear; this.first = menu.slots.size();
             storage = new Storage(gear.capacity());
             int index = 0;
@@ -116,11 +117,11 @@ public final class GearWindows {
         return false;
     }
     private void announce(Window w,int origin) {
-        var update=new Update(menu.containerId,w.id,origin,BuiltInRegistries.ITEM.getKey(w.gear));
+        var update=new Update(menu.containerId,w.id,origin,BuiltInRegistries.ITEM.getKey((Item) w.gear));
         PacketDistributor.sendToPlayer((ServerPlayer)player,update);
     }
     boolean open(Slot origin) {
-        GearItem gear=(GearItem)origin.getItem().getItem();
+        GearStorage gear=(GearStorage)origin.getItem().getItem();
         for (Window w:all) if (w.active() && (sameSlot(w.origin,origin) || w.stack()==origin.getItem())) {
             w.order=++serial; announce(w,w.origin.index); return true;
         }
@@ -145,7 +146,7 @@ public final class GearWindows {
         if (msg.bank<0 || msg.bank>all.size()) return;
         Window w=byId(msg.bank);
         if (msg.origin<0) { if (w!=null) w.detach(); return; }
-        if (msg.origin>=menu.slots.size() || !(BuiltInRegistries.ITEM.get(msg.gear) instanceof GearItem gear)) return;
+        if (msg.origin>=menu.slots.size() || !(BuiltInRegistries.ITEM.get(msg.gear) instanceof GearStorage gear) || gear.capacity() == 0) return;
         if (w==null) { w=new Window(msg.bank,gear); all.add(w); }
         if (w.active() && w.origin.index==msg.origin) w.order=++serial;
         else w.bind(menu.getSlot(msg.origin));

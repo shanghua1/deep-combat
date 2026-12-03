@@ -11,7 +11,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 
-public final class GearItem extends BlockItem {
+public final class GearItem extends BlockItem implements GearStorage {
     public record Details(GearItem gear, int shellGrams, int totalGrams, Footprint outerSize) implements TooltipComponent {
         public Details(GearItem gear,int shellGrams,int totalGrams) { this(gear,shellGrams,totalGrams,gear.footprint()); }
     }

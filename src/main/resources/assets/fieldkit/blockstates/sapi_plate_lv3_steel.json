@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "fieldkit:block/sapi_plate_lv3_steel",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "fieldkit:block/sapi_plate_lv3_steel",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "fieldkit:block/sapi_plate_lv3_steel",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "fieldkit:block/sapi_plate_lv3_steel",
+      "y": 270
+    }
+  }
+}

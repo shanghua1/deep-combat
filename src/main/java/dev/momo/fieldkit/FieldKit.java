@@ -1,6 +1,7 @@
 package dev.momo.fieldkit;
 
 import dev.momo.fieldkit.layout.LoadoutLayout;
+import dev.momo.fieldkit.armor.*;
 import dev.momo.fieldkit.medical.MedicalItem;
 import dev.momo.fieldkit.medical.MedicalActions;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -59,6 +60,12 @@ public final class FieldKit {
         () -> AttachmentType.builder(() -> new net.minecraft.nbt.CompoundTag()).serialize(net.minecraft.nbt.CompoundTag.CODEC).copyOnDeath().build());
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ID);
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ID);
+    public static final ArmorCatalog ARMORY = ArmorCatalog.register(BLOCKS, ITEMS);
+    public static final Supplier<BlockEntityType<WorkbenchBlock.Entity>> WORKBENCH_ENTITY = ENTITIES.register("deep_combat_workbench",
+        () -> BlockEntityType.Builder.of(WorkbenchBlock.Entity::new, ARMORY.bench().get()).build(null));
+    public static final Supplier<BlockEntityType<PlateBlock.Entity>> PLATE_ENTITY = ENTITIES.register("sapi_plate",
+        () -> BlockEntityType.Builder.of(PlateBlock.Entity::new, ARMORY.plates().stream().map(Supplier::get)
+            .toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
     public static final Supplier<GearBlock> RIG_BLOCK = BLOCKS.register("basic_rig", () -> new GearBlock(GearItem.Mount.RIG));
     public static final Supplier<GearBlock> PACK_BLOCK = BLOCKS.register("field_pack", () -> new GearBlock(GearItem.Mount.BACKPACK));
     public static final java.util.List<GearCatalog.Variant> VARIANTS = GearCatalog.register(BLOCKS,ITEMS);
@@ -75,6 +82,12 @@ public final class FieldKit {
         builder -> builder.persistent(Codec.intRange(0, Integer.MAX_VALUE)).networkSynchronized(ByteBufCodecs.VAR_INT));
     public static final Supplier<DataComponentType<Boolean>> ROTATED = COMPONENTS.registerComponentType("rotated",
         builder -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+    public static final Supplier<DataComponentType<net.minecraft.world.item.component.ItemContainerContents>> ARMOR_ATTACHMENTS =
+        COMPONENTS.registerComponentType("armor_attachments", builder -> builder
+            .persistent(net.minecraft.world.item.component.ItemContainerContents.CODEC)
+            .networkSynchronized(net.minecraft.world.item.component.ItemContainerContents.STREAM_CODEC));
+    public static final Supplier<MenuType<ArmorRefitMenu>> ARMOR_REFIT = MENUS.register("armor_refit",
+        () -> new MenuType<>((id, inv) -> new ArmorRefitMenu(id, inv, null), FeatureFlags.DEFAULT_FLAGS));
     public static final Supplier<MenuType<FieldMenu>> MENU = MENUS.register("loadout", () -> new MenuType<>(FieldMenu::new, FeatureFlags.DEFAULT_FLAGS));
     public static final Supplier<AttachmentType<ItemStackHandler>> EQUIPMENT = DATA.register("equipment",
         () -> AttachmentType.serializable(() -> new ItemStackHandler(2)).copyOnDeath().build());
@@ -101,6 +114,7 @@ public final class FieldKit {
             if (e.getEntity() instanceof ServerPlayer p) MedicalActions.logout(p);
         });
         NeoForge.EVENT_BUS.addListener(MedicalActions::atBench);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, TaczPlateProtection::recordHit);
         NeoForge.EVENT_BUS.addListener(dev.momo.fieldkit.skill.Training::medicalItemFinished);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer player) {
@@ -136,6 +150,7 @@ public final class FieldKit {
             VARIANTS.forEach(v->event.accept(v.item().get()));
             event.accept(IFAK.get());
             event.accept(PILLS.get());
+            ARMORY.items().forEach(item -> event.accept(item.get()));
         }
     }
     private static void swapHands(net.neoforged.neoforge.event.entity.living.LivingSwapItemsEvent.Hands event) {
@@ -148,7 +163,16 @@ public final class FieldKit {
         public static final StreamCodec<RegistryFriendlyByteBuf, Open> CODEC = StreamCodec.unit(INSTANCE);
         @Override public Type<Open> type() { return TYPE; }
     }
+    public record OpenArmorRefit() implements CustomPacketPayload {
+        public static final OpenArmorRefit INSTANCE = new OpenArmorRefit();
+        public static final Type<OpenArmorRefit> TYPE = new Type<>(id("open_armor_refit"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, OpenArmorRefit> CODEC = StreamCodec.unit(INSTANCE);
+        @Override public Type<OpenArmorRefit> type() { return TYPE; }
+    }
     private void network(RegisterPayloadHandlersEvent event) {
+        event.registrar("3").playToServer(OpenArmorRefit.TYPE, OpenArmorRefit.CODEC, (packet, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer player) ArmorRefit.open(player, null);
+        });
         event.registrar("3").playToServer(dev.momo.fieldkit.menu.CreativeCursor.TYPE,dev.momo.fieldkit.menu.CreativeCursor.CODEC,(packet,ctx)->{
             if(ctx.player() instanceof ServerPlayer player) packet.apply(player);
         });

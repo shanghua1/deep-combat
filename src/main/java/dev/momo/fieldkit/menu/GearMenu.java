@@ -1,6 +1,7 @@
 package dev.momo.fieldkit.menu;
 
 import dev.momo.fieldkit.GearItem;
+import dev.momo.fieldkit.GearStorage;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
@@ -25,7 +26,7 @@ public abstract class GearMenu extends AbstractContainerMenu {
     protected Container mountedContents(Slot origin) { return null; }
     protected Slot mountOf(Container contents) { return null; }
     public boolean canOpen(Slot slot, Player player) {
-        return slot != null && slot.isActive() && slot.mayPickup(player) && slot.getItem().getItem() instanceof GearItem;
+        return slot != null && slot.isActive() && slot.mayPickup(player) && slot.getItem().getItem() instanceof GearStorage storage && storage.capacity() > 0;
     }
     public static int openButton(Slot slot) { return 1+3*slot.index; }
     public static int closeButton(int window) { return 2+3*window; }

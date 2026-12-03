@@ -67,10 +67,13 @@ public final class MedicalActions {
     public static int occupied(ItemStack kit) {
         return (int) contents(kit).stream().filter(stack -> !stack.isEmpty()).count();
     }
+    public static boolean isBench(net.minecraft.world.level.block.Block block) {
+        return block instanceof com.tacz.guns.block.AbstractGunSmithTableBlock || block == FieldKit.ARMORY.bench().get();
+    }
     public static void atBench(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock e) {
         if(e.getHand()!=net.minecraft.world.InteractionHand.MAIN_HAND ||
             !(e.getItemStack().getItem() instanceof MedicalItem item) || !item.kit ||
-            !(e.getLevel().getBlockState(e.getPos()).getBlock() instanceof com.tacz.guns.block.AbstractGunSmithTableBlock)) return;
+            !isBench(e.getLevel().getBlockState(e.getPos()).getBlock())) return;
         e.setCanceled(true);
         e.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
         if(e.getEntity() instanceof ServerPlayer p && !sessions.containsKey(p) && !p.isSpectator()
@@ -84,7 +87,7 @@ public final class MedicalActions {
     }
     private static boolean atBench(ServerPlayer p,Session s) {
         return s.bench!=null && p.canInteractWithBlock(s.bench,0) &&
-            p.level().getBlockState(s.bench).getBlock() instanceof com.tacz.guns.block.AbstractGunSmithTableBlock;
+            isBench(p.level().getBlockState(s.bench).getBlock());
     }
     public static void start(ServerPlayer p){
         var stack=p.getMainHandItem();

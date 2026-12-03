@@ -1,0 +1,59 @@
+package dev.momo.fieldkit.armor;
+
+import dev.momo.fieldkit.FieldKit;
+import dev.momo.fieldkit.GearStorage;
+import dev.momo.fieldkit.layout.SlotGroup;
+import java.util.List;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.Level;
+
+public final class TacticalArmor extends ArmorItem implements GearStorage {
+    private final Type piece;
+    private final List<SlotGroup> storage;
+    private final List<ArmorRefit.Slot> refitSlots;
+
+    public TacticalArmor(Type piece, int armor, int toughness, int durability, List<SlotGroup> storage, List<ArmorRefit.Slot> refitSlots) {
+        super(Holder.direct(new ArmorMaterial(java.util.Map.of(piece, armor), 0,
+            SoundEvents.ARMOR_EQUIP_IRON, () -> Ingredient.EMPTY, List.of(), toughness, 0)),
+            piece, new Properties().durability(durability));
+        this.piece = piece;
+        this.storage = List.copyOf(storage);
+        this.refitSlots = List.copyOf(refitSlots);
+        if (piece != Type.CHESTPLATE && !storage.isEmpty()) throw new IllegalArgumentException("Chest storage requires chest armor");
+    }
+
+    public List<ArmorRefit.Slot> refitSlots() { return refitSlots; }
+    public boolean hasStorage() { return !storage.isEmpty(); }
+    public static boolean hasStorage(ItemStack stack) {
+        return stack.getItem() instanceof TacticalArmor armor && armor.hasStorage();
+    }
+    @Override public List<SlotGroup> compartments() { return storage; }
+    @Override public int gridWidth() { return storage.stream().flatMapToInt(group -> group.shape().cells().stream().mapToInt(cell -> group.left(cell) + group.pitch())).max().orElse(0); }
+    @Override public int gridHeight() { return storage.stream().flatMapToInt(group -> group.shape().cells().stream().mapToInt(cell -> group.top(cell) + group.pitch())).max().orElse(0); }
+    @Override public int capacity() { return storage.stream().mapToInt(group -> group.shape().cells().size()).sum(); }
+
+    @Override public boolean canEquip(ItemStack stack, EquipmentSlot slot, LivingEntity entity) {
+        return slot == piece.getSlot() && (!(entity instanceof Player player) || !hasStorage() || !rigEquipped(player));
+    }
+    @Override public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        if (hasStorage() && rigEquipped(player)) {
+            if (!level.isClientSide) player.displayClientMessage(Component.translatable("refit.fieldkit.remove_rig"), true);
+            return InteractionResultHolder.fail(player.getItemInHand(hand));
+        }
+        return super.use(level, player, hand);
+    }
+    public static boolean rigEquipped(Player player) {
+        return !player.getData(FieldKit.EQUIPMENT).getStackInSlot(0).isEmpty();
+    }
+}

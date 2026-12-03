@@ -34,21 +34,31 @@ public final class FieldClient {
         container.registerConfig(ModConfig.Type.CLIENT, OPTIONS.build());
         bus.addListener(this::screens);
         bus.addListener(this::layers);
+        bus.addListener((EntityRenderersEvent.RegisterRenderers event) ->
+            event.registerBlockEntityRenderer(FieldKit.WORKBENCH_ENTITY.get(), context -> new WorkbenchRenderer()));
         bus.addListener(this::tooltips);
         NeoForge.EVENT_BUS.addListener(this::movement);
         NeoForge.EVENT_BUS.addListener(this::goldHotbar);
         NeoForge.EVENT_BUS.addListener(this::itemWeight);
         NeoForge.EVENT_BUS.addListener(this::openInventory);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST,
+            (net.neoforged.neoforge.client.event.RenderHandEvent event) -> {
+                if (Minecraft.getInstance().screen instanceof TacticalRefitScreen) event.setCanceled(true);
+            });
     }
     private void screens(RegisterMenuScreensEvent event) {
         event.register(FieldKit.MENU.get(), FieldScreen::new);
+        event.register(FieldKit.ARMOR_REFIT.get(), ArmorRefitScreen::new);
         event.register(FieldKit.GROUND_RIG.get(), GroundGearScreen::new);
         event.register(FieldKit.GROUND_PACK.get(), GroundGearScreen::new);
         event.register(FieldKit.GROUND_VARIANT.get(), GroundGearScreen::new);
     }
     private void layers(EntityRenderersEvent.AddLayers event) {
         for (var skin : event.getSkins()) {
-            if (event.getSkin(skin) instanceof PlayerRenderer renderer) renderer.addLayer(new WornGearLayer(renderer));
+            if (event.getSkin(skin) instanceof PlayerRenderer renderer) {
+                renderer.addLayer(new TacticalArmorLayer(renderer));
+                renderer.addLayer(new WornGearLayer(renderer));
+            }
         }
     }
     private void tooltips(RegisterClientTooltipComponentFactoriesEvent event) {

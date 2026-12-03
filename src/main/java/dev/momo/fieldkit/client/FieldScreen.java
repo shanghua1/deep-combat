@@ -154,6 +154,13 @@ public final class FieldScreen extends GearScreen<FieldMenu> {
         }
         renderTooltip(g, mouseX, mouseY);
         if (onPane(mouseX,mouseY)) return;
+        var vest = menu.storageVest();
+        var vestIcon = LoadoutLayout.mount(0, true);
+        int vestX = leftPos + vestIcon.x(), vestY = topPos + vestIcon.y() - offset();
+        if (!vest.isEmpty() && menu.getCarried().isEmpty() && overViewport(mouseX, mouseY)
+                && mouseX >= vestX && mouseX < vestX + vestIcon.pitch()
+                && mouseY >= vestY && mouseY < vestY + vestIcon.pitch())
+            g.renderTooltip(font, vest, mouseX, mouseY);
         if (minecraft.player != null && menu.getCarried().isEmpty()) {
             if (overRing(0, mouseX, mouseY)) g.renderComponentTooltip(font, speedSources(), mouseX, mouseY);
             if (overRing(1, mouseX, mouseY)) g.renderTooltip(font,
@@ -214,7 +221,7 @@ public final class FieldScreen extends GearScreen<FieldMenu> {
         clip(g);
         g.pose().pushPose();
         g.pose().translate(0, -offset(), 0);
-        label(g, "rig", 151, 12);
+        label(g, menu.storageVest().isEmpty() ? "rig" : "armor_storage", 151, 12);
         renderEquipment(g, 0, RIG_GHOST);
         g.pose().translate(0, menu.rigExtra(), 0);
         divider(g, 149, 83, 296);
@@ -284,6 +291,15 @@ public final class FieldScreen extends GearScreen<FieldMenu> {
         g.fillGradient(x+1, 23, 89, 154 - compact(), 0xff1c1c1c, 0xff323232);
     }
     private void renderEquipment(GuiGraphics g, int index, ResourceLocation ghost) {
+        ItemStack vest = index == 0 ? menu.storageVest() : ItemStack.EMPTY;
+        if (!vest.isEmpty() && vest.getItem() instanceof dev.momo.fieldkit.GearStorage storage) {
+            var mount = LoadoutLayout.mount(0, true);
+            GridPainter.draw(g, mount);
+            g.renderItem(vest, mount.x()+5, mount.y()+5);
+            for (SlotGroup group : storage.compartments())
+                GridPainter.draw(g, group.moved(FieldMenu.vestX(storage), LoadoutLayout.RIG_Y));
+            return;
+        }
         ItemStack stack = menu.mounted(index);
         GridPainter.draw(g, LoadoutLayout.mount(index, !stack.isEmpty()));
         if (stack.getItem() instanceof GearItem item) {

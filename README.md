@@ -1,4 +1,4 @@
-# 深度作战 · Deep Combat 0.5.5
+# 深度作战 · Deep Combat 0.5.6
 
 客户端与服务端均需安装 TaCZ。Minecraft 1.21.1 NeoForge 使用原团队发布的 `1.2.0-hotfix`，开发客户端的依赖 Jar 放在 `run/mods/`。旧版行装的物品与存档继续使用 `fieldkit` 注册名。[TaCZ 官方下载](https://modrinth.com/mod/timeless-and-classics-zero/version/tJiZL0He)
 
@@ -19,7 +19,7 @@ Minecraft 1.21.1，NeoForge 21.1.265，Java 21。客户端与服务端使用同�
 
 ## IFAK 与止痛片
 
-创造模式可搜索「单兵急救包」与「止痛片」，或使用 `/give @s fieldkit:ifak_medkit` 和 `/give @s fieldkit:painkillers`。主手拿着急救包，按 TaCZ 改装键（默认 Z）或右键 TaCZ 工作台进入配药页。左击「医疗道具」槽，再点下方随身携带的药品即可装入或替换，右击槽位取回药品。用完最后一板药仍保留空包。在工作台界面按 TaCZ 换弹键可填充下一个空槽。每包四槽，每板六颗。离开工作台后，手持急救包按使用键开包，鼠标指向立体药板并左击即可选药，Esc 可退出选择。单独手持止痛片也可以使用。闭合状态按 TaCZ 的检视键可检视物品。
+创造模式可搜索「单兵急救包」与「止痛片」，或使用 `/give @s fieldkit:ifak_medkit` 和 `/give @s fieldkit:painkillers`。主手拿着急救包，按 TaCZ 改装键（默认 Z）或右键 TaCZ 工作台进入配药页。在右上角选择「医疗道具」槽，再点右侧随身携带的药品即可装入或替换。点卸载按钮或右击槽位取回药品。用完最后一板药仍保留空包。在工作台界面按 TaCZ 换弹键可填充下一个空槽。每包四槽，每板六颗。离开工作台后，手持急救包按使用键开包，鼠标指向立体药板并左击即可选药，Esc 可退出选择。单独手持止痛片也可以使用。闭合状态按 TaCZ 的检视键可检视物品。
 
 急救包右下角的百分比按装有药板的槽数计算。吃掉一颗后，尚有余量的药板返回原槽；吃掉最后一颗后，甩掉空板再释放该槽的 25%。当前测试平衡采用每颗恢复 2 点生命、抗性提升 I 持续 10 秒，累计使用 10 次后播放熟练动作。
 
@@ -67,3 +67,8 @@ SlotGroup pocket = LoadoutLayout.group(0, 0, corner, SlotFrame.POCKET);
 ## 构建
 
 在工程目录执行 `gradlew.bat build`，模组会生成在 `build/libs`。执行 `gradlew.bat runClient` 可启动开发客户端。
+
+
+## AS 雪地重装与战术整备工作台
+
+创造模式工具页提供 AS 四件护甲、四款 SAPI 插板、四款 ComTac VIII 耳机和战术整备工作台。手持 AS 防弹头盔、重型防弹衣或 IFAK，按 TaCZ 改装键（默认 Z）或右击工作台。右上角选择槽位，再从右侧的随身物品中选择配件，点卸载按钮或右击槽位卸下。插板可以摆在地面或台面，空手右击取回，保留耐久。配件属性与储物型护甲的接入约定见[装备改装槽位规范](docs/装备改装槽位.md)。

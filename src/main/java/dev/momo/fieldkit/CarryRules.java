@@ -30,6 +30,12 @@ public final class CarryRules {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         var equipment = player.getData(FieldKit.EQUIPMENT);
         ItemStack rig = equipment.getStackInSlot(0), bag = equipment.getStackInSlot(1);
+        if (!rig.isEmpty() && dev.momo.fieldkit.armor.TacticalArmor.hasStorage(player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST))) {
+            // Commands, dispensers and other mods can bypass the loadout's equip checks.
+            equipment.setStackInSlot(0, ItemStack.EMPTY);
+            player.drop(rig, false);
+            rig = ItemStack.EMPTY;
+        }
         int speedPercent = wornSpeed(rig) + wornSpeed(bag);
         var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) {
@@ -60,6 +66,8 @@ public final class CarryRules {
         var container = stack.get(DataComponents.CONTAINER);
         if (container != null && container != ItemContainerContents.EMPTY)
             for (ItemStack child : container.nonEmptyItems()) unit += mass(child);
+        var attachments = stack.get(FieldKit.ARMOR_ATTACHMENTS.get());
+        if (attachments != null) for (ItemStack child : attachments.nonEmptyItems()) unit += mass(child);
         var bundle = stack.get(DataComponents.BUNDLE_CONTENTS);
         if (bundle != null && bundle != BundleContents.EMPTY)
             for (ItemStack child : bundle.items()) unit += mass(child);
