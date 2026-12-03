@@ -57,7 +57,7 @@
   - `战术防弹插板 (SAPI)` 共 1 套 `java_block` 精模 × 4 防护等级贴图（3~6 级），**支持手持、支持直接摆放在地面/桌面展示**，但**插入护甲后在玩家穿戴模型上不额外渲染**（零穿模，仅提供防弹等级与独立耐久）。
 - **头盔战术耳机槽（挂载实时显示 + 可裸戴）**：
   - 头盔（如 `AS-EXFIL`）在 `armorHead` 下提供标准挂点 `headset_pos`（`[0,24,0]`，原装耳机收纳在可隐藏子骨骼 `default_headset`），并预留 `nvg_pos`（`[0,30.95,-5.24]`）与 `visor_pos`（`[0,29.60,-4.65]`）。
-  - `3M Peltor ComTac VIII 旗舰战术拾音耳机`（`tactical_headset.geo.json`，`78 cubes` 零闪烁，4 配色 `comtac8_{snow_camo,desert_camo,wolf_gray,olive_drab}` + LabPBR 1.3）内置双形态骨骼：
+  - `3M Peltor ComTac VIII v3 旗舰战术拾音耳机`（`tactical_headset.geo.json`，`91 cubes` 零缝隙样条 + `512×512` 16 区精绘，4 配色 `comtac8_{snow_camo,desert_camo,wolf_gray,olive_drab}` + LabPBR 1.3）内置双形态骨骼：
     - **挂载到头盔 `headset_pos` 时**：隐藏头盔 `default_headset` 与耳机 **`headband_bare`**，渲染 **`earcups_core + rail_mounts`**（耳机实时卡在头盔两侧导轨上显示！）；
     - **无头盔裸戴或独立展示时**：隐藏 **`rail_mounts`**，渲染 **`earcups_core + headband_bare`**。
 
@@ -71,19 +71,19 @@
 
 1. **装备与配件（`assets_src/tarkov-gear-models/`）**
    - 详单：`assets_src/tarkov-gear-models/Codex接入清单_模型与图标.md`
-   - 包含：8 款胸挂/背包 × 28 套皮肤 + `AS雪地重装套装` 四件套 + `装备配件/战术防弹插板/`（4 级）+ `装备配件/战术拾音耳机/`（3 配色）。
+   - 包含：8 款胸挂/背包 × 28 套皮肤 + `AS雪地重装套装` 四件套 + `装备配件/战术防弹插板/`（4 级）+ `装备配件/战术拾音耳机/`（ComTac VIII v3 · 4 配色）。
 2. **医疗容器与单品（`assets_src/tarkov-medical-models/`）**
    - 详单：`assets_src/tarkov-medical-models/深度医疗_Codex框架交接文档.md`、`Codex接入清单_医疗模型与图标.md`
    - 包含：`血包/单兵急救包/`（模块化 4 槽空壳 + 13 套动画）、`单品药品/止痛片/`（6 独立胶囊 + 负尺寸 `hover_outline` + 9 套动画）、`简易急救包`、`家庭医疗箱`、`金属重型医疗箱`、预留空目录 `手术包/`，以及实机演示视频 `docs/videos/ifak_modular_full_demo.mp4`。
 3. **基地大容量储物容器（`assets_src/tarkov-storage-models/`）**
    - **`杂物箱/`（v3 终极精修版，占地 2 格双格长箱，`geckolib_model`，`240 cubes` 零闪烁）**：内凹直角倒角棱边 + 八角平齐内收多层防摔角（外包边凸起、内块下沉、平齐橡胶防撞鼻、3D 铆钉，零内壁穿模）+ 顶盖细腻手绘立体鸡蛋棉/丝绒内衬 + 双层滑轨托盘内构；含 `junk_box.geo.json`、`junk_box.animation.json`（4 套动画：`idle_closed`、`open`、`idle_open`、`close`）及 **4 套等比像素密度零摩尔纹 `512×512` 换皮贴图与 `64/128` 图标**（默认 `silver_alu` 银白航空铝合金 + `luxury_quilted_black` 黑金 45° 斜向菱格小羊皮红绒内衬 + `luxury_monogram_cognac` 焦糖棕斜向菱花老花硬箱 + `luxury_ivory_gold` 象牙白玫瑰金菱格高定）。
 
-### 必看防踩坑 4 条：
+### 必看防踩坑 5 条：
 - **槽位挂点变换**：挂载单品到 `IFAK` 的 `slot_1_pos`..`slot_4_pos` 时，统一缩放 **`0.42f`** 并以单品中心 `[0, 3.6, 0]` 对齐挂点枢轴，同时跳过单品自带的 `left_hand` / `right_hand` 骨骼。
 - **半透明材质**：`painkillers.png`（铝塑药泡）与 `family_medbox.png`（水蓝半透明顶盖）含 RGBA 半透明 Alpha，渲染器务必返回 **`RenderType.entityTranslucent(texture)`**。
 - **GUI 图标防发糊**：背包 1×1 小格优先用 `icons/*_64.png`，多格大件优先用 `icons/*_128.png`（均为统一左向微侧 22° 模型直出高清 PNG）；手持/穿戴/地面摆放用 3D 模型。
 - **全仓库 LabPBR 1.3 光影材质直连**：本仓库内**所有模型与皮肤**（全部 28 款背包/胸挂、AS 雪地重装、4 级 SAPI 插板、4 配色 ComTac VIII 耳机、4 款血包、止痛片、4 皮肤杂物箱）均已配齐 **`<name>_s.png`** 与 **`<name>_n.png`**。导入 `src/main/resources/assets/<modid>/textures/.../` 时，**务必把 `_s.png` 和 `_n.png` 原样放在对应主贴图同目录下**，开启 Iris / Complementary / Photon / BSL 光影的 LabPBR 后即可自动呈现真金属/真黄金/玻璃/铝箔/荧光棒微光与皮革法线立体光影！
-- **不要直接 K 帧/改写 `*_pos` 锚点**：所有手臂与槽位动画均作用于父级 `left_hand` / `right_hand` / `slot_K`，`*_pos` 仅作纯替换/挂载点。
+- **不要直接 K 帧/改写 `*_pos` 锚点**：所有手臂与槽位动画均作用于父级 `left_hand` / `right_hand` / `slot_K`，`*_pos` 仅作纯替换/挂载点；另 `杂物箱`（`junk_box.geo.json`）宽 `30.4 px` 占 2 格横向空间，注册方块实体时请按 2 格多方块/双格箱体占位处理，并接入 `idle_closed` / `open` / `idle_open` / `close` 动画。
 
 ---
 
