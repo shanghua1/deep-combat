@@ -132,6 +132,15 @@
               0
             ]
           }
+        },
+        "hover_outline": {
+          "scale": {
+            "vector": [
+              0,
+              0,
+              0
+            ]
+          }
         }
       }
     },
@@ -268,6 +277,15 @@
               0
             ]
           }
+        },
+        "hover_outline": {
+          "scale": {
+            "vector": [
+              0,
+              0,
+              0
+            ]
+          }
         }
       }
     },
@@ -369,6 +387,15 @@
           }
         },
         "wrap_ribbon": {
+          "scale": {
+            "vector": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "hover_outline": {
           "scale": {
             "vector": [
               0,
@@ -541,6 +568,15 @@
           }
         },
         "wrap_ribbon": {
+          "scale": {
+            "vector": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "hover_outline": {
           "scale": {
             "vector": [
               0,
@@ -1647,6 +1683,15 @@
               ]
             }
           }
+        },
+        "hover_outline": {
+          "scale": {
+            "vector": [
+              0,
+              0,
+              0
+            ]
+          }
         }
       }
     },
@@ -2655,6 +2700,15 @@
                 0
               ]
             }
+          }
+        },
+        "hover_outline": {
+          "scale": {
+            "vector": [
+              0,
+              0,
+              0
+            ]
           }
         }
       }
@@ -3755,6 +3809,15 @@
               ]
             }
           }
+        },
+        "hover_outline": {
+          "scale": {
+            "vector": [
+              0,
+              0,
+              0
+            ]
+          }
         }
       }
     },
@@ -4764,6 +4827,15 @@
               ]
             }
           }
+        },
+        "hover_outline": {
+          "scale": {
+            "vector": [
+              0,
+              0,
+              0
+            ]
+          }
         }
       }
     },
@@ -4961,6 +5033,15 @@
           }
         },
         "wrap_ribbon": {
+          "scale": {
+            "vector": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "hover_outline": {
           "scale": {
             "vector": [
               0,
