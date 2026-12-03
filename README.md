@@ -1,6 +1,6 @@
 # 深度作战 · Deep Combat 0.3.1
 
-客户端与服务端均需安装 TaCZ 的 Minecraft 1.21.1 NeoForge 移植版。联调使用 1.1.8-hotfix-r7，开发客户端的依赖 Jar 放在 `run/mods/`。旧版行装的物品与存档继续使用 `fieldkit` 注册名。[TaCZ 测试版本](https://modrinth.com/mod/tacz-1.21.1/version/62q6mB5Q)
+客户端与服务端均需安装 TaCZ。Minecraft 1.21.1 NeoForge 使用原团队发布的 `1.2.0-hotfix`，开发客户端的依赖 Jar 放在 `run/mods/`。旧版行装的物品与存档继续使用 `fieldkit` 注册名。[TaCZ 官方下载](https://modrinth.com/mod/timeless-and-classics-zero/version/tJiZL0He)
 
 Minecraft 1.21.1，NeoForge 21.1.265，Java 21。客户端与服务端使用同一份模组。进入世界后，按背包键打开行装；按住 Shift 再按背包键可以打开原版背包或创造物品栏。
 
