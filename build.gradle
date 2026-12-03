@@ -2,7 +2,7 @@ plugins {
     id 'java'
     id 'net.neoforged.moddev' version '2.0.141'
 }
-version = '0.5.10'
+version = '0.5.11'
 group = 'dev.momo'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 

@@ -30,11 +30,11 @@ public final class GearCatalog {
             rect(0,0,1,3),rect(24,18,2,3),rect(66,0,1,3),rect(0,72,1,2),rect(24,84,2,2),rect(66,72,1,2)),as);
         add(result,blocks,items,family("as_elite_backpack","AS",GearItem.Mount.BACKPACK,GearQuality.GOLD,4,4,
             rect(20,0,6,7),rect(0,18,1,5),rect(130,18,1,5),rect(0,132,2,2),rect(38,132,4,2),rect(112,132,2,2)),as);
-        add(result,blocks,items,family("sport_sling","",GearItem.Mount.BACKPACK,GearQuality.GREEN,2,2,
+        add(result,blocks,items,family("sport_sling","",GearItem.Mount.RIG,GearQuality.GREEN,2,2,
             rect(0,0,2,2),rect(0,41,2,1)),"","flame_red","volt_grape");
         add(result,blocks,items,family("sport_backpack","",GearItem.Mount.BACKPACK,GearQuality.GREEN,3,3,
             rect(0,0,3,4)),"","crimson_street","cyber_mint");
-        add(result,blocks,items,family("simple_satchel","",GearItem.Mount.BACKPACK,GearQuality.WHITE,2,1,
+        add(result,blocks,items,family("simple_satchel","",GearItem.Mount.RIG,GearQuality.WHITE,2,1,
             rect(0,0,2,1),rect(0,22,2,1)),cloth);
         add(result,blocks,items,family("canvas_sack","",GearItem.Mount.BACKPACK,GearQuality.WHITE,2,2,
             rect(0,0,2,3)),cloth);

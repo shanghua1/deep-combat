@@ -29,6 +29,23 @@ public final class CarryRules {
     public static void tick(PlayerTickEvent.Pre event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         var equipment = player.getData(FieldKit.EQUIPMENT);
+        // Older saves may have a sling in the backpack mount. Move the original stack with its contents.
+        var oldPack = equipment.getStackInSlot(GearItem.Mount.BACKPACK.ordinal());
+        if (oldPack.getItem() instanceof GearItem gear && gear.mount() == GearItem.Mount.RIG
+                && player.containerMenu == player.inventoryMenu) {
+            if (equipment.getStackInSlot(0).isEmpty() && !dev.momo.fieldkit.armor.TacticalArmor.hasStorage(
+                    player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST))) {
+                equipment.setStackInSlot(0, oldPack);
+                equipment.setStackInSlot(1, ItemStack.EMPTY);
+            } else {
+                var inventory = player.getInventory();
+                int slot = dev.momo.fieldkit.menu.GearGrid.freeSlot(inventory, oldPack);
+                if (slot >= 0 && (slot < 15 || slot == 40)) {
+                    inventory.setItem(slot, oldPack);
+                    equipment.setStackInSlot(1, ItemStack.EMPTY);
+                }
+            }
+        }
         ItemStack rig = equipment.getStackInSlot(0), bag = equipment.getStackInSlot(1);
         if (!rig.isEmpty() && dev.momo.fieldkit.armor.TacticalArmor.hasStorage(player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST))) {
             // Commands, dispensers and other mods can bypass the loadout's equip checks.
