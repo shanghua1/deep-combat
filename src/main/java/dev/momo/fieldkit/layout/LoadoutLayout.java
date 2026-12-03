@@ -23,6 +23,9 @@ public final class LoadoutLayout {
     public static final List<SlotGroup> BASIC_RIG = List.of(
         group(0, 0, SINGLE, SlotFrame.VANILLA), group(30, 0, SINGLE, SlotFrame.VANILLA),
         group(0, 21, TALL, SlotFrame.VANILLA), group(30, 21, TALL, SlotFrame.VANILLA));
+    public static final List<SlotGroup> JUNK_BOX = List.of(group(0, 0,
+        GridShape.register(FieldKit.id("junk_box"), "#########", "#########", "#########", "#########",
+            "#########", "#########", "#########"), SlotFrame.VANILLA));
     public static final List<SlotGroup> FIELD_PACK = List.of(
         group(0, 0, MAIN, SlotFrame.VANILLA),
         group(0, 78, SQUARE, SlotFrame.VANILLA), group(54, 78, SQUARE, SlotFrame.VANILLA));

@@ -36,6 +36,8 @@ public final class FieldClient {
         bus.addListener(this::layers);
         bus.addListener((EntityRenderersEvent.RegisterRenderers event) ->
             event.registerBlockEntityRenderer(FieldKit.WORKBENCH_ENTITY.get(), context -> new WorkbenchRenderer()));
+        bus.addListener((EntityRenderersEvent.RegisterRenderers event) ->
+            event.registerBlockEntityRenderer(FieldKit.JUNK_ENTITY.get(), context -> new JunkBoxRenderer()));
         bus.addListener(this::tooltips);
         NeoForge.EVENT_BUS.addListener(this::movement);
         NeoForge.EVENT_BUS.addListener(this::goldHotbar);
@@ -49,6 +51,7 @@ public final class FieldClient {
     private void screens(RegisterMenuScreensEvent event) {
         event.register(FieldKit.MENU.get(), FieldScreen::new);
         event.register(FieldKit.ARMOR_REFIT.get(), ArmorRefitScreen::new);
+        event.register(FieldKit.JUNK_MENU.get(), GroundGearScreen::new);
         event.register(FieldKit.GROUND_RIG.get(), GroundGearScreen::new);
         event.register(FieldKit.GROUND_PACK.get(), GroundGearScreen::new);
         event.register(FieldKit.GROUND_VARIANT.get(), GroundGearScreen::new);

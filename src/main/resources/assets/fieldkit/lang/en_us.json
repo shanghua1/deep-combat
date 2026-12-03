@@ -212,5 +212,13 @@
   "block.fieldkit.sapi_plate_lv4_ceramic": "SAPI Level IV Ceramic Plate",
   "block.fieldkit.sapi_plate_lv5_titanium": "SAPI Level V Titanium Plate",
   "block.fieldkit.sapi_plate_lv6_uhmwpe": "SAPI Level VI UHMWPE Plate",
-  "refit.fieldkit.plate_profile": "TaCZ ballistic protection +%s armor / +%s toughness"
+  "refit.fieldkit.plate_profile": "TaCZ ballistic protection +%s armor / +%s toughness",
+  "block.fieldkit.junk_box_silver_alu": "Junk Box",
+  "color.fieldkit.junk_box_silver_alu": "Silver Aviation Aluminum",
+  "block.fieldkit.junk_box_luxury_quilted_black": "Junk Box",
+  "color.fieldkit.junk_box_luxury_quilted_black": "Quilted Black & Gold",
+  "block.fieldkit.junk_box_luxury_monogram_cognac": "Junk Box",
+  "color.fieldkit.junk_box_luxury_monogram_cognac": "Cognac Monogram",
+  "block.fieldkit.junk_box_luxury_ivory_gold": "Junk Box",
+  "color.fieldkit.junk_box_luxury_ivory_gold": "Ivory & Rose Gold"
 }

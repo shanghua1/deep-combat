@@ -20,17 +20,32 @@ import net.minecraft.world.item.ItemStack;
 
 public final class GroundGearMenu extends GearMenu {
     public static final int WIDTH=238;
-    private final GearItem gear;
+    private final List<SlotGroup> compartments;
+    private final int gridWidth, gridHeight;
     private final Container container;
     private final List<SlotGroup> playerGroups=new ArrayList<>();
     private final Map<Long,GearCell> cellsByPosition=new HashMap<>();
     public GroundGearMenu(int id,Inventory inv,GearItem gear) { this(id,inv,gear,new SimpleContainer(gear.capacity())); }
     public GroundGearMenu(int id,Inventory inv,GearItem gear,Container storage) {
-        super(gear==FieldKit.RIG.get()?FieldKit.GROUND_RIG.get():gear==FieldKit.BAG.get()?FieldKit.GROUND_PACK.get():FieldKit.GROUND_VARIANT.get(),id,inv);
-        this.gear=gear; container=storage;
-        checkContainerSize(storage,gear.capacity());
+        this(gear==FieldKit.RIG.get()?FieldKit.GROUND_RIG.get():gear==FieldKit.BAG.get()?FieldKit.GROUND_PACK.get():FieldKit.GROUND_VARIANT.get(),
+                id, inv, storage, gear.compartments(), gear.gridWidth(), gear.gridHeight(), gear.capacity());
+    }
+    public GroundGearMenu(int id, Inventory inv) {
+        this(id, inv, new SimpleContainer(63));
+    }
+    public GroundGearMenu(int id, Inventory inv, Container storage) {
+        this(FieldKit.JUNK_MENU.get(), id, inv, storage, LoadoutLayout.JUNK_BOX, 9*18, 7*18, 63);
+    }
+    private GroundGearMenu(net.minecraft.world.inventory.MenuType<?> type, int id, Inventory inv, Container storage,
+            List<SlotGroup> compartments, int width, int height, int capacity) {
+        super(type, id, inv);
+        this.compartments = compartments;
+        gridWidth = width;
+        gridHeight = height;
+        container = storage;
+        checkContainerSize(storage, capacity);
         int i=0;
-        for (SlotGroup format:gear.compartments()) {
+        for (SlotGroup format:compartments) {
             SlotGroup group=format.moved(originX(),20);
             GearGrid grid=new GearGrid(storage,i,group.shape());
             for (var cell:group.shape().cells()) addSlot(new GearCell(storage,i++,group,cell,grid));
@@ -55,14 +70,15 @@ public final class GroundGearMenu extends GearMenu {
     }
     private static long position(int x,int y) { return ((long)x<<32) | (y&0xffffffffL); }
     public GearCell cellAt(int x,int y) { return cellsByPosition.get(position(x,y)); }
-    public GearItem gear() { return gear; }
-    public int playerY() { return gear.gridHeight()+37; }
-    public int originX() { return (WIDTH-gear.gridWidth())/2; }
+    public List<SlotGroup> compartments() { return compartments; }
+    public boolean views(Container target) { return container == target; }
+    public int playerY() { return gridHeight+37; }
+    public int originX() { return (WIDTH-gridWidth)/2; }
     public List<SlotGroup> playerGroups() { return playerGroups; }
     @Override public void removed(Player player) { super.removed(player); container.stopOpen(player); }
     @Override public boolean stillValid(Player player) { return player.isAlive() && container.stillValid(player); }
     @Override public ItemStack quickMoveStack(Player player,int index) {
-        int limit=gear.capacity(), end=rootSlots();
+        int limit=container.getContainerSize(), end=rootSlots();
         if (index>=end) return quickMoveFromWindow(player,index,limit,end-1,end-1);
         Slot slot=getSlot(index);
         if (!slot.isActive() || !slot.hasItem() || !slot.mayPickup(player) || windows().bound(slot)) return ItemStack.EMPTY;

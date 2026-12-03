@@ -212,5 +212,13 @@
   "block.fieldkit.sapi_plate_lv4_ceramic": "SAPI 四级陶瓷插板",
   "block.fieldkit.sapi_plate_lv5_titanium": "SAPI 五级钛合金插板",
   "block.fieldkit.sapi_plate_lv6_uhmwpe": "SAPI 六级聚乙烯插板",
-  "refit.fieldkit.plate_profile": "TaCZ 弹道防护 +%s 护甲 / +%s 韧性"
+  "refit.fieldkit.plate_profile": "TaCZ 弹道防护 +%s 护甲 / +%s 韧性",
+  "block.fieldkit.junk_box_silver_alu": "杂物箱",
+  "color.fieldkit.junk_box_silver_alu": "银白航空铝",
+  "block.fieldkit.junk_box_luxury_quilted_black": "杂物箱",
+  "color.fieldkit.junk_box_luxury_quilted_black": "黑金菱格",
+  "block.fieldkit.junk_box_luxury_monogram_cognac": "杂物箱",
+  "color.fieldkit.junk_box_luxury_monogram_cognac": "焦糖棕老花",
+  "block.fieldkit.junk_box_luxury_ivory_gold": "杂物箱",
+  "color.fieldkit.junk_box_luxury_ivory_gold": "象牙白玫瑰金"
 }

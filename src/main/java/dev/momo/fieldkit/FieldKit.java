@@ -2,6 +2,7 @@ package dev.momo.fieldkit;
 
 import dev.momo.fieldkit.layout.LoadoutLayout;
 import dev.momo.fieldkit.armor.*;
+import dev.momo.fieldkit.storage.JunkBox;
 import dev.momo.fieldkit.medical.MedicalItem;
 import dev.momo.fieldkit.medical.MedicalActions;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -60,6 +61,14 @@ public final class FieldKit {
         () -> AttachmentType.builder(() -> new net.minecraft.nbt.CompoundTag()).serialize(net.minecraft.nbt.CompoundTag.CODEC).copyOnDeath().build());
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ID);
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ID);
+    private static final java.util.List<net.neoforged.neoforge.registries.DeferredBlock<JunkBox>> JUNK_BOXES =
+        java.util.List.of("silver_alu", "luxury_quilted_black", "luxury_monogram_cognac", "luxury_ivory_gold").stream()
+            .map(skin -> BLOCKS.register("junk_box_" + skin, () -> new JunkBox(skin))).toList();
+    private static final java.util.List<DeferredItem<JunkBox.Item>> JUNK_ITEMS = JUNK_BOXES.stream()
+        .map(block -> ITEMS.register(block.getId().getPath(), () -> new JunkBox.Item(block.get()))).toList();
+    public static final Supplier<BlockEntityType<JunkBox.Entity>> JUNK_ENTITY = ENTITIES.register("junk_box",
+        () -> BlockEntityType.Builder.of(JunkBox.Entity::new, JUNK_BOXES.stream().map(Supplier::get)
+            .toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
     public static final ArmorCatalog ARMORY = ArmorCatalog.register(BLOCKS, ITEMS);
     public static final Supplier<BlockEntityType<WorkbenchBlock.Entity>> WORKBENCH_ENTITY = ENTITIES.register("deep_combat_workbench",
         () -> BlockEntityType.Builder.of(WorkbenchBlock.Entity::new, ARMORY.bench().get()).build(null));
@@ -92,6 +101,8 @@ public final class FieldKit {
     public static final Supplier<AttachmentType<ItemStackHandler>> EQUIPMENT = DATA.register("equipment",
         () -> AttachmentType.serializable(() -> new ItemStackHandler(2)).copyOnDeath().build());
 
+    public static final Supplier<MenuType<GroundGearMenu>> JUNK_MENU = MENUS.register("junk_box",
+        () -> new MenuType<>(GroundGearMenu::new, FeatureFlags.DEFAULT_FLAGS));
     public static final Supplier<MenuType<GroundGearMenu>> GROUND_RIG = MENUS.register("ground_rig",
         () -> new MenuType<>((id, inv) -> new GroundGearMenu(id, inv, RIG.get()), FeatureFlags.DEFAULT_FLAGS));
     public static final Supplier<MenuType<GroundGearMenu>> GROUND_PACK = MENUS.register("ground_pack",
@@ -150,6 +161,7 @@ public final class FieldKit {
             VARIANTS.forEach(v->event.accept(v.item().get()));
             event.accept(IFAK.get());
             event.accept(PILLS.get());
+            JUNK_ITEMS.forEach(item -> event.accept(item.get()));
             ARMORY.items().forEach(item -> event.accept(item.get()));
         }
     }
