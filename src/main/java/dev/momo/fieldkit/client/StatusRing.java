@@ -1,14 +1,12 @@
 package dev.momo.fieldkit.client;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.Minecraft;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
-import org.joml.Matrix4f;
 
-/** A resolution-independent arc with a native-size GUI atlas sprite in the center. */
+/** A beveled ring drawn on the GUI pixel grid with a native-size GUI atlas sprite in the center. */
 public final class StatusRing {
     public record Icon(ResourceLocation base, ResourceLocation overlay, int width, int height) {
         private void draw(GuiGraphics graphics, int x, int y, int size) {
@@ -17,50 +15,67 @@ public final class StatusRing {
             if (overlay != null) graphics.blitSprite(overlay, left, top, width, height);
         }
     }
-    private static final int GREEN=0xff6cad63, AMBER=0xffe3b152, RED=0xffdc6452;
+    // Outline, shadow, face, lit face and glint. The light falls from the upper left.
+    private static final int[] GREEN = {0xff203627, 0xff3e6946, 0xff73aa60, 0xffa6ce7e, 0xffd4e6a1};
+    private static final int[] AMBER = {0xff443023, 0xff98632d, 0xffd9a449, 0xffefca71, 0xffffe6ac};
+    private static final int[] RED = {0xff48262c, 0xff8b4340, 0xffc96050, 0xffed9273, 0xffffc4a0};
+    private record Pixel(int x, int y, double turn, int shade) {}
+    private static final Map<Integer, Pixel[]> MASKS = new HashMap<>();
     private final double warningAt, criticalAt;
     private final StatusGauge progress = new StatusGauge();
+
     public StatusRing(double warningAt, double criticalAt) {
         this.warningAt = warningAt;
         this.criticalAt = criticalAt;
     }
-    public int colorAt(double ratio) {
-        if (ratio <= criticalAt + .000001) return RED;
-        return ratio <= warningAt + .000001 ? AMBER : GREEN;
+
+    private int[] palette(double fraction) {
+        if (fraction <= criticalAt + .000001) return RED;
+        return fraction <= warningAt + .000001 ? AMBER : GREEN;
     }
-    public void draw(GuiGraphics g, int x, int y, int size, double fraction, long now, Icon icon) {
-        double shown = progress.sample(fraction, now, FieldClient.SMOOTH_BARS.get());
-        float radius=size*.5f, cx=x+radius, cy=y+radius;
-        float feather=(float)(.8/Minecraft.getInstance().getWindow().getGuiScale());
-        var vertices = g.bufferSource().getBuffer(RenderType.gui());
-        var matrix = g.pose().last().pose();
-        // At full value the ends meet at noon. A loss opens a clockwise gap on the right.
-        arc(vertices,matrix,cx,cy,radius,feather,1-shown,1,colorAt(fraction));
-        g.flush();
-        icon.draw(g,x,y,size);
-    }
-    private static void arc(VertexConsumer v, Matrix4f matrix, float cx, float cy, float radius, float feather,
-                            double start, double end, int color) {
-        if (end <= start) return;
-        int steps = Math.max(1, (int)Math.ceil((end-start)*96));
-        int transparent = color & 0x00ffffff;
-        float inner = radius*.724f;
-        float a = (float)(start * 2*Math.PI);
-        float ax = Mth.sin(a), ay = -Mth.cos(a);
-        for (int i=1; i<=steps; i++) {
-            float b = (float)((start+(end-start)*i/steps)*2*Math.PI);
-            float bx=Mth.sin(b), by=-Mth.cos(b);
-            band(v,matrix,cx,cy,ax,ay,bx,by,radius,transparent,radius-feather,color);
-            band(v,matrix,cx,cy,ax,ay,bx,by,radius-feather,color,inner+feather,color);
-            band(v,matrix,cx,cy,ax,ay,bx,by,inner+feather,color,inner,transparent);
-            ax=bx; ay=by;
+
+    public int colorAt(double ratio) { return palette(ratio)[2]; }
+
+    private static Pixel[] makeMask(int size) {
+        var pixels = new ArrayList<Pixel>();
+        double radius = size / 2d;
+        double inner = radius - (size >= 22 ? 4 : 3);
+        for (int y = 0; y < size; y++) {
+            for (int x = 0; x < size; x++) {
+                double dx = x + .5 - radius, dy = y + .5 - radius;
+                double distance = Math.hypot(dx, dy);
+                if (distance >= radius || distance < inner) continue;
+                double light = (-dx - dy) / distance;
+                int shade = 2;
+                if (distance > radius - .85) shade = light > .25 ? 3 : 0;
+                else if (distance < inner + .8) shade = light < -.5 ? 3 : 0;
+                else if (light < -.45) shade = 1;
+                else if (light > .85 && distance > radius - 2) shade = 4;
+                // Recess a single face pixel at the four compass marks, keeping the silhouette continuous.
+                if (Math.min(Math.abs(dx), Math.abs(dy)) <= .5 && Math.abs(distance - (radius + inner)/2) < .75)
+                    shade = 1;
+                double turn = Math.atan2(dx, -dy) / (2 * Math.PI);
+                pixels.add(new Pixel(x, y, turn < 0 ? turn + 1 : turn, shade));
+            }
         }
+        return pixels.toArray(Pixel[]::new);
     }
-    private static void band(VertexConsumer v, Matrix4f matrix, float cx, float cy, float ax, float ay,
-                             float bx, float by, float outer, int outside, float inner, int inside) {
-        v.addVertex(matrix,cx+ax*outer,cy+ay*outer,0).setColor(outside);
-        v.addVertex(matrix,cx+ax*inner,cy+ay*inner,0).setColor(inside);
-        v.addVertex(matrix,cx+bx*inner,cy+by*inner,0).setColor(inside);
-        v.addVertex(matrix,cx+bx*outer,cy+by*outer,0).setColor(outside);
+
+    public void draw(GuiGraphics g, int x, int y, int size, double fraction, long now, Icon icon) {
+        double gap = 1 - progress.sample(fraction, now, FieldClient.SMOOTH_BARS.get());
+        int[] colors = palette(fraction);
+        var vertices = g.bufferSource().getBuffer(net.minecraft.client.renderer.RenderType.gui());
+        var matrix = g.pose().last().pose();
+        for (var pixel : MASKS.computeIfAbsent(size, StatusRing::makeMask)) {
+            if (pixel.turn < gap) continue;
+            int left = x + pixel.x, top = y + pixel.y;
+            int color = colors[pixel.shade];
+            vertices.addVertex(matrix, left, top, 0).setColor(color);
+            vertices.addVertex(matrix, left, top + 1, 0).setColor(color);
+            vertices.addVertex(matrix, left + 1, top + 1, 0).setColor(color);
+            vertices.addVertex(matrix, left + 1, top, 0).setColor(color);
+        }
+        g.flush();
+        icon.draw(g, x, y, size);
     }
 }
