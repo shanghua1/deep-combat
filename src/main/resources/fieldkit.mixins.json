@@ -4,6 +4,6 @@
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
   "mixins": ["SprintMixin", "JumpMixin", "InventoryGridMixin", "InventorySlotMixin", "MenuSwapMixin"],
-  "client": ["client.SlotQualityMixin", "client.HeartTypeAccess"],
+  "client": ["client.SlotQualityMixin", "client.HeartTypeAccess", "client.BlisterProjectionMixin", "client.MedicalViewMixin"],
   "injectors": { "defaultRequire": 1 }
 }

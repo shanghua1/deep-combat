@@ -1,0 +1,43 @@
+package dev.momo.fieldkit.medical;
+
+import com.tacz.guns.entity.shooter.ShooterDataHolder;
+import com.tacz.guns.item.ModernKineticGunItem;
+import dev.momo.fieldkit.FieldKit;
+import java.util.function.Supplier;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+
+/** Keeps TaCZ's renderer, HUD and inspect controller while replacing its firing and reload behavior. */
+public final class MedicalItem extends ModernKineticGunItem {
+    public final boolean kit;
+    private final ResourceLocation model;
+    public MedicalItem(boolean kit) {
+        this.kit=kit;
+        this.model=FieldKit.id(kit ? "ifak_medkit" : "painkillers");
+    }
+    @Override public ResourceLocation getGunId(ItemStack item) { return model; }
+    @Override public Component getName(ItemStack stack) { return Component.translatable(getDescriptionId()); }
+    @Override public int getCurrentAmmoCount(ItemStack stack) { return kit ? MedicalActions.occupied(stack) : MedicalActions.doses(stack); }
+    @Override public boolean hasBulletInBarrel(ItemStack stack) { return false; }
+    @Override public void shoot(ShooterDataHolder holder,ItemStack stack,Supplier<Float> pitch,Supplier<Float> yaw,LivingEntity entity) {}
+    @Override public void melee(ShooterDataHolder holder,LivingEntity entity,ItemStack stack) {}
+    @Override public void unloadAmmo(ShooterDataHolder holder,ItemStack stack,LivingEntity entity) {}
+    @Override public boolean startReload(ShooterDataHolder holder,ItemStack stack,LivingEntity entity) { return false; }
+    @Override public InteractionResultHolder<ItemStack> use(Level level,Player player,InteractionHand hand) {
+        var stack=player.getItemInHand(hand);
+        if(hand!=InteractionHand.MAIN_HAND) return InteractionResultHolder.pass(stack);
+        if(player instanceof ServerPlayer server) MedicalActions.start(server);
+        return InteractionResultHolder.sidedSuccess(stack,level.isClientSide);
+    }
+    @Override public void inventoryTick(ItemStack stack,Level level,Entity entity,int index,boolean selected) {
+        if(entity instanceof ServerPlayer p) MedicalActions.clearStale(p,stack);
+    }
+}

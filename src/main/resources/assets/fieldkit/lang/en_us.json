@@ -1,4 +1,9 @@
 {
+  "item.fieldkit.ifak_medkit": "Individual First Aid Kit",
+  "item.fieldkit.painkillers": "Painkillers",
+  "medical.fieldkit.load": "Pack medical supplies",
+  "medical.fieldkit.select": "Select medicine",
+  "medical.fieldkit.swap": "Click an empty slot to load or a blister to retrieve it",
   "tooltip.fieldkit.color": "Colorway  %s",
   "color.fieldkit.basic_rig": "Original",
   "color.fieldkit.field_pack": "Original",

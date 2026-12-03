@@ -1,4 +1,9 @@
 {
+  "item.fieldkit.ifak_medkit": "单兵急救包（IFAK）",
+  "item.fieldkit.painkillers": "止痛片",
+  "medical.fieldkit.load": "急救包配药",
+  "medical.fieldkit.select": "选择药品",
+  "medical.fieldkit.swap": "点击空位装药，点击药板取回",
   "tooltip.fieldkit.color": "配色  %s",
   "color.fieldkit.basic_rig": "原色",
   "color.fieldkit.field_pack": "原色",

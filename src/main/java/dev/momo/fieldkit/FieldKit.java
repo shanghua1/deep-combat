@@ -1,6 +1,9 @@
 package dev.momo.fieldkit;
 
 import dev.momo.fieldkit.layout.LoadoutLayout;
+import dev.momo.fieldkit.medical.MedicalItem;
+import dev.momo.fieldkit.medical.MedicalActions;
+import net.neoforged.neoforge.registries.DeferredItem;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -43,8 +46,12 @@ public final class FieldKit {
     public static final String ID = "fieldkit";
     public static ResourceLocation id(String name) { return ResourceLocation.fromNamespaceAndPath(ID, name); }
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ID);
+    public static final DeferredItem<MedicalItem> IFAK = ITEMS.register("ifak_medkit", () -> new MedicalItem(true));
+    public static final DeferredItem<MedicalItem> PILLS = ITEMS.register("painkillers", () -> new MedicalItem(false));
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, ID);
     private static final DeferredRegister<AttachmentType<?>> DATA = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, ID);
+    public static final Supplier<AttachmentType<Integer>> MEDICAL_XP = DATA.register("medical_experience",
+        () -> AttachmentType.builder(() -> 0).serialize(Codec.INT).copyOnDeath().build());
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ID);
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ID);
     public static final Supplier<GearBlock> RIG_BLOCK = BLOCKS.register("basic_rig", () -> new GearBlock(GearItem.Mount.RIG));
@@ -78,9 +85,26 @@ public final class FieldKit {
         () -> AttachmentType.builder(() -> CarryState.EMPTY).sync(CarryState.CODEC).build());
 
     public FieldKit(IEventBus bus, ModContainer container) {
+        bus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e) -> e.enqueueWork(() -> {
+            com.tacz.guns.api.item.gun.GunItemManager.registerGunItem("fieldkit_ifak_medkit", IFAK);
+            com.tacz.guns.api.item.gun.GunItemManager.registerGunItem("fieldkit_painkillers", PILLS);
+        }));
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.PlayerTickEvent.Post e) -> {
+            if (e.getEntity() instanceof ServerPlayer p) MedicalActions.tick(p);
+        });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) -> {
+            if (e.getEntity() instanceof ServerPlayer p) MedicalActions.logout(p);
+        });
+        NeoForge.EVENT_BUS.addListener(MedicalActions::atBench);
         BLOCKS.register(bus);
         COMPONENTS.register(bus);
         bus.addListener(EventPriority.LOWEST, CarryRules::defaultWeights);
+        bus.addListener((net.neoforged.neoforge.event.ModifyDefaultComponentsEvent event) -> {
+            // TaCZ only creates its Lua NBT accessor for stacks with CUSTOM_DATA.
+            var key=net.minecraft.core.component.DataComponents.CUSTOM_DATA;
+            event.modify(IFAK.get(),components->components.set(key,net.minecraft.world.item.component.CustomData.EMPTY));
+            event.modify(PILLS.get(),components->components.set(key,net.minecraft.world.item.component.CustomData.EMPTY));
+        });
         ENTITIES.register(bus);
         container.registerConfig(ModConfig.Type.SERVER, CarryRules.CONFIG);
         NeoForge.EVENT_BUS.addListener(CarryRules::tick);
@@ -97,6 +121,8 @@ public final class FieldKit {
             event.accept(RIG.get());
             event.accept(BAG.get());
             VARIANTS.forEach(v->event.accept(v.item().get()));
+            event.accept(IFAK.get());
+            event.accept(PILLS.get());
         }
     }
     private static void swapHands(net.neoforged.neoforge.event.entity.living.LivingSwapItemsEvent.Hands event) {
@@ -110,6 +136,9 @@ public final class FieldKit {
         @Override public Type<Open> type() { return TYPE; }
     }
     private void network(RegisterPayloadHandlersEvent event) {
+        event.registrar("2").playToServer(MedicalActions.Command.TYPE,MedicalActions.Command.CODEC,(message,ctx)->{
+            if(ctx.player() instanceof ServerPlayer player) MedicalActions.command(player,message);
+        });
         event.registrar("2").playToClient(dev.momo.fieldkit.menu.GearWindows.Update.TYPE, dev.momo.fieldkit.menu.GearWindows.Update.CODEC, (msg, ctx) -> {
             if (ctx.player().containerMenu instanceof dev.momo.fieldkit.menu.GearMenu menu && menu.containerId == msg.menu())
                 menu.windows().receive(msg);

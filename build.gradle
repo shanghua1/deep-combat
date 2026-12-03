@@ -2,9 +2,18 @@ plugins {
     id 'java'
     id 'net.neoforged.moddev' version '2.0.141'
 }
-version = '0.3.2'
+version = '0.4.0'
 group = 'dev.momo'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    maven { url = 'https://api.modrinth.com/maven'; content { includeGroup 'maven.modrinth' } }
+}
+dependencies {
+    def installed = file('run/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar')
+    if (installed.exists()) compileOnly files(installed)
+    else implementation 'maven.modrinth:timeless-and-classics-zero:tJiZL0He'
+}
 
 neoForge {
     version = '21.1.265'
