@@ -36,9 +36,7 @@ public final class GroundGearScreen extends GearScreen<GroundGearMenu> {
     @Override protected void renderSlotHighlight(GuiGraphics g, net.minecraft.world.inventory.Slot slot, int mx, int my, float delta) {
         if (slot.x>=dev.momo.fieldkit.menu.GearWindows.SLOT_X) return;
         if (slot instanceof dev.momo.fieldkit.menu.GearCell cell) {
-            var size = cell.visibleSize();
-            g.fillGradient(net.minecraft.client.renderer.RenderType.guiOverlay(), slot.x, slot.y, slot.x+18*size.columns()-2,
-                slot.y+18*size.rows()-2, 0x68ffffff, 0x68ffffff, 0);
+            GridPainter.highlight(g,cell,menu.getCarried(),slot.x,slot.y,18);
         } else super.renderSlotHighlight(g,slot,mx,my,delta);
     }
     @Override protected void renderBg(GuiGraphics g, float partialTick, int x, int y) {

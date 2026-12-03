@@ -124,8 +124,7 @@ final class GearPanes {
                     g.renderItem(cell.getItem(),x,y);
                     g.renderItemDecorations(font,cell.getItem(),x,y);
                 }
-                if (cell==hovered) g.fillGradient(net.minecraft.client.renderer.RenderType.guiOverlay(),x,y,x+span.columns()*18-2,
-                    y+span.rows()*18-2,0x58ffffff,0x58ffffff,0);
+                if (cell==hovered) GridPainter.highlight(g,cell,screen.getMenu().getCarried(),x,y,18);
             }
             g.flush(); g.pose().popPose();
         }

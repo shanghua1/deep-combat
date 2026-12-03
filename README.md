@@ -1,4 +1,4 @@
-# 深度作战 · Deep Combat 0.5.3
+# 深度作战 · Deep Combat 0.5.4
 
 客户端与服务端均需安装 TaCZ。Minecraft 1.21.1 NeoForge 使用原团队发布的 `1.2.0-hotfix`，开发客户端的依赖 Jar 放在 `run/mods/`。旧版行装的物品与存档继续使用 `fieldkit` 注册名。[TaCZ 官方下载](https://modrinth.com/mod/timeless-and-classics-zero/version/tJiZL0He)
 

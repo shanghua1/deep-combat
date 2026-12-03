@@ -88,8 +88,15 @@ public final class GearGrid {
         return true;
     }
     public boolean mayPlace(int index, ItemStack stack) {
+        return fits(index-first, placementSize(index, stack));
+    }
+    public Footprint placementSize(int index, ItemStack stack) {
         refresh();
-        return fits(index-first, index-first < golden ? Footprint.SINGLE : sizeOf(stack));
+        return index-first < golden ? Footprint.SINGLE : sizeOf(stack);
+    }
+    public boolean containsOffset(int index, int dx, int dy) {
+        var cell = shape.cells().get(index-first);
+        return shape.contains(cell.column()+dx, cell.row()+dy);
     }
     public boolean covered(int index) {
         refresh();

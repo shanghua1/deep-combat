@@ -49,6 +49,20 @@ public final class GridPainter {
                 dev.momo.fieldkit.layout.LoadoutLayout.SINGLE, SlotFrame.OFFHAND));
         }
     }
+    static void highlight(GuiGraphics g, dev.momo.fieldkit.menu.GearCell cell, net.minecraft.world.item.ItemStack carried,
+                          int x, int y, int pitch) {
+        var size = cell.highlightSize(carried);
+        boolean fits = carried.isEmpty() || cell.mayPlace(carried);
+        int color = fits ? 0x68ffffff : 0x70e66457;
+        for (int row=0; row<size.rows(); row++) {
+            for (int col=0; col<size.columns(); col++) {
+                if (!cell.containsOffset(col,row)) continue;
+                int left=x+pitch*col, top=y+pitch*row;
+                g.fillGradient(net.minecraft.client.renderer.RenderType.guiOverlay(), left, top, left+pitch-2, top+pitch-2, color, color, 0);
+            }
+        }
+    }
+
     private static void drawSpan(GuiGraphics g, SlotGroup group, GridShape.Span span) {
         SlotFrame frame = group.frame();
         boolean vertical = span.vertical();

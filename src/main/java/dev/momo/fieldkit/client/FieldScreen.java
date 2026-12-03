@@ -340,7 +340,8 @@ public final class FieldScreen extends GearScreen<FieldMenu> {
         var bounds = menu.hitBox(slot.x, slot.y);
         if (!right) bounds = leftBounds(bounds);
         int x = bounds.x() + 1, y = 1 + (right ? menu.displayY(bounds.y()) - offset() : bounds.y());
-        g.fillGradient(net.minecraft.client.renderer.RenderType.guiOverlay(), x, y, x + bounds.width() - 2,
+        if (slot instanceof dev.momo.fieldkit.menu.GearCell cell) GridPainter.highlight(g, cell, menu.getCarried(), x, y, bounds.size());
+        else g.fillGradient(net.minecraft.client.renderer.RenderType.guiOverlay(), x, y, x + bounds.width() - 2,
             y + bounds.height() - 2, 0x68ffffff, 0x68ffffff, 0);
         if (right) g.disableScissor();
     }

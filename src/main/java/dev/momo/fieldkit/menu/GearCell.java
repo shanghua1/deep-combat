@@ -24,5 +24,9 @@ public final class GearCell extends Slot {
             && grid.mayPlace(getContainerSlot(), stack);
     }
     @Override public boolean mayPickup(Player player) { return isActive(); }
+    public Footprint highlightSize(ItemStack carried) {
+        return carried.isEmpty() ? visibleSize() : grid.placementSize(getContainerSlot(), carried);
+    }
+    public boolean containsOffset(int dx, int dy) { return grid.containsOffset(getContainerSlot(), dx, dy); }
     public Footprint visibleSize() { return grid.visibleSize(getContainerSlot()); }
 }
