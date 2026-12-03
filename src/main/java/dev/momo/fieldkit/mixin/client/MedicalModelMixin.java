@@ -28,13 +28,19 @@ public abstract class MedicalModelMixin {
         if(!context.firstPerson() || !(stack.getItem() instanceof MedicalItem item) || !item.kit ||
            !(Minecraft.getInstance().screen instanceof MedicalScreen))return;
         var model=(BedrockGunModel)(Object)this;
+        var contents=dev.momo.fieldkit.medical.MedicalActions.contents(stack);
         for(int i=0;i<4;i++){
-            var outline=model.getNode("s"+(i+1)+"_hover_outline");
+            if (!(contents.get(i).getItem() instanceof MedicalItem drug) || drug.kit) continue;
+            String prefix="s"+(i+1)+"_";
+            boolean pills=drug.medicine==dev.momo.fieldkit.medical.Medicine.PAINKILLERS;
+            boolean bandage=drug.medicine==dev.momo.fieldkit.medical.Medicine.BANDAGE;
+            if (!pills) prefix+=drug.medicine.id+"_";
+            var outline=model.getNode(prefix+"hover_outline");
             if(outline!=null)outline.illuminated=true;
-            var plate=model.getNode("s"+(i+1)+"_blister_pack");
+            var plate=model.getNode(prefix+(pills?"blister_pack":bandage?"bandage_roll":"injector_body"));
             if(plate==null)continue;
             pose.pushPose();
-            if (fieldkit$applyParents(pose,plate)) MedicalScreen.capturePlate(i,pose.last().pose());
+            if (fieldkit$applyParents(pose,plate)) MedicalScreen.capturePlate(i,pose.last().pose(),drug.medicine);
             pose.popPose();
         }
     }
@@ -46,7 +52,12 @@ public abstract class MedicalModelMixin {
         var player = Minecraft.getInstance().player;
         if (player == null || player.isInvisible() || !model.getRenderHand()) return;
         fieldkit$renderArms(model, player, pose, light, buffer, "", medical.kit ? 0.80F : 0.70F);
-        if (medical.kit) fieldkit$renderArms(model, player, pose, light, buffer, "dose_", 0.70F);
+        if (medical.kit) {
+            var tag=dev.momo.fieldkit.medical.MedicalActions.tag(stack);
+            String kind=tag.getString("med_kind"+tag.getInt("med_slot"));
+            String prefix=kind.isEmpty() || kind.equals("painkillers") ? "dose_" : "dose_"+kind+"_";
+            fieldkit$renderArms(model,player,pose,light,buffer,prefix,0.70F);
+        }
     }
 
     private static void fieldkit$renderArms(BedrockGunModel model, LocalPlayer player, PoseStack pose, int light,

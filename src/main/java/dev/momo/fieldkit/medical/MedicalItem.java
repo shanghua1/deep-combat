@@ -19,9 +19,11 @@ import net.minecraft.world.level.Level;
 public final class MedicalItem extends ModernKineticGunItem {
     public final boolean kit;
     private final ResourceLocation model;
-    public MedicalItem(boolean kit) {
-        this.kit=kit;
-        this.model=FieldKit.id(kit ? "ifak_medkit" : "painkillers");
+    public final Medicine medicine;
+    public MedicalItem(Medicine medicine) {
+        this.medicine=medicine;
+        this.kit=medicine==null;
+        this.model=FieldKit.id(kit ? "ifak_medkit" : medicine.id);
     }
     @Override public ResourceLocation getGunId(ItemStack item) { return model; }
     @Override public Component getName(ItemStack stack) { return Component.translatable(getDescriptionId()); }

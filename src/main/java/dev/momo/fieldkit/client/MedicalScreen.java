@@ -34,12 +34,14 @@ public final class MedicalScreen extends Screen {
     }
     private final org.joml.Matrix4f[] platePoses = new org.joml.Matrix4f[4];
     private final long[] projectedAt=new long[4];
-    public static void capturePlate(int slot,org.joml.Matrix4f pose) {
+    private final dev.momo.fieldkit.medical.Medicine[] projectedMedicine=new dev.momo.fieldkit.medical.Medicine[4];
+    public static void capturePlate(int slot,org.joml.Matrix4f pose,dev.momo.fieldkit.medical.Medicine medicine) {
         if(slot<0 || slot>=4 || !(Minecraft.getInstance().screen instanceof MedicalScreen screen))return;
         var mvp=new org.joml.Matrix4f(com.mojang.blaze3d.systems.RenderSystem.getProjectionMatrix())
             .mul(com.mojang.blaze3d.systems.RenderSystem.getModelViewMatrix()).mul(pose);
         if(Math.abs(mvp.determinant())>1e-10f) {
             screen.platePoses[slot]=mvp;
+            screen.projectedMedicine[slot]=medicine;
             screen.projectedAt[slot]=net.minecraft.Util.getMillis();
         }
     }
@@ -122,8 +124,12 @@ public final class MedicalScreen extends Screen {
             float plateDepth = mvp.m32() / mvp.m33();
             var direction = inverse.transformProject(new org.joml.Vector3f(u, v, plateDepth))
                     .sub(eye.x, eye.y, eye.z);
+            var type=projectedMedicine[i];
+            boolean pills=type==dev.momo.fieldkit.medical.Medicine.PAINKILLERS;
+            boolean roll=type==dev.momo.fieldkit.medical.Medicine.BANDAGE;
+            float w=(pills?1.18f:roll?.84f:.50f)/16, h=(roll?1.05f:1.39f)/16, d=pills?.15f/16:w;
             if(org.joml.Intersectionf.testRayAab(eye.x,eye.y,eye.z,direction.x,direction.y,direction.z,
-                -1.18f/16,-1.39f/16,-.15f/16,1.18f/16,1.39f/16,.15f/16))return i;
+                -w,-h,-d,w,h,d))return i;
         }
         return -1;
     }

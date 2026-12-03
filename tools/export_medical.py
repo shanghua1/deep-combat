@@ -162,3 +162,6 @@ for ident in (pack_id,pill_id):
         "recoil":{axis:[{"time":0,"value":[0,0]}] for axis in ("pitch","yaw")},
         "inaccuracy":{pose:0 for pose in ("stand","move","sneak","lie","aim")},
         "allow_attachment_types":[],"weight":0})
+
+from export_consumables import export
+export(source, assets, data, read, write)

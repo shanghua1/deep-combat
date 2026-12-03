@@ -1,0 +1,1 @@
+{"ammo":"fieldkit:painkillers","ammo_amount":3,"fire_mode":["semi"],"bolt":"open_bolt","bullet":{"damage":0,"bullet_amount":0},"draw_time":0.7,"put_away_time":0.6,"recoil":{"pitch":[{"time":0,"value":[0,0]}],"yaw":[{"time":0,"value":[0,0]}]},"inaccuracy":{"stand":0,"move":0,"sneak":0,"lie":0,"aim":0},"allow_attachment_types":[],"weight":0}

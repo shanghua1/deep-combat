@@ -1,5 +1,9 @@
 {
   "item.fieldkit.ifak_medkit": "Individual First Aid Kit",
+  "item.fieldkit.tactical_bandage": "Tactical Bandage",
+  "item.fieldkit.adrenaline_injector": "Adrenaline",
+  "item.fieldkit.morphine_injector": "Morphine",
+  "item.fieldkit.artificial_blood_injector": "Artificial Blood",
   "item.fieldkit.painkillers": "Painkillers",
   "medical.fieldkit.slot": "Medical item",
   "medical.fieldkit.load": "Pack medical supplies",

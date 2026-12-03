@@ -48,8 +48,10 @@ public final class FieldKit {
     public static ResourceLocation id(String name) { return ResourceLocation.fromNamespaceAndPath(ID, name); }
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ID);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
-    public static final DeferredItem<MedicalItem> IFAK = ITEMS.register("ifak_medkit", () -> new MedicalItem(true));
-    public static final DeferredItem<MedicalItem> PILLS = ITEMS.register("painkillers", () -> new MedicalItem(false));
+    public static final DeferredItem<MedicalItem> IFAK = ITEMS.register("ifak_medkit", () -> new MedicalItem(null));
+    public static final DeferredItem<MedicalItem> PILLS = ITEMS.register("painkillers", () -> new MedicalItem(dev.momo.fieldkit.medical.Medicine.PAINKILLERS));
+    public static final java.util.List<DeferredItem<MedicalItem>> MEDICINES = java.util.Arrays.stream(dev.momo.fieldkit.medical.Medicine.values())
+        .map(m -> m == dev.momo.fieldkit.medical.Medicine.PAINKILLERS ? PILLS : ITEMS.register(m.id, () -> new MedicalItem(m))).toList();
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, ID);
     private static final DeferredRegister<AttachmentType<?>> DATA = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, ID);
     public static final Supplier<AttachmentType<Integer>> MEDICAL_XP = DATA.register("medical_experience",
@@ -130,7 +132,7 @@ public final class FieldKit {
     public FieldKit(IEventBus bus, ModContainer container) {
         bus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e) -> e.enqueueWork(() -> {
             com.tacz.guns.api.item.gun.GunItemManager.registerGunItem("fieldkit_ifak_medkit", IFAK);
-            com.tacz.guns.api.item.gun.GunItemManager.registerGunItem("fieldkit_painkillers", PILLS);
+            MEDICINES.forEach(item -> com.tacz.guns.api.item.gun.GunItemManager.registerGunItem("fieldkit_"+item.getId().getPath(),item));
         }));
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.PlayerTickEvent.Post e) -> {
             if (e.getEntity() instanceof ServerPlayer p) { MedicalActions.tick(p); dev.momo.fieldkit.skill.Training.tick(p); }
@@ -154,7 +156,7 @@ public final class FieldKit {
             // TaCZ only creates its Lua NBT accessor for stacks with CUSTOM_DATA.
             var key=net.minecraft.core.component.DataComponents.CUSTOM_DATA;
             event.modify(IFAK.get(),components->components.set(key,net.minecraft.world.item.component.CustomData.EMPTY));
-            event.modify(PILLS.get(),components->components.set(key,net.minecraft.world.item.component.CustomData.EMPTY));
+            MEDICINES.forEach(item -> event.modify(item.get(),components->components.set(key,net.minecraft.world.item.component.CustomData.EMPTY)));
         });
         ENTITIES.register(bus);
         container.registerConfig(ModConfig.Type.SERVER, CarryRules.CONFIG);

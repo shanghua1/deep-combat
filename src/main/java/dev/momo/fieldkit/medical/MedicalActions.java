@@ -50,7 +50,7 @@ public final class MedicalActions {
     private static void put(ItemStack s,String name,int value){CustomData.update(DataComponents.CUSTOM_DATA,s,t->t.putInt(name,value));}
     public static int doses(ItemStack stack){
         if(!(stack.getItem() instanceof MedicalItem m) || m.kit) return 0;
-        var n=tag(stack);return n.contains("med_doses")?Math.clamp(n.getInt("med_doses"),0,6):6;
+        var n=tag(stack);return n.contains("med_doses")?Math.clamp(n.getInt("med_doses"),0,m.medicine.doses):m.medicine.doses;
     }
     public static NonNullList<ItemStack> contents(ItemStack kit){
         var slots=NonNullList.withSize(4,ItemStack.EMPTY);
@@ -59,7 +59,7 @@ public final class MedicalActions {
     }
     private static void save(ItemStack kit,NonNullList<ItemStack> slots){
         kit.set(DataComponents.CONTAINER,ItemContainerContents.fromItems(slots));
-        CustomData.update(DataComponents.CUSTOM_DATA,kit,t->{for(int i=0;i<4;i++)t.putInt("med_count"+i,doses(slots.get(i)));});
+        CustomData.update(DataComponents.CUSTOM_DATA,kit,t->{for(int i=0;i<4;i++){var dose=slots.get(i);t.putInt("med_count"+i,doses(dose));t.putString("med_kind"+i,dose.getItem() instanceof MedicalItem item && !item.kit ? item.medicine.id : "");}});
     }
     public static int total(ItemStack stack){
         return stack.getItem() instanceof MedicalItem m && m.kit ? contents(stack).stream().mapToInt(MedicalActions::doses).sum():doses(stack);
@@ -95,7 +95,7 @@ public final class MedicalActions {
         if(!m.kit && doses(stack)==0)return;
         var s=new Session(p,stack);sessions.put(p,s);
         CustomData.update(DataComponents.CUSTOM_DATA,stack,t->{t.putInt("med_session",s.id);t.putBoolean("med_veteran",s.experienced);t.putInt("med_speed_bonus",s.speedBonus);});
-        phase(s,m.kit?OPENING:TREAT,m.kit?s.actionTicks(49,25):s.actionTicks(108,51));
+        phase(s,m.kit?OPENING:TREAT,m.kit?s.actionTicks(49,25):s.actionTicks(m.medicine.standalone,m.medicine.skilledStandalone));
     }
     private static void phase(Session s,int phase,int ticks){s.phase=phase;s.ticks=ticks;put(s.stack,"med_phase",phase);}
     private static void end(ServerPlayer p){
@@ -172,6 +172,7 @@ public final class MedicalActions {
         }
     }
     public static void tick(ServerPlayer p){
+        Medicine.tick(p);
         var s=sessions.get(p);if(s==null)return;
         if(!p.isAlive() || p.isSpectator() || p.getMainHandItem()!=s.stack || p.getInventory().selected!=s.handSlot || p.containerMenu!=p.inventoryMenu){end(p);return;}
         if(s.phase==LOAD){if(s.bench!=null && !atBench(p,s))end(p);return;}
@@ -179,7 +180,10 @@ public final class MedicalActions {
         var m=(MedicalItem)s.stack.getItem();
         switch(s.phase){
             case OPENING -> phase(s,SELECT,1200);
-            case GRAB -> phase(s,TREAT,s.actionTicks(73,42));
+            case GRAB -> {
+                var med=((MedicalItem)contents(s.stack).get(s.slot).getItem()).medicine;
+                phase(s,TREAT,s.actionTicks(med.container,med.skilledContainer));
+            }
             case TREAT -> {
                 var slots=m.kit?contents(s.stack):null;
                 var dose=m.kit?slots.get(s.slot):s.stack;
@@ -187,7 +191,7 @@ public final class MedicalActions {
                 if(n>0){
                     put(dose,"med_doses",n-1);
                     if(m.kit)save(s.stack,slots);
-                    p.heal(2);p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,200,0));
+                    ((MedicalItem)dose.getItem()).medicine.apply(p);
                     Training.completedTreatment(p);
                 }
                 if(n==1)phase(s,DISCARD,23);

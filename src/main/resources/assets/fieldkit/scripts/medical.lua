@@ -1,5 +1,9 @@
 local M = {}
 local state = {}
+local function socketKind(data,slot)
+    local kind=data:getString("med_kind"..slot)
+    return (kind and kind~="") and kind or "painkillers"
+end
 local function layer(self,ctx,n,clip,mode)
     if self.layers[n] == clip then return end
     self.layers[n] = clip
@@ -9,7 +13,7 @@ local function layer(self,ctx,n,clip,mode)
 end
 function M:initialize(ctx)
     ctx:ensureTrackLineSize(1)
-    ctx:ensureTracksAmount(0,14)
+    ctx:ensureTracksAmount(0,18)
     self.layers={}
     self.drawn=false
     self.lastPaceTime=nil
@@ -23,6 +27,7 @@ function state.update(self,ctx)
     local kit=ctx:getStateMachineParams().kit
     local phase=data:getInt("med_phase")
     local slot=data:getInt("med_slot")
+    local kind=kit and socketKind(data,slot) or ctx:getStateMachineParams().kind or "painkillers"
     local veteran=data:getBoolean("med_veteran")
     local main=ctx:getTrack(0,0)
     -- The server advances in 50 ms steps. Hand the visual over at the end
@@ -60,7 +65,8 @@ function state.update(self,ctx)
             self.drawn=true
             clip=kit and (math.random(2)==1 and "draw_strap" or "draw_direct") or "draw"
         else clip=kit and "idle_closed" or "idle" end
-        if phase==4 then clip=clip.."_"..n end
+        if phase==4 and kind=="painkillers" then clip=clip.."_"..n
+        elseif kit and (phase==4 or phase==7) and kind~="painkillers" then clip=kind.."_"..clip end
         ctx:runAnimation(clip,main,false,(phase==2 or clip=="idle" or clip=="idle_closed") and LOOP or PLAY_ONCE_STOP,0)
     elseif ctx:isStopped(main) and (phase==0 or phase==2) then
         ctx:runAnimation(phase==2 and "open_select_idle" or (kit and "idle_closed" or "idle"),main,false,LOOP,.1)
@@ -72,12 +78,20 @@ function state.update(self,ctx)
         for i=1,4 do
             local count=data:getInt("med_count"..(i-1))
             layer(self,ctx,3+i,"count_"..i.."_"..count)
-            layer(self,ctx,7+i,(phase==2 and self.hover==i and count>0) and "hover_"..i or "outline_off_"..i)
+            local item=socketKind(data,i-1)
+            local group="s"..i.."_"
+            local focus=phase==2 and self.hover==i and count>0
+            local outline
+            if item=="painkillers" then outline=focus and "hover_"..i or "outline_off_"..i
+            else outline=group..item..(focus and "_hover" or "_off") end
+            layer(self,ctx,7+i,outline)
+            layer(self,ctx,12+i,group.."show_"..item)
         end
-        layer(self,ctx,12,"dose_count_"..data:getInt("med_count"..slot))
+        layer(self,ctx,17,"dose_show_"..kind)
+        layer(self,ctx,12,kind=="painkillers" and "dose_count_"..data:getInt("med_count"..slot) or nil)
     else
         local n=data:contains("med_doses") and data:getInt("med_doses") or 6
-        layer(self,ctx,12,"dose_count_"..n)
+        layer(self,ctx,12,kind=="painkillers" and "dose_count_"..n or nil)
     end
 end
 function state.transition(self,ctx,input)

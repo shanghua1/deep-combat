@@ -1,5 +1,9 @@
 {
   "item.fieldkit.ifak_medkit": "单兵急救包（IFAK）",
+  "item.fieldkit.tactical_bandage": "战术绷带",
+  "item.fieldkit.adrenaline_injector": "肾上腺素",
+  "item.fieldkit.morphine_injector": "吗啡",
+  "item.fieldkit.artificial_blood_injector": "人造血",
   "item.fieldkit.painkillers": "止痛片",
   "medical.fieldkit.slot": "医疗道具",
   "medical.fieldkit.load": "急救包配药",
