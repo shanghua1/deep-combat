@@ -1,0 +1,6 @@
+{
+  "whitelist": [
+    "^fieldkit:station/.*$"
+  ],
+  "blacklist": []
+}

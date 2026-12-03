@@ -84,6 +84,7 @@ for version in ("lv3_steel", "lv4_ceramic", "lv5_titanium", "lv6_uhmwpe"):
 name = "deep_combat_workbench"
 bench = next((root / "assets_src/tarkov-storage-models").rglob(name + ".geo.json")).parent
 geometry(bench / (name + ".geo.json"), name)
+copy(assets / "models/equipment" / (name + ".geo.json"), assets / "geo_models/station.json")
 textures(bench, name)
 inventory_icon(bench / "icons", name)
 write(assets / "models/block" / (name + ".json"), {"textures": {"particle": "fieldkit:item/" + name}})
@@ -106,7 +107,7 @@ strings = {
     "color.fieldkit.comtac8_wolf_gray": ("狼灰", "Wolf Gray"),
     "color.fieldkit.comtac8_snow_camo": ("雪地迷彩", "Snow Camo"),
     "color.fieldkit.comtac8_desert_camo": ("沙地迷彩", "Desert Camo"),
-    "block.fieldkit.deep_combat_workbench": ("战术整备工作台", "Tactical Workbench"),
+    "block.fieldkit.deep_combat_workbench": ("深度作战补给站", "Deep Combat Supply Station"),
     "refit.fieldkit.title": ("装备改装", "Equipment Refit"),
     "refit.fieldkit.front_plate": ("前插板", "Front Plate"),
     "refit.fieldkit.back_plate": ("后插板", "Back Plate"),

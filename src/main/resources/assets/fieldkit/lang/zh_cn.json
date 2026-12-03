@@ -200,7 +200,7 @@
   "color.fieldkit.comtac8_wolf_gray": "狼灰",
   "color.fieldkit.comtac8_snow_camo": "雪地迷彩",
   "color.fieldkit.comtac8_desert_camo": "沙地迷彩",
-  "block.fieldkit.deep_combat_workbench": "战术整备工作台",
+  "block.fieldkit.deep_combat_workbench": "深度作战补给站",
   "refit.fieldkit.title": "装备改装",
   "refit.fieldkit.front_plate": "前插板",
   "refit.fieldkit.back_plate": "后插板",
@@ -220,5 +220,11 @@
   "block.fieldkit.junk_box_luxury_monogram_cognac": "杂物箱",
   "color.fieldkit.junk_box_luxury_monogram_cognac": "焦糖棕老花",
   "block.fieldkit.junk_box_luxury_ivory_gold": "杂物箱",
-  "color.fieldkit.junk_box_luxury_ivory_gold": "象牙白玫瑰金"
+  "color.fieldkit.junk_box_luxury_ivory_gold": "象牙白玫瑰金",
+  "itemGroup.fieldkit.deep_combat": "深度作战",
+  "station.fieldkit.plates": "插板",
+  "station.fieldkit.armor": "护甲",
+  "station.fieldkit.containers": "容器",
+  "station.fieldkit.backpacks": "背包",
+  "station.fieldkit.rigs": "胸挂"
 }

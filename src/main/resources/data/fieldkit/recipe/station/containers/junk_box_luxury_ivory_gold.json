@@ -1,0 +1,12 @@
+{
+  "type": "tacz:gun_smith_table_crafting",
+  "materials": [],
+  "result": {
+    "type": "custom",
+    "item": {
+      "id": "fieldkit:junk_box_luxury_ivory_gold",
+      "count": 1
+    },
+    "group": "fieldkit:containers"
+  }
+}

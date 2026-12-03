@@ -29,14 +29,13 @@ import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -48,6 +47,7 @@ public final class FieldKit {
     public static final String ID = "fieldkit";
     public static ResourceLocation id(String name) { return ResourceLocation.fromNamespaceAndPath(ID, name); }
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ID);
+    private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
     public static final DeferredItem<MedicalItem> IFAK = ITEMS.register("ifak_medkit", () -> new MedicalItem(true));
     public static final DeferredItem<MedicalItem> PILLS = ITEMS.register("painkillers", () -> new MedicalItem(false));
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, ID);
@@ -113,6 +113,20 @@ public final class FieldKit {
     public static final Supplier<AttachmentType<CarryState>> CARRY = DATA.register("carry",
         () -> AttachmentType.builder(() -> CarryState.EMPTY).sync(CarryState.CODEC).build());
 
+    public static final Supplier<CreativeModeTab> CREATIVE_TAB = TABS.register("deep_combat", () ->
+        CreativeModeTab.builder().title(Component.translatable("itemGroup.fieldkit.deep_combat"))
+            .icon(() -> BAG.get().getDefaultInstance())
+            .displayItems((parameters, output) -> {
+                var entries = new java.util.LinkedHashSet<net.minecraft.world.item.Item>();
+                entries.add(RIG.get());
+                entries.add(BAG.get());
+                VARIANTS.forEach(v -> entries.add(v.item().get()));
+                ARMORY.items().forEach(item -> entries.add(item.get()));
+                JUNK_ITEMS.forEach(item -> entries.add(item.get()));
+                ITEMS.getEntries().forEach(item -> entries.add(item.get()));
+                entries.forEach(output::accept);
+            }).build());
+
     public FieldKit(IEventBus bus, ModContainer container) {
         bus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e) -> e.enqueueWork(() -> {
             com.tacz.guns.api.item.gun.GunItemManager.registerGunItem("fieldkit_ifak_medkit", IFAK);
@@ -150,20 +164,9 @@ public final class FieldKit {
         ITEMS.register(bus);
         MENUS.register(bus);
         DATA.register(bus);
-        bus.addListener(this::addCreativeItems);
+        TABS.register(bus);
         bus.addListener(this::network);
         NeoForge.EVENT_BUS.addListener(this::dropGear);
-    }
-    private void addCreativeItems(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)) {
-            event.accept(RIG.get());
-            event.accept(BAG.get());
-            VARIANTS.forEach(v->event.accept(v.item().get()));
-            event.accept(IFAK.get());
-            event.accept(PILLS.get());
-            JUNK_ITEMS.forEach(item -> event.accept(item.get()));
-            ARMORY.items().forEach(item -> event.accept(item.get()));
-        }
     }
     private static void swapHands(net.neoforged.neoforge.event.entity.living.LivingSwapItemsEvent.Hands event) {
         if (event.getEntity() instanceof ServerPlayer player && !dev.momo.fieldkit.menu.GearGrid.allows(player.getInventory(),

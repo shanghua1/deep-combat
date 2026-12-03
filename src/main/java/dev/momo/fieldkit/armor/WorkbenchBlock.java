@@ -107,6 +107,17 @@ public final class WorkbenchBlock extends HorizontalDirectionalBlock implements 
         return state.getValue(PART) <= 1 ? new Entity(pos, state) : null;
     }
 
+    @Override protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+            Player player, BlockHitResult hit) {
+        if (player instanceof ServerPlayer server) {
+            var station = FieldKit.id("deep_combat_workbench");
+            var provider = new net.minecraft.world.SimpleMenuProvider((id, inventory, owner) ->
+                    new com.tacz.guns.inventory.GunSmithTableMenu(id, inventory, station), getName());
+            server.openMenu(provider, buf -> buf.writeResourceLocation(station));
+        }
+        return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
     @Override protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hit) {
         if (hand != InteractionHand.MAIN_HAND || ArmorRefit.slots(stack).isEmpty()) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;

@@ -1,0 +1,12 @@
+{
+  "type": "tacz:gun_smith_table_crafting",
+  "materials": [],
+  "result": {
+    "type": "custom",
+    "item": {
+      "id": "fieldkit:sapi_plate_lv5_titanium",
+      "count": 1
+    },
+    "group": "fieldkit:plates"
+  }
+}

@@ -200,7 +200,7 @@
   "color.fieldkit.comtac8_wolf_gray": "Wolf Gray",
   "color.fieldkit.comtac8_snow_camo": "Snow Camo",
   "color.fieldkit.comtac8_desert_camo": "Desert Camo",
-  "block.fieldkit.deep_combat_workbench": "Tactical Workbench",
+  "block.fieldkit.deep_combat_workbench": "Deep Combat Supply Station",
   "refit.fieldkit.title": "Equipment Refit",
   "refit.fieldkit.front_plate": "Front Plate",
   "refit.fieldkit.back_plate": "Back Plate",
@@ -220,5 +220,11 @@
   "block.fieldkit.junk_box_luxury_monogram_cognac": "Junk Box",
   "color.fieldkit.junk_box_luxury_monogram_cognac": "Cognac Monogram",
   "block.fieldkit.junk_box_luxury_ivory_gold": "Junk Box",
-  "color.fieldkit.junk_box_luxury_ivory_gold": "Ivory & Rose Gold"
+  "color.fieldkit.junk_box_luxury_ivory_gold": "Ivory & Rose Gold",
+  "itemGroup.fieldkit.deep_combat": "Deep Combat",
+  "station.fieldkit.plates": "Plates",
+  "station.fieldkit.armor": "Armor",
+  "station.fieldkit.containers": "Containers",
+  "station.fieldkit.backpacks": "Backpacks",
+  "station.fieldkit.rigs": "Chest Rigs"
 }

@@ -1,0 +1,12 @@
+{
+  "type": "tacz:gun_smith_table_crafting",
+  "materials": [],
+  "result": {
+    "type": "custom",
+    "item": {
+      "id": "fieldkit:as_elite_backpack_desert_camo",
+      "count": 1
+    },
+    "group": "fieldkit:backpacks"
+  }
+}

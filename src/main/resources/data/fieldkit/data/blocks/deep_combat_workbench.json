@@ -1,0 +1,45 @@
+{
+  "filter": "fieldkit:deep_combat_workbench",
+  "tabs": [
+    {
+      "id": "fieldkit:plates",
+      "name": "station.fieldkit.plates",
+      "icon": {
+        "id": "fieldkit:sapi_plate_lv3_steel",
+        "count": 1
+      }
+    },
+    {
+      "id": "fieldkit:armor",
+      "name": "station.fieldkit.armor",
+      "icon": {
+        "id": "fieldkit:as_iotv_armor",
+        "count": 1
+      }
+    },
+    {
+      "id": "fieldkit:containers",
+      "name": "station.fieldkit.containers",
+      "icon": {
+        "id": "fieldkit:junk_box_silver_alu",
+        "count": 1
+      }
+    },
+    {
+      "id": "fieldkit:backpacks",
+      "name": "station.fieldkit.backpacks",
+      "icon": {
+        "id": "fieldkit:field_pack",
+        "count": 1
+      }
+    },
+    {
+      "id": "fieldkit:rigs",
+      "name": "station.fieldkit.rigs",
+      "icon": {
+        "id": "fieldkit:basic_rig",
+        "count": 1
+      }
+    }
+  ]
+}
