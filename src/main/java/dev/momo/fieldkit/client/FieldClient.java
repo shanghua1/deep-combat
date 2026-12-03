@@ -1,0 +1,75 @@
+package dev.momo.fieldkit.client;
+
+import dev.momo.fieldkit.FieldKit;
+import dev.momo.fieldkit.GearItem;
+import dev.momo.fieldkit.CarryRules;
+import dev.momo.fieldkit.CarryState;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
+import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+@Mod(value = FieldKit.ID, dist = Dist.CLIENT)
+public final class FieldClient {
+    private static final ModConfigSpec.Builder OPTIONS = new ModConfigSpec.Builder();
+    static final ModConfigSpec.BooleanValue SMOOTH_BARS = OPTIONS.comment("Smooth inventory status-gauge changes.").define("smoothStatusBars", true);
+    public FieldClient(IEventBus bus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.CLIENT, OPTIONS.build());
+        bus.addListener(this::screens);
+        bus.addListener(this::layers);
+        bus.addListener(this::tooltips);
+        NeoForge.EVENT_BUS.addListener(this::movement);
+        NeoForge.EVENT_BUS.addListener(this::itemWeight);
+        NeoForge.EVENT_BUS.addListener(this::openInventory);
+    }
+    private void screens(RegisterMenuScreensEvent event) {
+        event.register(FieldKit.MENU.get(), FieldScreen::new);
+        event.register(FieldKit.GROUND_RIG.get(), GroundGearScreen::new);
+        event.register(FieldKit.GROUND_PACK.get(), GroundGearScreen::new);
+    }
+    private void layers(EntityRenderersEvent.AddLayers event) {
+        for (var skin : event.getSkins()) {
+            if (event.getSkin(skin) instanceof PlayerRenderer renderer) renderer.addLayer(new WornGearLayer(renderer));
+        }
+    }
+    private void tooltips(RegisterClientTooltipComponentFactoriesEvent event) {
+        event.register(GearItem.Details.class, GearTooltip::new);
+    }
+    private void movement(MovementInputUpdateEvent event) {
+        if (event.getEntity().onGround() && CarryState.movementTier(event.getEntity()) == CarryState.Tier.RED) event.getInput().jumping = false;
+    }
+    private void itemWeight(ItemTooltipEvent event) {
+        ItemStack stack = event.getItemStack();
+        if (event.getEntity() == null || stack.isEmpty() || stack.getItem() instanceof GearItem) return;
+        int unit = CarryRules.unitGrams(stack), total = CarryRules.mass(stack);
+        var line = stack.getCount() > 1 || total != unit
+            ? Component.translatable("tooltip.fieldkit.unit_total", CarryState.kg(unit), CarryState.kg(total))
+            : Component.translatable("tooltip.fieldkit.total", CarryState.kg(total));
+        event.getToolTip().add(line.withColor(0xb8ac94));
+    }
+
+    private void openInventory(ScreenEvent.Opening event) {
+        if (!(event.getNewScreen() instanceof InventoryScreen || event.getNewScreen() instanceof CreativeModeInventoryScreen)) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.player.isSpectator() || Screen.hasShiftDown() || mc.player.containerMenu != mc.player.inventoryMenu) return;
+        event.setCanceled(true);
+        PacketDistributor.sendToServer(FieldKit.Open.INSTANCE);
+    }
+}

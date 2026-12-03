@@ -1,0 +1,19 @@
+# Gradle & NeoForge build outputs
+.gradle/
+build/
+run/
+out/
+*.log
+
+# IDE & OS metadata
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Temporary / scratch caches
+*.tmp
+*.bak

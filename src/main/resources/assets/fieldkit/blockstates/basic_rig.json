@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "fieldkit:block/basic_rig"
+    },
+    "facing=east": {
+      "model": "fieldkit:block/basic_rig",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "fieldkit:block/basic_rig",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "fieldkit:block/basic_rig",
+      "y": 270
+    }
+  }
+}

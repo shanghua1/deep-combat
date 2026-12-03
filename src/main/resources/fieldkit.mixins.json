@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "package": "dev.momo.fieldkit.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "mixins": ["SprintMixin", "JumpMixin", "InventoryGridMixin", "InventorySlotMixin", "MenuSwapMixin"],
+  "client": ["client.SlotQualityMixin", "client.HeartTypeAccess"],
+  "injectors": { "defaultRequire": 1 }
+}

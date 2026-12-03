@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="fieldkit"
+version="0.3.0"
+displayName="行装 / Field Kit"
+description="A compartment-based player inventory for Minecraft."
+
+[[mixins]]
+config="fieldkit.mixins.json"
+
+[[dependencies.fieldkit]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.265,21.2)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.fieldkit]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"

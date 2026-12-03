@@ -1,0 +1,132 @@
+package dev.momo.fieldkit;
+
+import dev.momo.fieldkit.layout.LoadoutLayout;
+import com.mojang.serialization.Codec;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.neoforged.bus.api.EventPriority;
+import dev.momo.fieldkit.menu.FieldMenu;
+import dev.momo.fieldkit.ground.GearBlock;
+import dev.momo.fieldkit.ground.GearBlockEntity;
+import dev.momo.fieldkit.ground.GroundGearMenu;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.config.ModConfig;
+import java.util.function.Supplier;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameRules;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.items.ItemStackHandler;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+
+@Mod(FieldKit.ID)
+public final class FieldKit {
+    public static final String ID = "fieldkit";
+    public static ResourceLocation id(String name) { return ResourceLocation.fromNamespaceAndPath(ID, name); }
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ID);
+    private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, ID);
+    private static final DeferredRegister<AttachmentType<?>> DATA = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, ID);
+    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ID);
+    private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ID);
+    public static final Supplier<GearBlock> RIG_BLOCK = BLOCKS.register("basic_rig", () -> new GearBlock(GearItem.Mount.RIG));
+    public static final Supplier<GearBlock> PACK_BLOCK = BLOCKS.register("field_pack", () -> new GearBlock(GearItem.Mount.BACKPACK));
+    public static final Supplier<BlockEntityType<GearBlockEntity>> GEAR_ENTITY = ENTITIES.register("ground_gear",
+        () -> BlockEntityType.Builder.of(GearBlockEntity::new, RIG_BLOCK.get(), PACK_BLOCK.get()).build(null));
+    public static final Supplier<GearItem> RIG = ITEMS.register("basic_rig", () ->
+        new GearItem(RIG_BLOCK.get(), GearItem.Mount.RIG, LoadoutLayout.BASIC_RIG, new GearItem.Footprint(2, 3), GearQuality.GREEN, 500, -5));
+    public static final Supplier<GearItem> BAG = ITEMS.register("field_pack", () ->
+        new GearItem(PACK_BLOCK.get(), GearItem.Mount.BACKPACK, LoadoutLayout.FIELD_PACK, new GearItem.Footprint(3, 3), GearQuality.BLUE, 1000, -3));
+    private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, ID);
+    public static final Supplier<DataComponentType<Integer>> WEIGHT_GRAMS = COMPONENTS.registerComponentType("weight_grams",
+        builder -> builder.persistent(Codec.intRange(0, Integer.MAX_VALUE)).networkSynchronized(ByteBufCodecs.VAR_INT));
+    public static final Supplier<DataComponentType<Boolean>> ROTATED = COMPONENTS.registerComponentType("rotated",
+        builder -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+    public static final Supplier<MenuType<FieldMenu>> MENU = MENUS.register("loadout", () -> new MenuType<>(FieldMenu::new, FeatureFlags.DEFAULT_FLAGS));
+    public static final Supplier<AttachmentType<ItemStackHandler>> EQUIPMENT = DATA.register("equipment",
+        () -> AttachmentType.serializable(() -> new ItemStackHandler(2)).copyOnDeath().build());
+
+    public static final Supplier<MenuType<GroundGearMenu>> GROUND_RIG = MENUS.register("ground_rig",
+        () -> new MenuType<>((id, inv) -> new GroundGearMenu(id, inv, RIG.get()), FeatureFlags.DEFAULT_FLAGS));
+    public static final Supplier<MenuType<GroundGearMenu>> GROUND_PACK = MENUS.register("ground_pack",
+        () -> new MenuType<>((id, inv) -> new GroundGearMenu(id, inv, BAG.get()), FeatureFlags.DEFAULT_FLAGS));
+    public static final Supplier<AttachmentType<CarryState>> CARRY = DATA.register("carry",
+        () -> AttachmentType.builder(() -> CarryState.EMPTY).sync(CarryState.CODEC).build());
+
+    public FieldKit(IEventBus bus, ModContainer container) {
+        BLOCKS.register(bus);
+        COMPONENTS.register(bus);
+        bus.addListener(EventPriority.LOWEST, CarryRules::defaultWeights);
+        ENTITIES.register(bus);
+        container.registerConfig(ModConfig.Type.SERVER, CarryRules.CONFIG);
+        NeoForge.EVENT_BUS.addListener(CarryRules::tick);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, FieldKit::swapHands);
+        ITEMS.register(bus);
+        MENUS.register(bus);
+        DATA.register(bus);
+        bus.addListener(this::addCreativeItems);
+        bus.addListener(this::network);
+        NeoForge.EVENT_BUS.addListener(this::dropGear);
+    }
+    private void addCreativeItems(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)) {
+            event.accept(RIG.get());
+            event.accept(BAG.get());
+        }
+    }
+    private static void swapHands(net.neoforged.neoforge.event.entity.living.LivingSwapItemsEvent.Hands event) {
+        if (event.getEntity() instanceof ServerPlayer player && !dev.momo.fieldkit.menu.GearGrid.allows(player.getInventory(),
+                player.getInventory().selected, event.getItemSwappedToMainHand())) event.setCanceled(true);
+    }
+    public record Open() implements CustomPacketPayload {
+        public static final Open INSTANCE = new Open();
+        public static final Type<Open> TYPE = new Type<>(id("open"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Open> CODEC = StreamCodec.unit(INSTANCE);
+        @Override public Type<Open> type() { return TYPE; }
+    }
+    private void network(RegisterPayloadHandlersEvent event) {
+        event.registrar("2").playToClient(dev.momo.fieldkit.menu.GearWindows.Update.TYPE, dev.momo.fieldkit.menu.GearWindows.Update.CODEC, (msg, ctx) -> {
+            if (ctx.player().containerMenu instanceof dev.momo.fieldkit.menu.GearMenu menu && menu.containerId == msg.menu())
+                menu.windows().receive(msg);
+        });
+        event.registrar("2").playToServer(Open.TYPE, Open.CODEC, (packet, context) -> {
+            if (context.player() instanceof ServerPlayer player && player.isAlive() && !player.isSpectator()
+                    && player.containerMenu == player.inventoryMenu) {
+                openFieldMenu(player);
+            }
+        });
+    }
+    public static boolean openFieldMenu(ServerPlayer player) {
+        return player.openMenu(new SimpleMenuProvider((id, inv, owner) -> new FieldMenu(id, inv),
+            Component.translatable("screen.fieldkit.loadout"))).isPresent();
+    }
+    private void dropGear(LivingDropsEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.getServer().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)) return;
+        ItemStackHandler equipment = player.getData(EQUIPMENT);
+        for (int i = 0; i < equipment.getSlots(); i++) {
+            ItemStack stack = equipment.extractItem(i, 1, false);
+            if (stack.isEmpty()) continue;
+            ItemEntity drop = new ItemEntity(player.level(), player.getX(), player.getY() + 0.4, player.getZ(), stack);
+            drop.setDefaultPickUpDelay();
+            event.getDrops().add(drop);
+        }
+    }
+}

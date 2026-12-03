@@ -1,0 +1,58 @@
+package dev.momo.fieldkit.client;
+
+import dev.momo.fieldkit.CarryState;
+import dev.momo.fieldkit.GearItem;
+import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
+
+public final class GearTooltip implements ClientTooltipComponent {
+    private final Component capacity, quality;
+    private final List<Component> stats;
+    private final List<FormattedCharSequence> description;
+    private static final float LARGE=1.45F, SMALL=.875F;
+    public GearTooltip(GearItem.Details details) {
+        GearItem gear=details.gear();
+        capacity=Component.translatable("tooltip.fieldkit.cells",gear.capacity());
+        quality=gear.quality().label();
+        stats=List.of(
+            Component.translatable("tooltip.fieldkit.shell_load",CarryState.kg(details.shellGrams()),CarryState.kg(details.totalGrams()-details.shellGrams())),
+            Component.translatable("tooltip.fieldkit.total",CarryState.kg(details.totalGrams())),
+            Component.translatable("tooltip.fieldkit.worn_speed",CarryState.percent(gear.speedPercent())),
+            Component.translatable("tooltip.fieldkit.footprint", details.outerSize().columns(), details.outerSize().rows()));
+        var mc=Minecraft.getInstance();
+        int width=Math.min(154,mc.getWindow().getGuiScaledWidth()-42);
+        description=mc.font.split(Component.translatable(gear.mount()==GearItem.Mount.RIG ? "tooltip.fieldkit.rig_desc" : "tooltip.fieldkit.pack_desc"),(int)(width/SMALL));
+    }
+    @Override public int getHeight() { return 64 + description.size()*9; }
+    @Override public int getWidth(Font font) {
+        int width=Mth.ceil(font.width(capacity)*LARGE)+10+font.width(quality);
+        for (var line:stats) width=Math.max(width,font.width(line));
+        for (var line:description) width=Math.max(width,Mth.ceil(font.width(line)*SMALL));
+        return width;
+    }
+    @Override public void renderImage(Font font,int x,int y,GuiGraphics g) {
+        g.pose().pushPose();
+        g.pose().translate(x,y+1,0);
+        g.pose().scale(LARGE,LARGE,1);
+        g.drawString(font,capacity,0,0,0xffe8ebdf,false);
+        g.pose().popPose();
+        g.drawString(font,quality,x+getWidth(font)-font.width(quality),y+4,0xffffffff,false);
+        int row=y+18;
+        for (var line:stats) {
+            g.drawString(font,line,x,row,0xffd8cbaa,false);
+            row+=10;
+        }
+        g.pose().pushPose();
+        g.pose().translate(x,y+62,0);
+        g.pose().scale(SMALL,SMALL,1);
+        int offset=0;
+        for (var line:description) { g.drawString(font,line,0,offset,0xffaaaaaa,false); offset+=10; }
+        g.pose().popPose();
+    }
+}

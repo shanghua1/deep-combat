@@ -1,0 +1,42 @@
+package dev.momo.fieldkit.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import dev.momo.fieldkit.FieldKit;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.world.entity.EquipmentSlot;
+
+public final class WornGearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
+    public WornGearLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> owner) { super(owner); }
+    @Override public void render(PoseStack poses, MultiBufferSource buffers, int light, AbstractClientPlayer player, float swing,
+            float amount, float tick, float age, float yaw, float pitch) {
+        var state = player.getData(FieldKit.CARRY);
+        if (player.isInvisible() || (!state.rig() && !state.pack())) return;
+        poses.pushPose();
+        getParentModel().body.translateAndRotate(poses);
+        var renderer = Minecraft.getInstance().getBlockRenderer();
+        int overlay = LivingEntityRenderer.getOverlayCoords(player, 0);
+        boolean chestArmor = !player.getItemBySlot(EquipmentSlot.CHEST).isEmpty();
+        if (state.rig()) {
+            poses.pushPose();
+            poses.scale(chestArmor ? 1.11F : 1F, 1F, chestArmor ? 1.25F : 1F);
+            poses.translate(.5, .696, -.5);
+            poses.scale(-1, -1, 1);
+            renderer.renderSingleBlock(FieldKit.RIG_BLOCK.get().defaultBlockState(), poses, buffers, light, overlay);
+            poses.popPose();
+        }
+        if (state.pack()) {
+            poses.pushPose();
+            poses.translate(-.5, .735, chestArmor ? .92 : .87);
+            poses.scale(1, -1, -1);
+            renderer.renderSingleBlock(FieldKit.PACK_BLOCK.get().defaultBlockState(), poses, buffers, light, overlay);
+            poses.popPose();
+        }
+        poses.popPose();
+    }
+}
