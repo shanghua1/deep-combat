@@ -4,7 +4,7 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="fieldkit"
-version="0.4.2"
+version="0.5.0"
 displayName="深度作战 / Deep Combat"
 description="A compartment-based player inventory for Minecraft."
 

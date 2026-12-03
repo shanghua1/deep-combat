@@ -1,0 +1,115 @@
+package dev.momo.fieldkit.skill;
+
+import dev.momo.fieldkit.FieldKit;
+import java.util.Map;
+import java.util.WeakHashMap;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stats;
+import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.core.Holder;
+import net.neoforged.neoforge.event.StatAwardEvent;
+import dev.momo.fieldkit.CarryState;
+
+public final class Training {
+    private static final Map<ServerPlayer, Long> ACTIVE_UNTIL = new WeakHashMap<>();
+    // This attachment is saved with the player but never sent each time a footstep changes it.
+    private static void accumulate(ServerPlayer p, Skill skill, int units, int perPoint) {
+        if (level(p, skill) >= skill.maxLevel()) return;
+        var remainder = p.getData(FieldKit.TRAINING_REMAINDERS);
+        long sum = (long)remainder.getInt(skill.key()) + units;
+        remainder.putInt(skill.key(), (int)(sum % perPoint));
+        earn(p, skill, (int)(sum / perPoint));
+    }
+    public static int xp(Player p, Skill skill) { return skill == Skill.CARE ? medicalUses(p) : p.getData(FieldKit.SKILLS).getInt(skill.key()); }
+    public static int level(Player p, Skill skill) { return skill.level(xp(p, skill)); }
+    public static int goldenSlots(Player p) { return level(p, Skill.PACK_MASTER); }
+    public static boolean training(ServerPlayer p) { return p.isAlive() && !p.isSpectator() && !p.isCreative(); }
+
+    private static void earn(ServerPlayer p, Skill skill, int amount) {
+        if (amount <= 0) return;
+        int old = xp(p, skill);
+        int value = (int)Math.min((long)old + amount, skill.threshold(skill.maxLevel()));
+        if (value <= old) return;
+        CompoundTag data = p.getData(FieldKit.SKILLS).copy();
+        data.putInt(skill.key(), value);
+        p.setData(FieldKit.SKILLS, data);
+        if (skill.level(value) != skill.level(old)) applyAttributes(p);
+    }
+    public static void stat(StatAwardEvent e) {
+        if (!(e.getEntity() instanceof ServerPlayer p) || !training(p) || e.getStat().getType() != Stats.CUSTOM) return;
+        var stat = e.getStat().getValue();
+        if (stat != Stats.JUMP && stat != Stats.WALK_ONE_CM && stat != Stats.SPRINT_ONE_CM && stat != Stats.CROUCH_ONE_CM) return;
+        int delta = e.getValue() - p.getStats().getValue(e.getStat());
+        if (delta <= 0 || p.isPassenger() || p.getAbilities().flying) return;
+        if (stat == Stats.JUMP) { earn(p, Skill.STRENGTH, delta); return; }
+        var load = p.getData(FieldKit.CARRY);
+        if (load.full()) return;
+        ACTIVE_UNTIL.put(p, p.level().getGameTime() + 40);
+        if (load.tier() == CarryState.Tier.GREEN) accumulate(p, Skill.SPEED, delta, 500);
+        else accumulate(p, Skill.LOAD, Math.min(Integer.MAX_VALUE / 2, delta) * (load.tier() == CarryState.Tier.RED ? 2 : 1), 400);
+        if (load.pack()) accumulate(p, Skill.PACK_MASTER, delta, 2000);
+    }
+    public static void tick(ServerPlayer p) {
+        if (p.tickCount == 1 || p.tickCount % 20 == 0) applyAttributes(p);
+        if (!training(p)) return;
+        if (p.getHealth() < p.getMaxHealth() || p.level().getGameTime() > ACTIVE_UNTIL.getOrDefault(p, -1L)) return;
+        accumulate(p, Skill.HEALTH, 1, 1200);
+    }
+    public static void healed(ServerPlayer p, float actual) {
+        if (!training(p) || actual <= 0) return;
+        var remainder = p.getData(FieldKit.TRAINING_REMAINDERS);
+        double healed = remainder.getDouble("healed") + actual;
+        int points = (int)healed;
+        remainder.putDouble("healed", healed - points);
+        earn(p, Skill.TENACITY, points);
+    }
+    public static void exposure(ServerPlayer p, ResourceLocation type) {
+        if (!training(p)) return;
+        long now = p.level().getGameTime();
+        var remainder = p.getData(FieldKit.TRAINING_REMAINDERS);
+        String key = "exposure/" + type;
+        if (now < remainder.getLong(key)) return;
+        remainder.putLong(key, now + 1200);
+        earn(p, Skill.METABOLISM, 2);
+    }
+    public static boolean harmful(MobEffectInstance effect) {
+        return effect.getEffect().value().getCategory() == MobEffectCategory.HARMFUL;
+    }
+    public static int medicalUses(Player p) { return p.getData(FieldKit.MEDICAL_XP); }
+    public static final int PRACTICED_LEVEL = 2;
+    /** Count a consumed dose exactly once, whether standalone or taken from a container. */
+    public static void completedTreatment(ServerPlayer p) {
+        int current = medicalUses(p);
+        if (current < Skill.CARE.threshold(Skill.CARE.maxLevel())) p.setData(FieldKit.MEDICAL_XP, current + 1);
+    }
+    public static void applyAttributes(ServerPlayer p) {
+        skillModifier(p, Attributes.MAX_HEALTH, "skill_health", level(p, Skill.HEALTH), AttributeModifier.Operation.ADD_VALUE);
+        skillModifier(p, Attributes.MOVEMENT_SPEED, "skill_speed", level(p, Skill.SPEED) * .01, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        skillModifier(p, Attributes.ARMOR, "skill_strength", level(p, Skill.STRENGTH) * .5, AttributeModifier.Operation.ADD_VALUE);
+        skillModifier(p, Attributes.ARMOR_TOUGHNESS, "skill_tenacity", level(p, Skill.TENACITY) * .1, AttributeModifier.Operation.ADD_VALUE);
+    }
+    private static void skillModifier(Player p, Holder<Attribute> type, String key, double value, AttributeModifier.Operation operation) {
+        var attribute = p.getAttribute(type);
+        if (attribute == null) return;
+        var id = FieldKit.id(key);
+        var old = attribute.getModifier(id);
+        if (old != null && old.amount() == value) return;
+        if (old != null) attribute.removeModifier(id);
+        if (value != 0) attribute.addPermanentModifier(new AttributeModifier(id, value, operation));
+    }
+    public static void immobilize(Player p, boolean full) {
+        var speed = p.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed == null) return;
+        var id = FieldKit.id("full_load");
+        if (full && !speed.hasModifier(id)) speed.addTransientModifier(new AttributeModifier(id, -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        else if (!full && speed.hasModifier(id)) speed.removeModifier(id);
+    }
+    private Training() {}
+}

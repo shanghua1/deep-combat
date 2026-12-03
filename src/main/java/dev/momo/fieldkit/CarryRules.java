@@ -21,6 +21,8 @@ public final class CarryRules {
         .defineInRange("yellowThresholdKg", 20.0, 0.0, 100_000.0);
     private static final ModConfigSpec.DoubleValue RED = BUILDER.comment("Over this weight, jumping is also disabled. Must exceed yellowThresholdKg.")
         .defineInRange("redThresholdKg", 35.0, 0.001, 100_001.0);
+    private static final ModConfigSpec.DoubleValue LIMIT = BUILDER.comment("At this weight the player can no longer move voluntarily.")
+        .defineInRange("maximumKg", 45.0, 0.002, 100_002.0);
     public static final ModConfigSpec CONFIG = BUILDER.build();
     private static final net.minecraft.resources.ResourceLocation GEAR_SPEED = FieldKit.id("rig_mobility");
 
@@ -42,11 +44,14 @@ public final class CarryRules {
         for (int i = 0; i < inv.getContainerSize(); i++) sum += mass(inv.getItem(i));
         // Inputs on the player's own 2x2 crafting grid are still being carried.
         for (int i = 1; i <= 4; i++) sum += mass(player.inventoryMenu.getSlot(i).getItem());
-        int yellow = (int)Math.round(YELLOW.get() * 1000);
-        int red = Math.max(yellow + 1, (int)Math.round(RED.get() * 1000));
+        double scale = 1 + .02 * dev.momo.fieldkit.skill.Training.level(player, dev.momo.fieldkit.skill.Skill.LOAD);
+        int yellow = (int)Math.round(YELLOW.get() * 1000 * scale);
+        int red = Math.max(yellow + 1, (int)Math.round(RED.get() * 1000 * scale));
+        int limit = Math.max(red + 1, (int)Math.round(LIMIT.get() * 1000 * scale));
         var registry=net.minecraft.core.registries.BuiltInRegistries.ITEM;
-        var state = new CarryState((int)Math.min(Integer.MAX_VALUE, sum), yellow, red, registry.getKey(rig.getItem()),registry.getKey(bag.getItem()), speedPercent);
+        var state = new CarryState((int)Math.min(Integer.MAX_VALUE, sum), yellow, red, limit, registry.getKey(rig.getItem()),registry.getKey(bag.getItem()), speedPercent);
         if (!state.equals(player.getData(FieldKit.CARRY))) player.setData(FieldKit.CARRY, state);
+        dev.momo.fieldkit.skill.Training.immobilize(player, state.full() && !player.getAbilities().flying && !player.isSpectator());
         if (player.isSprinting() && CarryState.movementTier(player) != CarryState.Tier.GREEN) player.setSprinting(false);
     }
     public static int mass(ItemStack stack) {

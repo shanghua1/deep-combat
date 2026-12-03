@@ -51,10 +51,10 @@ final class StatusBars {
 
         int color = switch (state.tier()) { case GREEN -> GREEN; case YELLOW -> AMBER; case RED -> RED; };
         g.blitSprite(WEIGHT_ICON,5,y+32,12,8);
-        label(g, font, y+30, text(state.tier().name().toLowerCase(Locale.ROOT)), Component.literal(CarryState.kg(state.grams())+" kg"));
+        label(g, font, y+30, text(state.full() ? "full" : state.tier().name().toLowerCase(Locale.ROOT)), Component.literal(CarryState.kg(state.grams())+" kg"));
         if (loadMarks.length == 0 || loadMarks[0].threshold() != state.yellowAt() || loadMarks[1].threshold() != state.redAt())
             loadMarks = new StatusGauge.Marker[] { new StatusGauge.Marker(state.yellowAt(), AMBER), new StatusGauge.Marker(state.redAt(), RED) };
-        double loadScale = state.redAt() + Math.max(1000d, (state.redAt()-state.yellowAt())*.5);
+        double loadScale = state.limit();
         loadBar.draw(g, LEFT, y+40, WIDTH, state.grams(), loadScale, color, 0, 0, now, animated, loadMarks);
     }
     static List<Component> details(Player p, int y) {
@@ -72,7 +72,8 @@ final class StatusBars {
             return lines;
         }
         return List.of(Component.translatable("status.fieldkit.yellow_hint",CarryState.kg(state.yellowAt())).withColor(0xe2b260),
-            Component.translatable("status.fieldkit.red_hint",CarryState.kg(state.redAt())).withColor(0xe18377));
+            Component.translatable("status.fieldkit.red_hint",CarryState.kg(state.redAt())).withColor(0xe18377),
+            Component.translatable("status.fieldkit.limit_hint",CarryState.kg(state.limit())).withColor(0xe18377));
     }
     private static String number(double value) {
         return Math.abs(value-Math.rint(value))<.005 ? Long.toString(Math.round(value)) : String.format(Locale.ROOT,"%.1f",value);

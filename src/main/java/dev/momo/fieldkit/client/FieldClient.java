@@ -36,6 +36,7 @@ public final class FieldClient {
         bus.addListener(this::layers);
         bus.addListener(this::tooltips);
         NeoForge.EVENT_BUS.addListener(this::movement);
+        NeoForge.EVENT_BUS.addListener(this::goldHotbar);
         NeoForge.EVENT_BUS.addListener(this::itemWeight);
         NeoForge.EVENT_BUS.addListener(this::openInventory);
     }
@@ -53,7 +54,26 @@ public final class FieldClient {
     private void tooltips(RegisterClientTooltipComponentFactoriesEvent event) {
         event.register(GearItem.Details.class, GearTooltip::new);
     }
+    private void goldHotbar(net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Post event) {
+        if (!event.getName().equals(net.neoforged.neoforge.client.gui.VanillaGuiLayers.HOTBAR)) return;
+        var mc = Minecraft.getInstance();
+        if (mc.player == null || mc.player.isSpectator() || mc.options.hideGui || !(mc.getCameraEntity() instanceof net.minecraft.world.entity.player.Player)) return;
+        var g = event.getGuiGraphics();
+        int x = g.guiWidth()/2-90, y = g.guiHeight()-22;
+        for (int i=0; i<dev.momo.fieldkit.skill.Training.goldenSlots(mc.player); i++) {
+            int left = x+20*i;
+            g.fill(left+2,y+2,left+6,y+3,0xffffd37a);
+            g.fill(left+2,y+3,left+3,y+6,0xffbc904b);
+            g.fill(left+14,y+18,left+18,y+19,0xffbc904b);
+        }
+    }
     private void movement(MovementInputUpdateEvent event) {
+        var player = event.getEntity();
+        if (!player.isSpectator() && !player.getAbilities().flying && player.getData(FieldKit.CARRY).full()) {
+            var input = event.getInput();
+            input.leftImpulse = input.forwardImpulse = 0;
+            input.up = input.down = input.left = input.right = input.jumping = false;
+        }
         if (event.getEntity().onGround() && CarryState.movementTier(event.getEntity()) == CarryState.Tier.RED) event.getInput().jumping = false;
     }
     private void itemWeight(ItemTooltipEvent event) {

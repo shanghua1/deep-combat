@@ -20,6 +20,7 @@ public final class GearGrid {
     private final Footprint[] shapes, visible;
     private final int[] owners;
     private boolean initialized;
+    private int golden;
     public GearGrid(Container container, int first, GridShape shape) {
         this.container = container;
         this.first = first;
@@ -54,10 +55,13 @@ public final class GearGrid {
         return stack.getItem() instanceof GearItem gear ? gear.footprint(stack) : Footprint.SINGLE;
     }
     private void refresh() {
-        boolean changed = !initialized;
+        int unlocked = first == 0 && shape == LoadoutLayout.BELT && container instanceof Inventory inv
+            ? dev.momo.fieldkit.skill.Training.goldenSlots(inv.player) : 0;
+        boolean changed = !initialized || unlocked != golden;
+        golden = unlocked;
         for (int i=0; i<shapes.length; i++) {
             ItemStack stack = container.getItem(first+i);
-            Footprint size = stack.isEmpty() ? null : sizeOf(stack);
+            Footprint size = stack.isEmpty() ? null : i < golden ? Footprint.SINGLE : sizeOf(stack);
             if (size != shapes[i]) { shapes[i] = size; changed = true; }
         }
         if (!changed) return;
@@ -79,13 +83,13 @@ public final class GearGrid {
         var origin = shape.cells().get(local);
         for (int y=0; y<size.rows(); y++) for (int x=0; x<size.columns(); x++) {
             int i = shape.indexAt(origin.column()+x, origin.row()+y);
-            if (i < 0 || owners[i] >= 0 && owners[i] != local) return false;
+            if (i < 0 || i < golden && i != local || owners[i] >= 0 && owners[i] != local) return false;
         }
         return true;
     }
     public boolean mayPlace(int index, ItemStack stack) {
         refresh();
-        return fits(index-first, sizeOf(stack));
+        return fits(index-first, index-first < golden ? Footprint.SINGLE : sizeOf(stack));
     }
     public boolean covered(int index) {
         refresh();

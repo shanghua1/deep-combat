@@ -40,6 +40,15 @@ public final class GridPainter {
         if (frame.trimTexture() != null) drawTrim(g, group, frame.trimTexture());
     }
 
+    static void goldSlots(GuiGraphics g, SlotGroup belt, net.minecraft.world.entity.player.Player player) {
+        if(player == null) return;
+        int count = dev.momo.fieldkit.skill.Training.goldenSlots(player);
+        for (int i = 0; i < count; i++) {
+            var cell = belt.shape().cells().get(i);
+            draw(g, new SlotGroup(belt.left(cell), belt.top(cell), belt.pitch(),
+                dev.momo.fieldkit.layout.LoadoutLayout.SINGLE, SlotFrame.OFFHAND));
+        }
+    }
     private static void drawSpan(GuiGraphics g, SlotGroup group, GridShape.Span span) {
         SlotFrame frame = group.frame();
         boolean vertical = span.vertical();

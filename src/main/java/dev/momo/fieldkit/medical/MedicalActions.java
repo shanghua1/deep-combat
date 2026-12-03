@@ -1,6 +1,8 @@
 package dev.momo.fieldkit.medical;
 
 import dev.momo.fieldkit.FieldKit;
+import dev.momo.fieldkit.skill.Skill;
+import dev.momo.fieldkit.skill.Training;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.core.NonNullList;
@@ -28,7 +30,7 @@ public final class MedicalActions {
         int phase, ticks, slot;
         net.minecraft.core.BlockPos bench;
         Session(ServerPlayer p,ItemStack stack) {
-            this.stack=stack; experienced=p.getData(FieldKit.MEDICAL_XP)>=10;
+            this.stack=stack; experienced=Training.level(p, Skill.CARE) >= Training.PRACTICED_LEVEL;
             this.id=1+p.getRandom().nextInt(Integer.MAX_VALUE-1); handSlot=p.getInventory().selected;
         }
     }
@@ -155,7 +157,7 @@ public final class MedicalActions {
                     put(dose,"med_doses",n-1);
                     if(m.kit)save(s.stack,slots);
                     p.heal(2);p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,200,0));
-                    p.setData(FieldKit.MEDICAL_XP,p.getData(FieldKit.MEDICAL_XP)+1);
+                    Training.completedTreatment(p);
                 }
                 if(n==1)phase(s,DISCARD,23);
                 else if(m.kit)phase(s,RETURN,21);

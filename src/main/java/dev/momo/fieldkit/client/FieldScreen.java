@@ -43,6 +43,9 @@ public final class FieldScreen extends GearScreen<FieldMenu> {
     private boolean overCreativeButton(double x,double y){
         return minecraft.player!=null && minecraft.player.isCreative() && x>=creativeX() && x<creativeX()+13 && y>=topPos+25 && y<topPos+38;
     }
+    private boolean overSkillButton(double x,double y) {
+        return x>=creativeX() && x<creativeX()+13 && y>=topPos+40 && y<topPos+53;
+    }
     void closeCreative(){
         if(creative==null)return;
         var old=creative;creative=null;
@@ -134,12 +137,21 @@ public final class FieldScreen extends GearScreen<FieldMenu> {
             g.pose().translate(x+1,y+1,0);g.pose().scale(.69F,.69F,1);
             g.renderItem(net.minecraft.world.item.Items.CHEST.getDefaultInstance(),0,0);g.pose().popPose();
         }
+        g.pose().pushPose();
+        g.pose().translate(creativeX(),topPos+40,130);
+        g.pose().scale(.8F,.8F,1);
+        g.renderItem(net.minecraft.world.item.Items.KNOWLEDGE_BOOK.getDefaultInstance(),0,0);
+        g.pose().popPose();
         if(creative!=null){
             g.pose().pushPose();g.pose().translate(0,0,Math.max(450,paneLayerZ()+280));
             creative.render(g,mouseX,mouseY,partialTick);g.pose().popPose();return;
         }
         if(!onPane(mouseX,mouseY) && overCreativeButton(mouseX,mouseY))
             g.renderTooltip(font,Component.translatable("screen.fieldkit.creative_palette"),mouseX,mouseY);
+        if(!onPane(mouseX,mouseY) && overSkillButton(mouseX,mouseY)) {
+            g.renderTooltip(font,Component.translatable("skill.fieldkit.title"),mouseX,mouseY);
+            return;
+        }
         renderTooltip(g, mouseX, mouseY);
         if (onPane(mouseX,mouseY)) return;
         if (minecraft.player != null && menu.getCarried().isEmpty()) {
@@ -195,6 +207,7 @@ public final class FieldScreen extends GearScreen<FieldMenu> {
         int labelX = Math.min(125 - textWidth, 115 - textWidth / 2);
         g.drawString(font, offhand, labelX, textWidth > 25 ? 171 : 188, TEXT, false);
         GridPainter.draw(g, LoadoutLayout.HOTBAR);
+        GridPainter.goldSlots(g, LoadoutLayout.HOTBAR, minecraft.player);
         GridPainter.draw(g, LoadoutLayout.OFFHAND);
         g.pose().popPose();
         if (minecraft.player != null) stats.draw(g, font, minecraft.player, statusTop());
@@ -359,6 +372,10 @@ public final class FieldScreen extends GearScreen<FieldMenu> {
             if(popup.contains(x,y)){popup.mouseClicked(x,y,button);if(creative!=null)popup.syncCursor();return true;}
             closeCreative();
             if(overCreativeButton(x,y))return true;
+        }
+        if(!onPane(x,y) && button==0 && overSkillButton(x,y)) {
+            minecraft.pushGuiLayer(new SkillScreen());
+            return true;
         }
         if(!onPane(x,y) && button==0 && overCreativeButton(x,y)){
             creative=FloatingCreativeInventory.open(this,minecraft);return true;

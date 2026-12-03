@@ -51,7 +51,12 @@ public final class FieldKit {
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, ID);
     private static final DeferredRegister<AttachmentType<?>> DATA = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, ID);
     public static final Supplier<AttachmentType<Integer>> MEDICAL_XP = DATA.register("medical_experience",
-        () -> AttachmentType.builder(() -> 0).serialize(Codec.INT).copyOnDeath().build());
+        () -> AttachmentType.builder(() -> 0).serialize(Codec.INT).copyOnDeath().sync((holder, recipient) -> holder == recipient, ByteBufCodecs.VAR_INT).build());
+    public static final Supplier<AttachmentType<net.minecraft.nbt.CompoundTag>> SKILLS = DATA.register("skills",
+        () -> AttachmentType.builder(() -> new net.minecraft.nbt.CompoundTag()).serialize(net.minecraft.nbt.CompoundTag.CODEC)
+            .copyOnDeath().sync((holder, recipient) -> holder == recipient, ByteBufCodecs.COMPOUND_TAG).build());
+    public static final Supplier<AttachmentType<net.minecraft.nbt.CompoundTag>> TRAINING_REMAINDERS = DATA.register("training_remainders",
+        () -> AttachmentType.builder(() -> new net.minecraft.nbt.CompoundTag()).serialize(net.minecraft.nbt.CompoundTag.CODEC).copyOnDeath().build());
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ID);
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ID);
     public static final Supplier<GearBlock> RIG_BLOCK = BLOCKS.register("basic_rig", () -> new GearBlock(GearItem.Mount.RIG));
@@ -90,12 +95,18 @@ public final class FieldKit {
             com.tacz.guns.api.item.gun.GunItemManager.registerGunItem("fieldkit_painkillers", PILLS);
         }));
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.PlayerTickEvent.Post e) -> {
-            if (e.getEntity() instanceof ServerPlayer p) MedicalActions.tick(p);
+            if (e.getEntity() instanceof ServerPlayer p) { MedicalActions.tick(p); dev.momo.fieldkit.skill.Training.tick(p); }
         });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer p) MedicalActions.logout(p);
         });
         NeoForge.EVENT_BUS.addListener(MedicalActions::atBench);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent e) -> {
+            if (e.getEntity() instanceof ServerPlayer player) {
+                dev.momo.fieldkit.skill.Training.applyAttributes(player);
+                if (!e.isEndConquered()) player.setHealth(player.getMaxHealth());
+            }
+        });
         BLOCKS.register(bus);
         COMPONENTS.register(bus);
         bus.addListener(EventPriority.LOWEST, CarryRules::defaultWeights);
@@ -108,6 +119,7 @@ public final class FieldKit {
         ENTITIES.register(bus);
         container.registerConfig(ModConfig.Type.SERVER, CarryRules.CONFIG);
         NeoForge.EVENT_BUS.addListener(CarryRules::tick);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, dev.momo.fieldkit.skill.Training::stat);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, FieldKit::swapHands);
         ITEMS.register(bus);
         MENUS.register(bus);
@@ -136,17 +148,17 @@ public final class FieldKit {
         @Override public Type<Open> type() { return TYPE; }
     }
     private void network(RegisterPayloadHandlersEvent event) {
-        event.registrar("2").playToServer(dev.momo.fieldkit.menu.CreativeCursor.TYPE,dev.momo.fieldkit.menu.CreativeCursor.CODEC,(packet,ctx)->{
+        event.registrar("3").playToServer(dev.momo.fieldkit.menu.CreativeCursor.TYPE,dev.momo.fieldkit.menu.CreativeCursor.CODEC,(packet,ctx)->{
             if(ctx.player() instanceof ServerPlayer player) packet.apply(player);
         });
-        event.registrar("2").playToServer(MedicalActions.Command.TYPE,MedicalActions.Command.CODEC,(message,ctx)->{
+        event.registrar("3").playToServer(MedicalActions.Command.TYPE,MedicalActions.Command.CODEC,(message,ctx)->{
             if(ctx.player() instanceof ServerPlayer player) MedicalActions.command(player,message);
         });
-        event.registrar("2").playToClient(dev.momo.fieldkit.menu.GearWindows.Update.TYPE, dev.momo.fieldkit.menu.GearWindows.Update.CODEC, (msg, ctx) -> {
+        event.registrar("3").playToClient(dev.momo.fieldkit.menu.GearWindows.Update.TYPE, dev.momo.fieldkit.menu.GearWindows.Update.CODEC, (msg, ctx) -> {
             if (ctx.player().containerMenu instanceof dev.momo.fieldkit.menu.GearMenu menu && menu.containerId == msg.menu())
                 menu.windows().receive(msg);
         });
-        event.registrar("2").playToServer(Open.TYPE, Open.CODEC, (packet, context) -> {
+        event.registrar("3").playToServer(Open.TYPE, Open.CODEC, (packet, context) -> {
             if (context.player() instanceof ServerPlayer player && player.isAlive() && !player.isSpectator()
                     && player.containerMenu == player.inventoryMenu) {
                 openFieldMenu(player);

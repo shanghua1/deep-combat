@@ -3,7 +3,7 @@
   "package": "dev.momo.fieldkit.mixin",
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
-  "mixins": ["SprintMixin", "JumpMixin", "InventoryGridMixin", "InventorySlotMixin", "MenuSwapMixin"],
+  "mixins": ["SprintMixin", "JumpMixin", "EffectTimeAccess", "TrainingMixin", "InstantEffectMixin", "InventoryGridMixin", "InventorySlotMixin", "MenuSwapMixin"],
   "client": ["client.SlotQualityMixin", "client.HeartTypeAccess", "client.MedicalModelMixin", "client.MedicalViewMixin", "client.MedicalItemPresentationMixin", "client.MedicalExteriorMixin", "client.EmbeddedCreativeRenderMixin"],
   "injectors": { "defaultRequire": 1 }
 }
