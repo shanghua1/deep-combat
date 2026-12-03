@@ -60,6 +60,29 @@
 
 ## 四、COD 风格真人沉稳动画节奏标准
 
-- **禁止「急吼吼」的无停顿赶进度**：动作必须有重量感、微预备、弹性阻力感与自然回稳停顿（参考 `IFAK` 已校准的沉稳标杆：`draw_strap 1.42s`、`open_unzip_novice 2.45s`、`open_unzip_veteran 1.24s`、`grab_slot 1.22s`、`close_zip 1.52s`）。
+- **禁止「急吼吼」的无停顿赶进度**：动作必须有重量感、微预备、弹性阻力感与自然回稳停顿（参考 `IFAK` 已校准的沉稳标杆：`draw_strap 1.42s`、`open_unzip_novice 2.45s`、`open_unzip_veteran 1.24s`、`grab_slot 1.22s`、`return_slot 1.05s`、`close_zip 1.52s`）。
 - **塔科夫医疗技能阶梯**：核心医疗动作均需区分 **新手 Lv.1（`*_novice` / `use_standalone`：有辨认确认、读背板说明、卡顿/二次发力等细节）** 与 **熟练老兵（`*_veteran`：干脆利落但不慌乱）**，且区分**独立使用**与**容器抽出接管（`use_from_container_*`，略微加快衔接）**。
 - **导出铁律**：Blockbench 导出 `.animation.json` 时必须逐条调用 `a.compileBedrockAnimation()` 组装 `format_version: "1.8.0"`，并在脚本结束后将 Blockbench 停留在 `Animate` 模式对应动作 `t=0` 便于直接空格预览。
+- **TaCZ 动画格式注意**：GeckoLib 将关键帧包在 `{"vector":[x,y,z]}` 中，而 **TaCZ 1.2.0 原生 Bedrock 解码器读取纯数组 `[x,y,z]`**（并支持 `idle_view` 静态机位 + `camera` 相对抖动分离）；导出至 TaCZ 资源包时需做该层数组解包。
+
+---
+
+## 五、永久医疗容器 & 单品药品规范（TaCZ 医疗枪系必做清单）
+
+1. **计量与容量规则**：
+   - **单品药品即 TaCZ 独立医疗道具（弹药化余量）**：如 `止痛片` 1 板 = 6 颗 =「6 发子弹」，每颗胶囊绑定独立骨骼 `pill_1..N`，**实时可视化剩余颗粒**（地图搜刮到的残缺止痛片也能直观看到缺了几颗，极大增强沉浸感）。
+   - **医疗容器按改装槽占比计量**：如 `IFAK` 含 4 个改装槽，每槽占总量的 **`25%`**；**只有该槽药品彻底吃光或被丢弃导致空槽时，容器百分比才减少 `25%`**。
+2. **每个单品药品的必备 7 大动画标准**（缺一不可，以 `止痛片` 为黄金范本）：
+   - 基础持握：`draw`、`idle`、`put_away`
+   - 独立使用（技能分级）：`use_standalone`（新手）、`use_veteran`（熟练）
+   - 容器联动使用（技能分级）：`use_from_container_novice`、`use_from_container_veteran`
+   - 检视动画：`inspect`
+   - 使用完丢弃动画：`discard_empty`（吃光最后一颗/用完最后一次后看一眼空壳并甩弃）
+   - 负尺寸描边骨骼 + 呼吸动画：`hover_outline`（负尺寸倒壳）+ `hover_pulse`（柔和缩放呼吸循环）
+3. **每个模块化医疗容器的必备动画标准**（以 `IFAK` 为黄金范本）：
+   - 随机掏出：`draw_strap` / `draw_direct` + 待机 `idle_closed` + 收起 `put_away`
+   - 技能分级开包：`open_unzip_novice` / `open_unzip_veteran`
+   - 展开选药循环：`open_select_idle`（前盖展开，鼠标配合 3D 视差选槽，悬停槽位激活 `hover_outline` + `hover_pulse`）
+   - 分槽抽出与**塞回分支**：`grab_slot_1..K` + **`return_slot_1..K`**（有余药时塞回原槽再 `close_zip`；吃光时单品播 `discard_empty` 后跳过 `return_slot` 直接 `close_zip`！）
+   - 双态检视：`inspect_closed`（闭合态）+ `inspect_open`（展开态）
+   - 合包收尾：`close_zip`
