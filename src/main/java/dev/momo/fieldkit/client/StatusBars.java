@@ -23,10 +23,9 @@ final class StatusBars {
     private static final ResourceLocation ARMOR_EMPTY = ResourceLocation.withDefaultNamespace("hud/armor_empty");
     static final int HEIGHT = 44;
     private static final int LEFT=22, RIGHT=129, WIDTH=RIGHT-LEFT;
-    private static final int RED=0xffe86f61, BLUE=0xff81b6ee, GREEN=0xff9acb76, AMBER=0xffefb755, GOLD=0xffffd36e;
+    private static final int GOLD=0xffffd36e;
     private final StatusGauge healthBar = new StatusGauge(), defenseBar = new StatusGauge();
     private final StatusGauge loadBar = new StatusGauge();
-    private StatusGauge.Marker[] loadMarks = {};
 
     void draw(GuiGraphics g, Font font, Player player, int y) {
         var state = player.getData(FieldKit.CARRY);
@@ -39,7 +38,7 @@ final class StatusBars {
         else health.append("/" + number(v.maximum()));
         drawHearts(g, player, v, y);
         label(g, font, y, text("health"), health);
-        healthBar.draw(g, LEFT, y+10, WIDTH, v.health(), v.maximum()+v.absorption(), RED, v.absorption(), GOLD, now, animated);
+        healthBar.draw(g, LEFT, y+10, WIDTH, v.health(), v.maximum()+v.absorption(), StatusGauge.Tint.RED, v.absorption(), StatusGauge.Tint.GOLD, now, animated);
 
         Component resistance = v.resistanceLevel() > 0 ? Component.translatable("status.fieldkit.resistance", v.resistanceLevel()).withColor(0xffcf71) : Component.empty();
         var defense = Component.translatable("status.fieldkit.armor_points",number(v.armor()));
@@ -47,15 +46,11 @@ final class StatusBars {
         drawArmor(g, v, y+15);
         label(g, font, y+15, defense, resistance);
         double armorScale = Math.max(20, v.armor()) + Math.max(0, v.toughness());
-        defenseBar.draw(g, LEFT, y+25, WIDTH, v.armor(), armorScale, BLUE, v.toughness(), 0xff65c9ff, now, animated);
+        defenseBar.draw(g, LEFT, y+25, WIDTH, v.armor(), armorScale, StatusGauge.Tint.BLUE, v.toughness(), StatusGauge.Tint.SKY, now, animated);
 
-        int color = switch (state.tier()) { case GREEN -> GREEN; case YELLOW -> AMBER; case RED -> RED; };
         g.blitSprite(WEIGHT_ICON,5,y+32,12,8);
         label(g, font, y+30, text(state.full() ? "full" : state.tier().name().toLowerCase(Locale.ROOT)), Component.literal(CarryState.kg(state.grams())+" kg"));
-        if (loadMarks.length == 0 || loadMarks[0].threshold() != state.yellowAt() || loadMarks[1].threshold() != state.redAt())
-            loadMarks = new StatusGauge.Marker[] { new StatusGauge.Marker(state.yellowAt(), AMBER), new StatusGauge.Marker(state.redAt(), RED) };
-        double loadScale = state.limit();
-        loadBar.draw(g, LEFT, y+40, WIDTH, state.grams(), loadScale, color, 0, 0, now, animated, loadMarks);
+        loadBar.drawLoad(g, LEFT, y+40, WIDTH, state.grams(), state.yellowAt(), state.redAt(), state.limit(), now, animated);
     }
     static List<Component> details(Player p, int y) {
         var state=p.getData(FieldKit.CARRY);
