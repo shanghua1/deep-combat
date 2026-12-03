@@ -611,6 +611,25 @@
 					]
 				},
 				{
+					"name": "hover_outline",
+					"parent": "blister_pack",
+					"pivot": [0, 3.6, 0],
+					"cubes": [
+						{
+							"origin": [3.1, 7.2, 0.36],
+							"size": [-6.2, -7.2, -1.2],
+							"uv": {
+								"north": {"uv": [2, 114], "uv_size": [12, 12]},
+								"east": {"uv": [2, 114], "uv_size": [12, 12]},
+								"south": {"uv": [2, 114], "uv_size": [12, 12]},
+								"west": {"uv": [2, 114], "uv_size": [12, 12]},
+								"up": {"uv": [14, 126], "uv_size": [-12, -12]},
+								"down": {"uv": [14, 126], "uv_size": [-12, -12]}
+							}
+						}
+					]
+				},
+				{
 					"name": "left_hand",
 					"parent": "root",
 					"pivot": [-3.4, 2.2, -0.8]
