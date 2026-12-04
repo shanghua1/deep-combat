@@ -7,21 +7,49 @@
     "subtitle": "subtitles.fieldkit.ifak_zip_close",
     "sounds": ["fieldkit:ifak_zip_close"]
   },
+  "medical_draw": {
+    "subtitle": "subtitles.fieldkit.medical_draw",
+    "sounds": ["fieldkit:medical_draw"]
+  },
   "medical_grab": {
     "subtitle": "subtitles.fieldkit.medical_grab",
     "sounds": ["fieldkit:medical_grab"]
+  },
+  "pills_foil_flex": {
+    "subtitle": "subtitles.fieldkit.pills_foil_flex",
+    "sounds": ["fieldkit:pills_foil_flex"]
   },
   "pills_pop": {
     "subtitle": "subtitles.fieldkit.pills_pop",
     "sounds": ["fieldkit:pills_pop"]
   },
+  "pills_rattle": {
+    "subtitle": "subtitles.fieldkit.pills_rattle",
+    "sounds": ["fieldkit:pills_rattle"]
+  },
+  "bandage_velcro": {
+    "subtitle": "subtitles.fieldkit.bandage_velcro",
+    "sounds": ["fieldkit:bandage_velcro"]
+  },
   "bandage_wrap": {
     "subtitle": "subtitles.fieldkit.bandage_wrap",
     "sounds": ["fieldkit:bandage_wrap"]
   },
-  "injector_use": {
-    "subtitle": "subtitles.fieldkit.injector_use",
-    "sounds": ["fieldkit:injector_use"]
+  "bandage_pat": {
+    "subtitle": "subtitles.fieldkit.bandage_pat",
+    "sounds": ["fieldkit:bandage_pat"]
+  },
+  "injector_cap_pop": {
+    "subtitle": "subtitles.fieldkit.injector_cap_pop",
+    "sounds": ["fieldkit:injector_cap_pop"]
+  },
+  "injector_spring": {
+    "subtitle": "subtitles.fieldkit.injector_spring",
+    "sounds": ["fieldkit:injector_spring"]
+  },
+  "injector_hiss": {
+    "subtitle": "subtitles.fieldkit.injector_hiss",
+    "sounds": ["fieldkit:injector_hiss"]
   },
   "gear_open": {
     "subtitle": "subtitles.fieldkit.gear_open",

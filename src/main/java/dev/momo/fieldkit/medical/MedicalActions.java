@@ -1,7 +1,6 @@
 package dev.momo.fieldkit.medical;
 
 import dev.momo.fieldkit.FieldKit;
-import dev.momo.fieldkit.FieldSounds;
 import dev.momo.fieldkit.skill.Skill;
 import dev.momo.fieldkit.skill.Training;
 import java.util.Map;
@@ -100,21 +99,6 @@ public final class MedicalActions {
     }
     private static void phase(ServerPlayer p,Session s,int phase,int ticks){
         s.phase=phase;s.ticks=ticks;put(s.stack,"med_phase",phase);
-        switch(phase){
-            case OPENING -> FieldSounds.play(p,FieldSounds.IFAK_ZIP_OPEN.get(),0.75f,1f);
-            case CLOSING -> FieldSounds.play(p,FieldSounds.IFAK_ZIP_CLOSE.get(),0.75f,1f);
-            case GRAB -> FieldSounds.play(p,FieldSounds.MEDICAL_GRAB.get(),0.7f,1f);
-            case TREAT -> {
-                if(s.stack.getItem() instanceof MedicalItem item) {
-                    var med=item.kit ? ((MedicalItem)contents(s.stack).get(s.slot).getItem()).medicine : item.medicine;
-                    if(med!=null) FieldSounds.play(p, switch(med) {
-                        case PAINKILLERS -> FieldSounds.PILLS_POP.get();
-                        case BANDAGE -> FieldSounds.BANDAGE_WRAP.get();
-                        case ADRENALINE, MORPHINE, BLOOD -> FieldSounds.INJECTOR_USE.get();
-                    }, 0.85f, 1f);
-                }
-            }
-        }
     }
     private static void end(ServerPlayer p){
         var s=sessions.remove(p);

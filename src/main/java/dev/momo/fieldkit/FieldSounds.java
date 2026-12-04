@@ -14,10 +14,17 @@ public final class FieldSounds {
 
     public static final DeferredHolder<SoundEvent, SoundEvent> IFAK_ZIP_OPEN = sound("ifak_zip_open");
     public static final DeferredHolder<SoundEvent, SoundEvent> IFAK_ZIP_CLOSE = sound("ifak_zip_close");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MEDICAL_DRAW = sound("medical_draw");
     public static final DeferredHolder<SoundEvent, SoundEvent> MEDICAL_GRAB = sound("medical_grab");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PILLS_FOIL_FLEX = sound("pills_foil_flex");
     public static final DeferredHolder<SoundEvent, SoundEvent> PILLS_POP = sound("pills_pop");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PILLS_RATTLE = sound("pills_rattle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BANDAGE_VELCRO = sound("bandage_velcro");
     public static final DeferredHolder<SoundEvent, SoundEvent> BANDAGE_WRAP = sound("bandage_wrap");
-    public static final DeferredHolder<SoundEvent, SoundEvent> INJECTOR_USE = sound("injector_use");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BANDAGE_PAT = sound("bandage_pat");
+    public static final DeferredHolder<SoundEvent, SoundEvent> INJECTOR_CAP_POP = sound("injector_cap_pop");
+    public static final DeferredHolder<SoundEvent, SoundEvent> INJECTOR_SPRING = sound("injector_spring");
+    public static final DeferredHolder<SoundEvent, SoundEvent> INJECTOR_HISS = sound("injector_hiss");
     public static final DeferredHolder<SoundEvent, SoundEvent> GEAR_OPEN = sound("gear_open");
     public static final DeferredHolder<SoundEvent, SoundEvent> JUNK_BOX_OPEN = sound("junk_box_open");
     public static final DeferredHolder<SoundEvent, SoundEvent> JUNK_BOX_CLOSE = sound("junk_box_close");
