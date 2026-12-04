@@ -20,6 +20,7 @@
   "medical.fieldkit.ifak_refit_hint": "按 [Z] 键或右键整备站配药",
   "medical.fieldkit.doses": "余量  %s / %s",
   "medical.fieldkit.hud_refit": "[Z] 配药",
+  "medical.fieldkit.hud_armor_refit": "[Z] 改装",
   "medical.fieldkit.effect.painkillers": "效果：抗性提升 (5分钟) · 持续恢复 8 生命",
   "medical.fieldkit.effect.tactical_bandage": "效果：快速止血 · 立即恢复 12 生命",
   "medical.fieldkit.effect.adrenaline_injector": "效果：迅捷 II (30秒) · 持续恢复 12 生命",

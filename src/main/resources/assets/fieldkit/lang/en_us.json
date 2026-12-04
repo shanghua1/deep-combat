@@ -20,6 +20,7 @@
   "medical.fieldkit.ifak_refit_hint": "Press [Z] or right-click a workbench to pack",
   "medical.fieldkit.doses": "Uses  %s / %s",
   "medical.fieldkit.hud_refit": "[Z] Pack",
+  "medical.fieldkit.hud_armor_refit": "[Z] Refit",
   "medical.fieldkit.effect.painkillers": "Effect: Resistance (5m) · Recover 8 HP over time",
   "medical.fieldkit.effect.tactical_bandage": "Effect: Hemostasis · Instant +12 HP",
   "medical.fieldkit.effect.adrenaline_injector": "Effect: Speed II (30s) · Recover 12 HP over time",

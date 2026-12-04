@@ -3,14 +3,15 @@ package dev.momo.fieldkit.mixin.client;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.tacz.guns.client.gui.overlay.GunHudOverlay;
 import dev.momo.fieldkit.FieldKit;
-import dev.momo.fieldkit.GearQuality;
-import dev.momo.fieldkit.ItemProfile;
+import dev.momo.fieldkit.armor.ArmorRefit;
+import dev.momo.fieldkit.armor.TacticalArmor;
 import dev.momo.fieldkit.medical.MedicalActions;
 import dev.momo.fieldkit.medical.MedicalItem;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -20,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Keeps TaCZ's signature minimalist silhouette HUD for {@link MedicalItem} while replacing gun-only text. */
+/** Keeps TaCZ's signature minimalist silhouette HUD for {@link MedicalItem} and modifiable {@link TacticalArmor}. */
 @Mixin(value = GunHudOverlay.class, remap = false)
 public abstract class MedicalHudMixin {
     @Inject(method = "render", at = @At("HEAD"), cancellable = true)
@@ -28,25 +29,42 @@ public abstract class MedicalHudMixin {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.player.isSpectator() || mc.options.hideGui) return;
         ItemStack stack = mc.player.getMainHandItem();
-        if (!(stack.getItem() instanceof MedicalItem med)) return;
+        boolean alertRed;
+        int countColor;
+        String countText;
+        Component refitHint = null;
+        String iconName;
+        if (stack.getItem() instanceof MedicalItem med) {
+            if (med.kit) {
+                int occ = MedicalActions.occupied(stack);
+                alertRed = occ == 0;
+                countText = String.format("%03d%%", occ * 25);
+                refitHint = Component.translatable("medical.fieldkit.hud_refit");
+            } else {
+                int cur = MedicalActions.doses(stack), max = med.medicine.doses;
+                alertRed = cur == 0;
+                countText = cur + "/" + max;
+            }
+            countColor = alertRed ? 0xffff5555 : 0xffffffff;
+            iconName = med.kit ? "ifak_medkit" : med.medicine.id;
+        } else if (stack.getItem() instanceof TacticalArmor armor && !armor.refitSlots().isEmpty()) {
+            int max = armor.refitSlots().size();
+            int installed = 0;
+            for (ArmorRefit.Slot slot : armor.refitSlots()) {
+                if (!ArmorRefit.part(stack, slot).isEmpty()) installed++;
+            }
+            alertRed = TacticalArmor.broken(stack);
+            countText = installed + "/" + max;
+            countColor = alertRed ? 0xffff5555 : installed < max ? 0xffe6c86e : 0xffffffff;
+            refitHint = Component.translatable("medical.fieldkit.hud_armor_refit");
+            iconName = BuiltInRegistries.ITEM.getKey(armor).getPath();
+        } else {
+            return;
+        }
         ci.cancel();
 
         Font font = mc.font;
         Component name = stack.getHoverName();
-        boolean empty;
-        String countText;
-        Component refitHint = null;
-        if (med.kit) {
-            int occ = MedicalActions.occupied(stack);
-            empty = occ == 0;
-            countText = String.format("%03d%%", occ * 25);
-            refitHint = Component.translatable("medical.fieldkit.hud_refit");
-        } else {
-            int cur = MedicalActions.doses(stack), max = med.medicine.doses;
-            empty = cur == 0;
-            countText = cur + "/" + max;
-        }
-        int countColor = empty ? 0xffff5555 : 0xffffffff;
 
         int countW = (int) Math.ceil(font.width(countText) * 1.5f);
         int refitW = refitHint != null ? (int) Math.ceil(font.width(refitHint) * 0.80f) : 0;
@@ -63,9 +81,9 @@ public abstract class MedicalHudMixin {
         int iconX = divX - 8 - hudW;
         int iconY = top + (divH - hudH) / 2;
 
-        ResourceLocation hudIcon = FieldKit.id("textures/medical/" + (med.kit ? "ifak_medkit" : med.medicine.id) + "_hud.png");
+        ResourceLocation hudIcon = FieldKit.id("textures/medical/" + iconName + "_hud.png");
         RenderSystem.enableBlend();
-        if (empty) RenderSystem.setShaderColor(1.0f, 0.33f, 0.33f, 1.0f);
+        if (alertRed) RenderSystem.setShaderColor(1.0f, 0.33f, 0.33f, 1.0f);
         else RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
         g.blit(hudIcon, iconX, iconY, hudW, hudH, 0, 0, 192, 64, 192, 64);
         RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);

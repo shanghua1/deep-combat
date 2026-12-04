@@ -1,15 +1,20 @@
 package dev.momo.fieldkit.menu;
 
+import dev.momo.fieldkit.FieldKit;
 import dev.momo.fieldkit.GearItem;
 import dev.momo.fieldkit.GearItem.Footprint;
+import dev.momo.fieldkit.GearStorage;
+import dev.momo.fieldkit.armor.TacticalArmor;
 import dev.momo.fieldkit.layout.GridShape;
 import dev.momo.fieldkit.layout.SlotGroup;
 import dev.momo.fieldkit.layout.LoadoutLayout;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.world.Container;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.items.ItemStackHandler;
 
 /** Only the anchor stores an ItemStack. Other occupied cells are derived from the compartment mask. */
 public final class GearGrid {
@@ -114,23 +119,98 @@ public final class GearGrid {
     public static boolean canUseMainHand(Inventory inventory, ItemStack stack) {
         return allows(inventory, inventory.selected, stack);
     }
-    public static int freeSlot(Inventory inventory, ItemStack incoming) {
+    private static int freeHotbarOrPocket(Inventory inventory, ItemStack incoming) {
         for (int i=0; i<15; i++) {
             if (inventory.getItem(i).isEmpty() && playerGrid(inventory,i).mayPlace(i, incoming)) return i;
         }
+        return -1;
+    }
+    public static int freeSlot(Inventory inventory, ItemStack incoming) {
+        int slot = freeHotbarOrPocket(inventory, incoming);
+        if (slot >= 0) return slot;
         if (dev.momo.fieldkit.ItemProfile.large(incoming) && inventory.getItem(40).isEmpty()) return 40;
         return -1;
     }
-    public static int pickupSlot(Inventory inventory, ItemStack incoming) {
-        int initial=freeSlot(inventory,incoming);
-        if (initial >= 0 && initial < 15 || sizeOf(incoming).rows()==sizeOf(incoming).columns())
-            return initial;
-        var turned=incoming.copy();
+    public static int pickupHotbarOrPocket(Inventory inventory, ItemStack incoming) {
+        int initial = freeHotbarOrPocket(inventory, incoming);
+        if (initial >= 0 || sizeOf(incoming).rows() == sizeOf(incoming).columns()) return initial;
+        var turned = incoming.copy();
         GearItem.turn(turned);
-        for (int i=0;i<15;i++) if (inventory.getItem(i).isEmpty() && playerGrid(inventory,i).mayPlace(i,turned)) {
+        for (int i=0; i<15; i++) if (inventory.getItem(i).isEmpty() && playerGrid(inventory,i).mayPlace(i,turned)) {
             GearItem.turn(incoming);
             return i;
         }
-        return initial;
+        return -1;
+    }
+    public static int pickupSlot(Inventory inventory, ItemStack incoming) {
+        int slot = pickupHotbarOrPocket(inventory, incoming);
+        if (slot >= 0) return slot;
+        return dev.momo.fieldkit.ItemProfile.large(incoming) && inventory.getItem(40).isEmpty() ? 40 : -1;
+    }
+    public static boolean storeInEquipped(Inventory inventory, ItemStack incoming) {
+        if (incoming.isEmpty() || inventory.player == null || !incoming.canFitInsideContainerItems()) return false;
+        boolean absorbed = false;
+        ItemStack chest = inventory.player.getItemBySlot(EquipmentSlot.CHEST);
+        ItemStackHandler equipment = inventory.player.getData(FieldKit.EQUIPMENT);
+        if (TacticalArmor.hasStorage(chest)) {
+            if (storeInHolder(chest, incoming)) {
+                inventory.setChanged();
+                absorbed = true;
+            }
+        } else {
+            absorbed |= storeInEquipmentSlot(equipment, 0, incoming);
+        }
+        if (!incoming.isEmpty()) absorbed |= storeInEquipmentSlot(equipment, 1, incoming);
+        return absorbed;
+    }
+    private static boolean storeInEquipmentSlot(ItemStackHandler equipment, int slotIndex, ItemStack incoming) {
+        ItemStack holder = equipment.getStackInSlot(slotIndex);
+        if (holder.isEmpty() || !storeInHolder(holder, incoming)) return false;
+        equipment.setStackInSlot(slotIndex, holder);
+        return true;
+    }
+    private static boolean storeInHolder(ItemStack holder, ItemStack incoming) {
+        if (incoming.isEmpty() || !(holder.getItem() instanceof GearStorage storage) || storage.capacity() <= 0) return false;
+        GearContents contents = new GearContents(() -> holder, storage);
+        List<GearGrid> grids = compartments(contents, storage.compartments(), 0);
+        boolean changed = false;
+        if (incoming.isStackable()) {
+            for (int s = 0; s < storage.capacity() && !incoming.isEmpty(); s++) {
+                ItemStack existing = contents.getItem(s);
+                if (existing.isEmpty() || !ItemStack.isSameItemSameComponents(existing, incoming)) continue;
+                int max = Math.min(contents.getMaxStackSize(), existing.getMaxStackSize());
+                int take = Math.min(max - existing.getCount(), incoming.getCount());
+                if (take <= 0) continue;
+                existing.grow(take);
+                incoming.shrink(take);
+                contents.setItem(s, existing);
+                changed = true;
+            }
+        }
+        if (!incoming.isEmpty()) {
+            Footprint size = sizeOf(incoming);
+            for (int s = 0; s < storage.capacity() && !incoming.isEmpty(); s++) {
+                if (!contents.getItem(s).isEmpty()) continue;
+                GearGrid grid = at(grids, s);
+                if (grid == null) continue;
+                boolean fits = grid.mayPlace(s, incoming);
+                if (!fits && size.columns() != size.rows()) {
+                    ItemStack turned = incoming.copy();
+                    GearItem.turn(turned);
+                    if (grid.mayPlace(s, turned)) {
+                        GearItem.turn(incoming);
+                        size = sizeOf(incoming);
+                        fits = true;
+                    }
+                }
+                if (!fits) continue;
+                int placeCount = Math.min(incoming.getCount(), Math.min(contents.getMaxStackSize(), incoming.getMaxStackSize()));
+                if (placeCount <= 0) continue;
+                contents.setItem(s, incoming.copyWithCount(placeCount));
+                incoming.shrink(placeCount);
+                changed = true;
+            }
+        }
+        return changed;
     }
 }

@@ -1,6 +1,6 @@
 package dev.momo.fieldkit.mixin;
 
-import dev.momo.fieldkit.GearItem;
+import dev.momo.fieldkit.ItemProfile;
 import dev.momo.fieldkit.menu.GearGrid;
 import java.util.List;
 import net.minecraft.world.entity.player.Inventory;
@@ -26,10 +26,33 @@ abstract class InventoryGridMixin implements GearGrid.PlayerGrids {
     @Inject(method="add(ILnet/minecraft/world/item/ItemStack;)Z", at=@At("HEAD"), cancellable=true)
     private void fieldkit$fitIncoming(int index, ItemStack stack, CallbackInfoReturnable<Boolean> result) {
         Inventory inventory = (Inventory)(Object)this;
-        if (index == -1 && dev.momo.fieldkit.ItemProfile.large(stack)) {
-            int destination = GearGrid.pickupSlot(inventory, stack);
-            result.setReturnValue(destination >= 0 && inventory.add(destination, stack));
-        } else if (index >= 0 && !GearGrid.allows(inventory, index, stack)) result.setReturnValue(false);
+        if (index == -1 && ItemProfile.large(stack)) {
+            int before = stack.getCount();
+            if (stack.isStackable()) {
+                for (int i = 0; i < 15 && !stack.isEmpty(); i++) {
+                    ItemStack existing = inventory.getItem(i);
+                    if (!existing.isEmpty() && ItemStack.isSameItemSameComponents(existing, stack)
+                            && existing.getCount() < Math.min(inventory.getMaxStackSize(), existing.getMaxStackSize())) {
+                        inventory.add(i, stack);
+                    }
+                }
+            }
+            while (!stack.isEmpty()) {
+                int destination = GearGrid.pickupHotbarOrPocket(inventory, stack);
+                if (destination < 0 || !inventory.add(destination, stack)) break;
+            }
+            if (!stack.isEmpty()) GearGrid.storeInEquipped(inventory, stack);
+            if (!stack.isEmpty() && inventory.getItem(40).isEmpty()) inventory.add(40, stack);
+            result.setReturnValue(stack.getCount() < before);
+        } else if (index >= 0 && !GearGrid.allows(inventory, index, stack)) {
+            result.setReturnValue(false);
+        }
+    }
+    @Inject(method="add(ILnet/minecraft/world/item/ItemStack;)Z", at=@At("RETURN"), cancellable=true)
+    private void fieldkit$overflowEquipped(int index, ItemStack stack, CallbackInfoReturnable<Boolean> result) {
+        if (index == -1 && !stack.isEmpty() && !ItemProfile.large(stack)) {
+            if (GearGrid.storeInEquipped((Inventory)(Object)this, stack)) result.setReturnValue(true);
+        }
     }
     @Redirect(method="placeItemBackInInventory(Lnet/minecraft/world/item/ItemStack;Z)V", at=@At(value="INVOKE",target="Lnet/minecraft/world/entity/player/Inventory;getFreeSlot()I"))
     private int fieldkit$returnCarried(Inventory inventory, ItemStack returning, boolean sendPacket) {
