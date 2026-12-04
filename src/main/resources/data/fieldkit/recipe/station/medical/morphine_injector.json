@@ -1,0 +1,37 @@
+{
+  "type": "tacz:gun_smith_table_crafting",
+  "materials": [
+    {
+      "item": {
+        "item": "minecraft:glass_bottle"
+      },
+      "count": 1
+    },
+    {
+      "item": {
+        "item": "fieldkit:painkillers"
+      },
+      "count": 1
+    },
+    {
+      "item": {
+        "item": "minecraft:glowstone_dust"
+      },
+      "count": 2
+    },
+    {
+      "item": {
+        "tag": "c:ingots/iron"
+      },
+      "count": 2
+    }
+  ],
+  "result": {
+    "type": "custom",
+    "item": {
+      "id": "fieldkit:morphine_injector",
+      "count": 1
+    },
+    "group": "fieldkit:medical"
+  }
+}

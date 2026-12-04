@@ -1,6 +1,25 @@
 {
   "type": "tacz:gun_smith_table_crafting",
-  "materials": [],
+  "materials": [
+    {
+      "item": {
+        "item": "fieldkit:fx_supply_pack"
+      },
+      "count": 1
+    },
+    {
+      "item": {
+        "tag": "c:ingots/iron"
+      },
+      "count": 10
+    },
+    {
+      "item": {
+        "item": "minecraft:coal"
+      },
+      "count": 4
+    }
+  ],
   "result": {
     "type": "custom",
     "item": {

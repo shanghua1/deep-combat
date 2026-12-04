@@ -32,6 +32,7 @@ public final class ItemProfile {
             || item instanceof dev.momo.fieldkit.armor.WorkbenchBlock.Item) return GearQuality.GOLD;
         if (item instanceof dev.momo.fieldkit.armor.PlateItem plate) return plate.quality();
         if (item instanceof JunkBox.Item box) return box.quality();
+        if (item instanceof SupplyItem supply) return supply.quality();
         if (item instanceof MedicalItem med) {
             if (med.kit) return GearQuality.PURPLE;
             return switch(med.medicine) {

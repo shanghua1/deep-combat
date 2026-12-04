@@ -1,6 +1,13 @@
 {
   "type": "tacz:gun_smith_table_crafting",
-  "materials": [],
+  "materials": [
+    {
+      "item": {
+        "tag": "minecraft:wool"
+      },
+      "count": 5
+    }
+  ],
   "result": {
     "type": "custom",
     "item": {

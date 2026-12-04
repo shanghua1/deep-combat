@@ -88,6 +88,8 @@ public final class FieldKit {
         new GearItem(RIG_BLOCK.get(), GearItem.Mount.RIG, LoadoutLayout.BASIC_RIG, new GearItem.Footprint(2, 3), GearQuality.GREEN, 600, -2));
     public static final Supplier<GearItem> BAG = ITEMS.register("field_pack", () ->
         new GearItem(PACK_BLOCK.get(), GearItem.Mount.BACKPACK, LoadoutLayout.FIELD_PACK, new GearItem.Footprint(3, 3), GearQuality.BLUE, 1100, -3));
+    public static final DeferredItem<SupplyItem> FX_SUPPLY = ITEMS.register("fx_supply_pack", () -> new SupplyItem(GearQuality.BLUE, 850));
+    public static final DeferredItem<SupplyItem> AS_SUPPLY = ITEMS.register("as_supply_pack", () -> new SupplyItem(GearQuality.PURPLE, 1350));
     private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, ID);
     public static final Supplier<DataComponentType<Integer>> WEIGHT_GRAMS = COMPONENTS.registerComponentType("weight_grams",
         builder -> builder.persistent(Codec.intRange(0, Integer.MAX_VALUE)).networkSynchronized(ByteBufCodecs.VAR_INT));
@@ -161,6 +163,7 @@ public final class FieldKit {
         ENTITIES.register(bus);
         container.registerConfig(ModConfig.Type.SERVER, CarryRules.CONFIG);
         NeoForge.EVENT_BUS.addListener(CarryRules::tick);
+        NeoForge.EVENT_BUS.addListener(SupplyLoot::onLootTableLoad);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, dev.momo.fieldkit.skill.Training::stat);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, FieldKit::swapHands);
         ITEMS.register(bus);

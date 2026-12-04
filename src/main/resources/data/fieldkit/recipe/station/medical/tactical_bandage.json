@@ -1,0 +1,31 @@
+{
+  "type": "tacz:gun_smith_table_crafting",
+  "materials": [
+    {
+      "item": {
+        "tag": "minecraft:wool"
+      },
+      "count": 3
+    },
+    {
+      "item": {
+        "item": "minecraft:string"
+      },
+      "count": 2
+    },
+    {
+      "item": {
+        "item": "minecraft:paper"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "type": "custom",
+    "item": {
+      "id": "fieldkit:tactical_bandage",
+      "count": 1
+    },
+    "group": "fieldkit:medical"
+  }
+}

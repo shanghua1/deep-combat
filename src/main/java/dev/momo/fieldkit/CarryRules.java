@@ -108,6 +108,7 @@ public final class CarryRules {
         if (item instanceof dev.momo.fieldkit.armor.HeadsetItem) return 380;
         if (item instanceof dev.momo.fieldkit.medical.MedicalItem med) return med.defaultGrams();
         if (item instanceof dev.momo.fieldkit.storage.JunkBox.Item box) return box.defaultGrams();
+        if (item instanceof SupplyItem supply) return supply.defaultGrams();
         if (item instanceof dev.momo.fieldkit.armor.WorkbenchBlock.Item) return 12_000;
         if (item instanceof ArmorItem) return 1_000;
         if (item == Items.SHIELD) return 1_500;

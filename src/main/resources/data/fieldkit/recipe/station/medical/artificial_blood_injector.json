@@ -1,0 +1,37 @@
+{
+  "type": "tacz:gun_smith_table_crafting",
+  "materials": [
+    {
+      "item": {
+        "item": "fieldkit:fx_supply_pack"
+      },
+      "count": 1
+    },
+    {
+      "item": {
+        "item": "minecraft:glass_bottle"
+      },
+      "count": 1
+    },
+    {
+      "item": {
+        "item": "minecraft:golden_apple"
+      },
+      "count": 1
+    },
+    {
+      "item": {
+        "item": "minecraft:redstone"
+      },
+      "count": 2
+    }
+  ],
+  "result": {
+    "type": "custom",
+    "item": {
+      "id": "fieldkit:artificial_blood_injector",
+      "count": 1
+    },
+    "group": "fieldkit:medical"
+  }
+}

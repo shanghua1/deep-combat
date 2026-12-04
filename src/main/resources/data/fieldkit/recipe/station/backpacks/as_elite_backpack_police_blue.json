@@ -1,6 +1,37 @@
 {
   "type": "tacz:gun_smith_table_crafting",
-  "materials": [],
+  "materials": [
+    {
+      "item": {
+        "item": "fieldkit:field_pack"
+      },
+      "count": 1
+    },
+    {
+      "item": {
+        "item": "fieldkit:as_supply_pack"
+      },
+      "count": 1
+    },
+    {
+      "item": {
+        "item": "minecraft:leather"
+      },
+      "count": 6
+    },
+    {
+      "item": {
+        "tag": "minecraft:wool"
+      },
+      "count": 4
+    },
+    {
+      "item": {
+        "item": "minecraft:blue_dye"
+      },
+      "count": 2
+    }
+  ],
   "result": {
     "type": "custom",
     "item": {

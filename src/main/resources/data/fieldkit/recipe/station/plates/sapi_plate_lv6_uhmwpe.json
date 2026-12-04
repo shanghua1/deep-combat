@@ -1,6 +1,31 @@
 {
   "type": "tacz:gun_smith_table_crafting",
-  "materials": [],
+  "materials": [
+    {
+      "item": {
+        "item": "fieldkit:as_supply_pack"
+      },
+      "count": 1
+    },
+    {
+      "item": {
+        "item": "minecraft:netherite_scrap"
+      },
+      "count": 2
+    },
+    {
+      "item": {
+        "item": "minecraft:diamond"
+      },
+      "count": 4
+    },
+    {
+      "item": {
+        "item": "minecraft:string"
+      },
+      "count": 8
+    }
+  ],
   "result": {
     "type": "custom",
     "item": {

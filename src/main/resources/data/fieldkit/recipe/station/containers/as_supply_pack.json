@@ -1,0 +1,43 @@
+{
+  "type": "tacz:gun_smith_table_crafting",
+  "materials": [
+    {
+      "item": {
+        "item": "fieldkit:fx_supply_pack"
+      },
+      "count": 1
+    },
+    {
+      "item": {
+        "item": "minecraft:diamond"
+      },
+      "count": 4
+    },
+    {
+      "item": {
+        "item": "minecraft:gold_ingot"
+      },
+      "count": 4
+    },
+    {
+      "item": {
+        "item": "minecraft:quartz"
+      },
+      "count": 4
+    },
+    {
+      "item": {
+        "item": "minecraft:netherite_scrap"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "type": "custom",
+    "item": {
+      "id": "fieldkit:as_supply_pack",
+      "count": 1
+    },
+    "group": "fieldkit:containers"
+  }
+}

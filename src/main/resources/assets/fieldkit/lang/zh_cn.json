@@ -245,10 +245,15 @@
   "block.fieldkit.junk_box_luxury_ivory_gold": "AS-TC63 定制杂物箱",
   "color.fieldkit.junk_box_luxury_ivory_gold": "象牙白玫瑰金",
   "description.fieldkit.junk_box_luxury": "AS Bespoke 高定工坊为顶级战区合同工打造的 63 格限量皮具硬箱，手缝斜纹小羊皮配丝绒内衬，在硝烟据点中彰显不凡身家。",
+  "item.fieldkit.fx_supply_pack": "FX-SP1 战术补给包",
+  "description.fieldkit.fx_supply_pack": "Codex 集团预置的 FX 小队军需补给包，内含考杜拉尼龙、芳纶织带与军规快拆扣具；可在宝箱搜刮或整备站组装，用于升级中阶战术装备。",
+  "item.fieldkit.as_supply_pack": "AS-SP2 极地军工补给箱",
+  "description.fieldkit.as_supply_pack": "AS 阿吉斯防务加密封条的尖端军工套件，内含防弹纤维、钛陶瓷背板毛坯与声学模块；高危宝箱稀有掉落，用于锻造旗舰重甲与大背囊。",
   "itemGroup.fieldkit.deep_combat": "深度作战",
   "station.fieldkit.plates": "插板",
   "station.fieldkit.armor": "护甲",
   "station.fieldkit.containers": "容器",
   "station.fieldkit.backpacks": "背包",
-  "station.fieldkit.rigs": "胸挂"
+  "station.fieldkit.rigs": "胸挂",
+  "station.fieldkit.medical": "医疗"
 }

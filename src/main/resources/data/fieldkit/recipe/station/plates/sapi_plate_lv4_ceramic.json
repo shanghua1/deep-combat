@@ -1,6 +1,31 @@
 {
   "type": "tacz:gun_smith_table_crafting",
-  "materials": [],
+  "materials": [
+    {
+      "item": {
+        "item": "fieldkit:fx_supply_pack"
+      },
+      "count": 1
+    },
+    {
+      "item": {
+        "item": "minecraft:brick"
+      },
+      "count": 8
+    },
+    {
+      "item": {
+        "item": "minecraft:quartz"
+      },
+      "count": 6
+    },
+    {
+      "item": {
+        "item": "minecraft:diamond"
+      },
+      "count": 2
+    }
+  ],
   "result": {
     "type": "custom",
     "item": {

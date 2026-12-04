@@ -40,6 +40,14 @@
         "id": "fieldkit:basic_rig",
         "count": 1
       }
+    },
+    {
+      "id": "fieldkit:medical",
+      "name": "station.fieldkit.medical",
+      "icon": {
+        "id": "fieldkit:ifak_medkit",
+        "count": 1
+      }
     }
   ]
 }

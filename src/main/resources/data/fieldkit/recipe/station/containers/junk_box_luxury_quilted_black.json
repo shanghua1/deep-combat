@@ -1,6 +1,31 @@
 {
   "type": "tacz:gun_smith_table_crafting",
-  "materials": [],
+  "materials": [
+    {
+      "item": {
+        "item": "fieldkit:junk_box_silver_alu"
+      },
+      "count": 1
+    },
+    {
+      "item": {
+        "item": "minecraft:leather"
+      },
+      "count": 8
+    },
+    {
+      "item": {
+        "item": "minecraft:gold_ingot"
+      },
+      "count": 6
+    },
+    {
+      "item": {
+        "item": "minecraft:black_dye"
+      },
+      "count": 2
+    }
+  ],
   "result": {
     "type": "custom",
     "item": {

@@ -1,6 +1,37 @@
 {
   "type": "tacz:gun_smith_table_crafting",
-  "materials": [],
+  "materials": [
+    {
+      "item": {
+        "item": "fieldkit:fx_supply_pack"
+      },
+      "count": 1
+    },
+    {
+      "item": {
+        "tag": "c:ingots/copper"
+      },
+      "count": 4
+    },
+    {
+      "item": {
+        "item": "minecraft:redstone"
+      },
+      "count": 4
+    },
+    {
+      "item": {
+        "item": "minecraft:amethyst_shard"
+      },
+      "count": 2
+    },
+    {
+      "item": {
+        "item": "minecraft:green_dye"
+      },
+      "count": 1
+    }
+  ],
   "result": {
     "type": "custom",
     "item": {

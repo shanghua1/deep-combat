@@ -245,10 +245,15 @@
   "block.fieldkit.junk_box_luxury_ivory_gold": "AS-TC63 Bespoke Case",
   "color.fieldkit.junk_box_luxury_ivory_gold": "Ivory & Rose Gold",
   "description.fieldkit.junk_box_luxury": "Limited 63-slot lambskin and velvet hard case crafted by AS Bespoke for top-tier zone contractors.",
+  "item.fieldkit.fx_supply_pack": "FX-SP1 Tactical Supply Pack",
+  "description.fieldkit.fx_supply_pack": "Codex Group field supply pack containing Cordura nylon, aramid webbing, and mil-spec buckles. Found in chests or assembled to upgrade mid-tier gear.",
+  "item.fieldkit.as_supply_pack": "AS-SP2 Polar Military Supply Crate",
+  "description.fieldkit.as_supply_pack": "Sealed Aegis Stratagem military hardware kit with ballistic fibers and ceramic-titanium cores. Rare high-tier chest loot for crafting flagship heavy gear.",
   "itemGroup.fieldkit.deep_combat": "Deep Combat",
   "station.fieldkit.plates": "Plates",
   "station.fieldkit.armor": "Armor",
   "station.fieldkit.containers": "Containers",
   "station.fieldkit.backpacks": "Backpacks",
-  "station.fieldkit.rigs": "Chest Rigs"
+  "station.fieldkit.rigs": "Chest Rigs",
+  "station.fieldkit.medical": "Medical"
 }

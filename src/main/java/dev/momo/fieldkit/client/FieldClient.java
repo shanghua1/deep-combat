@@ -116,6 +116,7 @@ public final class FieldClient {
         if (item instanceof dev.momo.fieldkit.armor.TacticalArmor
                 || item instanceof dev.momo.fieldkit.armor.PlateItem
                 || item instanceof dev.momo.fieldkit.medical.MedicalItem
+                || item instanceof dev.momo.fieldkit.SupplyItem
                 || item instanceof dev.momo.fieldkit.armor.WorkbenchBlock.Item) {
             var key = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
             if (key != null && FieldKit.ID.equals(key.getNamespace()))
