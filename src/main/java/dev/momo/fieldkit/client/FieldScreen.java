@@ -130,19 +130,9 @@ public final class FieldScreen extends GearScreen<FieldMenu> {
         scroll = Mth.clamp(scroll, 0, maxScroll());
         boolean covered=creative!=null && creative.contains(mouseX,mouseY);
         super.render(g,covered?-9999:mouseX,covered?-9999:mouseY,partialTick);
-        if(minecraft.player!=null && minecraft.player.isCreative()){
-            int x=creativeX(),y=topPos+25;
-            g.pose().pushPose();g.pose().translate(0,0,130);
-            g.fill(x,y,x+13,y+13,overCreativeButton(mouseX,mouseY)?0xff93958a:0xff595b55);
-            g.pose().translate(x+1,y+1,0);g.pose().scale(.69F,.69F,1);
-            g.renderItem(net.minecraft.world.item.Items.CHEST.getDefaultInstance(),0,0);g.pose().popPose();
-        }
-        g.pose().pushPose();
-        g.pose().translate(creativeX(),topPos+40,130);
-        g.pose().scale(.8F,.8F,1);
-        g.renderItem(net.minecraft.world.item.Items.KNOWLEDGE_BOOK.getDefaultInstance(),0,0);
-        g.pose().popPose();
         if(creative!=null){
+            g.flush();
+            com.mojang.blaze3d.systems.RenderSystem.clear(org.lwjgl.opengl.GL11.GL_DEPTH_BUFFER_BIT, net.minecraft.client.Minecraft.ON_OSX);
             g.pose().pushPose();g.pose().translate(0,0,Math.max(450,paneLayerZ()+280));
             creative.render(g,covered?mouseX:-9999,covered?mouseY:-9999,partialTick);g.pose().popPose();
             if(covered)return;
@@ -175,7 +165,20 @@ public final class FieldScreen extends GearScreen<FieldMenu> {
             g.renderTooltip(font, Component.translatable(hoveredSlot.index == 20 ? "screen.fieldkit.fit_rig" : "screen.fieldkit.fit_pack"), mouseX, mouseY);
         }
     }
-    @Override protected void renderBaseLabels(GuiGraphics g, int mouseX, int mouseY) {}
+    @Override protected void renderBaseLabels(GuiGraphics g, int mouseX, int mouseY) {
+        int localX = creativeX() - leftPos;
+        if (minecraft.player != null && minecraft.player.isCreative()) {
+            g.pose().pushPose(); g.pose().translate(0, 0, 10);
+            g.fill(localX, 25, localX + 13, 38, overCreativeButton(mouseX, mouseY) ? 0xff93958a : 0xff595b55);
+            g.pose().translate(localX + 1, 26, 0); g.pose().scale(.69F, .69F, 1);
+            g.renderItem(net.minecraft.world.item.Items.CHEST.getDefaultInstance(), 0, 0); g.pose().popPose();
+        }
+        g.pose().pushPose();
+        g.pose().translate(localX, 40, 10);
+        g.pose().scale(.8F, .8F, 1);
+        g.renderItem(net.minecraft.world.item.Items.KNOWLEDGE_BOOK.getDefaultInstance(), 0, 0);
+        g.pose().popPose();
+    }
 
     @Override protected void renderBg(GuiGraphics g, float partialTick, int mx, int my) {
         g.pose().pushPose();

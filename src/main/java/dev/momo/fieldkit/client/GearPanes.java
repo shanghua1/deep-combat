@@ -36,8 +36,21 @@ final class GearPanes {
                 pane=new Pane(w);
                 pane.width=Math.max(w.gear.gridWidth()+16,Math.min(170,Math.max(92,Minecraft.getInstance().font.width(w.stack().getHoverName())+31)));
                 pane.height=HEADER+10+w.gear.gridHeight();
-                pane.x=screen.getGuiLeft()+15+panes.size()*21;
-                pane.y=screen.getGuiTop()+50+panes.size()*15;
+                if (screen instanceof GroundGearScreen) {
+                    if (panes.isEmpty()) {
+                        pane.x = screen.getGuiLeft() + screen.getXSize() + 4;
+                        pane.y = screen.getGuiTop();
+                    } else if (panes.size() == 1) {
+                        pane.x = screen.getGuiLeft() - pane.width - 4;
+                        pane.y = screen.getGuiTop();
+                    } else {
+                        pane.x = screen.getGuiLeft() + 15 + panes.size() * 21;
+                        pane.y = screen.getGuiTop() + 50 + panes.size() * 15;
+                    }
+                } else {
+                    pane.x=screen.getGuiLeft()+15+panes.size()*21;
+                    pane.y=screen.getGuiTop()+50+panes.size()*15;
+                }
                 panes.add(pane);
             }
             if (pane.order!=w.order) { pane.order=w.order; front(pane); }
@@ -99,7 +112,9 @@ final class GearPanes {
         var font=Minecraft.getInstance().font;
         for (int i=0;i<panes.size();i++) {
             Pane p=panes.get(i);
-            g.flush(); g.pose().pushPose();
+            g.flush();
+            com.mojang.blaze3d.systems.RenderSystem.clear(org.lwjgl.opengl.GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
+            g.pose().pushPose();
             g.pose().translate(-screen.getGuiLeft(),-screen.getGuiTop(),220*(i+1));
             GridPainter.panel(g,p.x,p.y,p.width,p.height);
             g.fill(p.x+3,p.y+3,p.x+p.width-3,p.y+HEADER,0xff394039);
@@ -129,5 +144,6 @@ final class GearPanes {
             }
             g.flush(); g.pose().popPose();
         }
+        if (!panes.isEmpty()) com.mojang.blaze3d.systems.RenderSystem.clear(org.lwjgl.opengl.GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
     }
 }

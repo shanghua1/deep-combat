@@ -19,12 +19,14 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 public final class GroundGearMenu extends GearMenu {
-    public static final int WIDTH=238;
+    public static final int WIDTH=266;
     private final List<SlotGroup> compartments;
     private final int gridWidth, gridHeight;
     private final Container container;
     private final List<SlotGroup> playerGroups=new ArrayList<>();
     private final Map<Long,GearCell> cellsByPosition=new HashMap<>();
+    private final Slot rigSlot, packSlot;
+    private final SlotGroup rigGroup, packGroup;
     public GroundGearMenu(int id,Inventory inv,GearItem gear) { this(id,inv,gear,new SimpleContainer(gear.capacity())); }
     public GroundGearMenu(int id,Inventory inv,GearItem gear,Container storage) {
         this(gear==FieldKit.RIG.get()?FieldKit.GROUND_RIG.get():gear==FieldKit.BAG.get()?FieldKit.GROUND_PACK.get():FieldKit.GROUND_VARIANT.get(),
@@ -65,6 +67,29 @@ public final class GroundGearMenu extends GearMenu {
                 super.setByPlayer(after,before);
             }
         });
+        var equipment = inv.player.level().isClientSide
+            ? new net.neoforged.neoforge.items.ItemStackHandler(2)
+            : inv.player.getData(FieldKit.EQUIPMENT);
+        rigGroup = LoadoutLayout.group(240, playerY(), LoadoutLayout.SINGLE, dev.momo.fieldkit.layout.SlotFrame.VANILLA);
+        packGroup = LoadoutLayout.group(240, playerY() + 18, LoadoutLayout.SINGLE, dev.momo.fieldkit.layout.SlotFrame.VANILLA);
+        playerGroups.add(rigGroup);
+        playerGroups.add(packGroup);
+        var single = LoadoutLayout.SINGLE.cells().getFirst();
+        rigSlot = addSlot(new net.neoforged.neoforge.items.SlotItemHandler(equipment, 0, rigGroup.iconX(single), rigGroup.iconY(single)) {
+            @Override public boolean mayPlace(ItemStack stack) {
+                return stack.getItem() instanceof GearItem g && g.mount() == GearItem.Mount.RIG
+                    && !dev.momo.fieldkit.armor.TacticalArmor.hasStorage(inv.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST));
+            }
+            @Override public int getMaxStackSize() { return 1; }
+            @Override public int getMaxStackSize(ItemStack stack) { return 1; }
+        });
+        packSlot = addSlot(new net.neoforged.neoforge.items.SlotItemHandler(equipment, 1, packGroup.iconX(single), packGroup.iconY(single)) {
+            @Override public boolean mayPlace(ItemStack stack) {
+                return stack.getItem() instanceof GearItem g && g.mount() == GearItem.Mount.BACKPACK;
+            }
+            @Override public int getMaxStackSize() { return 1; }
+            @Override public int getMaxStackSize(ItemStack stack) { return 1; }
+        });
         for (Slot slot:slots) if (slot instanceof GearCell c) cellsByPosition.put(position(slot.x,slot.y),c);
         storage.startOpen(inv.player);
     }
@@ -75,16 +100,31 @@ public final class GroundGearMenu extends GearMenu {
     public int playerY() { return gridHeight+37; }
     public int originX() { return (WIDTH-gridWidth)/2; }
     public List<SlotGroup> playerGroups() { return playerGroups; }
+    public Slot rigSlot() { return rigSlot; }
+    public Slot packSlot() { return packSlot; }
+    public SlotGroup rigGroup() { return rigGroup; }
+    public SlotGroup packGroup() { return packGroup; }
     @Override public void removed(Player player) { super.removed(player); container.stopOpen(player); }
     @Override public boolean stillValid(Player player) { return player.isAlive() && container.stillValid(player); }
     @Override public ItemStack quickMoveStack(Player player,int index) {
-        int limit=container.getContainerSize(), end=rootSlots();
-        if (index>=end) return quickMoveFromWindow(player,index,limit,end-1,end-1);
+        int limit=container.getContainerSize(), playerEnd=limit+15, offhand=limit+15, end=rootSlots();
+        if (index>=end) {
+            Slot slot=getSlot(index);
+            if (!slot.isActive() || windows().bound(slot) || !slot.mayPickup(player) || !slot.hasItem()) return ItemStack.EMPTY;
+            ItemStack stack=slot.getItem(), original=stack.copy();
+            boolean moved=moveItemStackTo(stack,0,limit,false);
+            if (!moved) moved=moveItemStackTo(stack,limit,playerEnd,false);
+            if (!moved && dev.momo.fieldkit.ItemProfile.large(stack)) moved=moveItemStackTo(stack,offhand,offhand+1,false);
+            if (!moved) return ItemStack.EMPTY;
+            if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY); else slot.setChanged();
+            slot.onTake(player,stack); return original;
+        }
         Slot slot=getSlot(index);
         if (!slot.isActive() || !slot.hasItem() || !slot.mayPickup(player) || windows().bound(slot)) return ItemStack.EMPTY;
+        if (index > offhand) return ItemStack.EMPTY;
         ItemStack stack=slot.getItem(), original=stack.copy();
-        boolean moved=index<limit ? moveItemStackTo(stack,limit,end-1,false) : moveItemStackTo(stack,0,limit,false);
-        if (!moved && index<limit && dev.momo.fieldkit.ItemProfile.large(stack)) moved=moveItemStackTo(stack,end-1,end,false);
+        boolean moved=index<limit ? moveItemStackTo(stack,limit,playerEnd,false) : moveItemStackTo(stack,0,limit,false);
+        if (!moved && index<limit && dev.momo.fieldkit.ItemProfile.large(stack)) moved=moveItemStackTo(stack,offhand,offhand+1,false);
         if (!moved) return ItemStack.EMPTY;
         if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY); else slot.setChanged();
         slot.onTake(player,stack); return original;

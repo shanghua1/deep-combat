@@ -136,11 +136,6 @@ public final class JunkBox extends ChestBlock {
         @Override public net.minecraft.world.InteractionResultHolder<ItemStack> use(net.minecraft.world.level.Level level, net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand) {
             return dev.momo.fieldkit.GearStorage.openHeld(level,player,hand);
         }
-        @Override public net.minecraft.world.InteractionResult useOn(net.minecraft.world.item.context.UseOnContext context) {
-            var player=context.getPlayer();
-            if (player!=null && !player.isSecondaryUseActive()) return use(context.getLevel(),player,context.getHand()).getResult();
-            return super.useOn(context);
-        }
 
         public Item(JunkBox box) { super(box, new Properties().stacksTo(1)); }
         public dev.momo.fieldkit.GearQuality quality() {
