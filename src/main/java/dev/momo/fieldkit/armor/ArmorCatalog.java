@@ -11,10 +11,10 @@ public record ArmorCatalog(Supplier<TacticalArmor> helmet, Supplier<TacticalArmo
                            Supplier<TacticalArmor> leggings, Supplier<TacticalArmor> boots,
                            Supplier<WorkbenchBlock> bench, List<Supplier<PlateBlock>> plates, List<Supplier<? extends Item>> items) {
     public static ArmorCatalog register(DeferredRegister.Blocks blocks, DeferredRegister.Items items) {
-        var helmet = piece(items, "as_exfil_helmet", ArmorItem.Type.HELMET, 10, 4, 407, ArmorRefit.Slot.HEADSET);
-        var vest = piece(items, "as_iotv_armor", ArmorItem.Type.CHESTPLATE, 12, 6, 592, ArmorRefit.Slot.FRONT, ArmorRefit.Slot.BACK);
-        var leggings = piece(items, "as_crye_leggings", ArmorItem.Type.LEGGINGS, 6, 2, 555);
-        var boots = piece(items, "as_lowa_boots", ArmorItem.Type.BOOTS, 4, 4, 481);
+        var helmet = piece(items, "as_exfil_helmet", ArmorItem.Type.HELMET, 10, 4, ArmorRefit.Slot.HEADSET);
+        var vest = piece(items, "as_iotv_armor", ArmorItem.Type.CHESTPLATE, 12, 6, ArmorRefit.Slot.FRONT, ArmorRefit.Slot.BACK);
+        var leggings = piece(items, "as_crye_leggings", ArmorItem.Type.LEGGINGS, 6, 2);
+        var boots = piece(items, "as_lowa_boots", ArmorItem.Type.BOOTS, 4, 4);
         var bench = blocks.register("deep_combat_workbench", () -> new WorkbenchBlock());
         var equipment = new java.util.ArrayList<Supplier<? extends Item>>(List.of(helmet, vest, leggings, boots));
         var plates = new java.util.ArrayList<Supplier<PlateBlock>>();
@@ -27,8 +27,8 @@ public record ArmorCatalog(Supplier<TacticalArmor> helmet, Supplier<TacticalArmo
         equipment.add(items.register("deep_combat_workbench", () -> new BlockItem(bench.get(), new Item.Properties())));
         return new ArmorCatalog(helmet, vest, leggings, boots, bench, List.copyOf(plates), List.copyOf(equipment));
     }
-    private static Supplier<TacticalArmor> piece(DeferredRegister.Items items, String id, ArmorItem.Type type, int armor, int toughness, int durability, ArmorRefit.Slot... slots) {
-        return items.register(id, () -> new TacticalArmor(type, armor, toughness, durability, List.of(), List.of(slots)));
+    private static Supplier<TacticalArmor> piece(DeferredRegister.Items items, String id, ArmorItem.Type type, int armor, int toughness, ArmorRefit.Slot... slots) {
+        return items.register(id, () -> new TacticalArmor(type, armor, toughness, List.of(), List.of(slots)));
     }
     private static void plate(DeferredRegister.Blocks blocks, DeferredRegister.Items items,
             List<Supplier<? extends Item>> equipment, List<Supplier<PlateBlock>> plates,

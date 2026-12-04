@@ -56,6 +56,7 @@
   "status.fieldkit.walk_rate": "Walking speed  %s%%",
   "status.fieldkit.food": "Food level  %s / 20",
   "quality.fieldkit.white": "Common",
+  "quality.fieldkit.red": "Red quality",
   "quality.fieldkit.gold": "Gold",
   "tooltip.fieldkit.pending_weight": "Shell weight pending",
   "tooltip.fieldkit.contents": "Contents %s kg",

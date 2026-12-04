@@ -23,10 +23,10 @@ public final class TacticalArmor extends ArmorItem implements GearStorage {
     private final List<SlotGroup> storage;
     private final List<ArmorRefit.Slot> refitSlots;
 
-    public TacticalArmor(Type piece, int armor, int toughness, int durability, List<SlotGroup> storage, List<ArmorRefit.Slot> refitSlots) {
-        super(Holder.direct(new ArmorMaterial(java.util.Map.of(piece, armor), 0,
+    public TacticalArmor(Type piece, int armor, int toughness, List<SlotGroup> storage, List<ArmorRefit.Slot> refitSlots) {
+        super(Holder.direct(new ArmorMaterial(java.util.Map.of(piece, armor), net.minecraft.world.item.ArmorMaterials.NETHERITE.value().enchantmentValue(),
             SoundEvents.ARMOR_EQUIP_IRON, () -> Ingredient.EMPTY, List.of(), toughness, 0)),
-            piece, new Properties().durability(durability));
+            piece, new Properties().durability(piece.getDurability(37)));
         this.piece = piece;
         this.storage = List.copyOf(storage);
         this.refitSlots = List.copyOf(refitSlots);
