@@ -92,17 +92,36 @@ public final class FieldClient {
     }
     private void itemWeight(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
-        if (event.getEntity() == null || stack.isEmpty() || stack.getItem() instanceof GearItem) return;
-        if (stack.getItem() instanceof dev.momo.fieldkit.armor.TacticalArmor armor) {
-            if (armor.wornSpeed()!=0) event.getToolTip().add(net.minecraft.network.chat.Component.translatable("status.fieldkit.gear_speed",CarryState.percent(armor.wornSpeed())));
-            return;
-        }
-        if (stack.getItem() instanceof dev.momo.fieldkit.armor.HeadsetItem) return;
+        if (stack.isEmpty() || stack.getItem() instanceof GearItem) return;
+        var item = stack.getItem();
+        if (item instanceof dev.momo.fieldkit.armor.TacticalArmor armor && armor.wornSpeed() != 0)
+            event.getToolTip().add(Component.translatable("status.fieldkit.gear_speed", CarryState.percent(armor.wornSpeed())).withColor(0xd8a86a));
         int unit = CarryRules.unitGrams(stack), total = CarryRules.mass(stack);
         var line = stack.getCount() > 1 || total != unit
             ? Component.translatable("tooltip.fieldkit.unit_total", CarryState.kg(unit), CarryState.kg(total))
             : Component.translatable("tooltip.fieldkit.total", CarryState.kg(total));
         event.getToolTip().add(line.withColor(0xb8ac94));
+        String descKey = descriptionKey(item);
+        var font = Minecraft.getInstance().font;
+        if (descKey != null && font != null) {
+            for (var wrapped : font.getSplitter().splitLines(Component.translatable(descKey), 180, net.minecraft.network.chat.Style.EMPTY))
+                event.getToolTip().add(Component.literal(wrapped.getString()).withColor(0x9a9f98));
+        }
+    }
+    private static String descriptionKey(net.minecraft.world.item.Item item) {
+        if (item instanceof dev.momo.fieldkit.armor.HeadsetItem) return "description.fieldkit.comtac8";
+        if (item instanceof dev.momo.fieldkit.storage.JunkBox.Item box)
+            return ((dev.momo.fieldkit.storage.JunkBox) box.getBlock()).skin.equals("silver_alu")
+                ? "description.fieldkit.junk_box_silver_alu" : "description.fieldkit.junk_box_luxury";
+        if (item instanceof dev.momo.fieldkit.armor.TacticalArmor
+                || item instanceof dev.momo.fieldkit.armor.PlateItem
+                || item instanceof dev.momo.fieldkit.medical.MedicalItem
+                || item instanceof dev.momo.fieldkit.armor.WorkbenchBlock.Item) {
+            var key = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
+            if (key != null && FieldKit.ID.equals(key.getNamespace()))
+                return "description.fieldkit." + key.getPath();
+        }
+        return null;
     }
 
     private void openInventory(ScreenEvent.Opening event) {

@@ -132,4 +132,10 @@ public final class WorkbenchBlock extends HorizontalDirectionalBlock implements 
         }
         public Entity(BlockPos pos, BlockState state) { super(FieldKit.WORKBENCH_ENTITY.get(), pos, state); }
     }
+    public static final class Item extends net.minecraft.world.item.BlockItem {
+        public Item(WorkbenchBlock block) { super(block, new Properties()); }
+        @Override public net.minecraft.network.chat.Component getName(ItemStack stack) {
+            return net.minecraft.network.chat.Component.translatable(getDescriptionId()).withColor(dev.momo.fieldkit.GearQuality.GOLD.text);
+        }
+    }
 }

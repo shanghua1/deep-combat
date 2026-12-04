@@ -143,6 +143,16 @@ public final class JunkBox extends ChestBlock {
         }
 
         public Item(JunkBox box) { super(box, new Properties().stacksTo(1)); }
+        public dev.momo.fieldkit.GearQuality quality() {
+            return ((JunkBox)getBlock()).skin.equals("silver_alu")
+                ? dev.momo.fieldkit.GearQuality.PURPLE : dev.momo.fieldkit.GearQuality.GOLD;
+        }
+        public int defaultGrams() {
+            return ((JunkBox)getBlock()).skin.equals("silver_alu") ? 6500 : 6800;
+        }
+        @Override public Component getName(ItemStack stack) {
+            return Component.translatable(getDescriptionId()).withColor(quality().text);
+        }
         @Override public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
             super.appendHoverText(stack, context, lines, flag);
             lines.add(Component.translatable("color.fieldkit.junk_box_" + ((JunkBox)getBlock()).skin).withColor(0xaaaaaa));

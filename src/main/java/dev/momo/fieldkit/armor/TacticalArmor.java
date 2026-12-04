@@ -34,7 +34,10 @@ public final class TacticalArmor extends ArmorItem implements GearStorage {
     }
 
     public int wornSpeed() {
-        return switch(piece) {case HELMET -> -3; case CHESTPLATE -> -5; case LEGGINGS -> -2; default -> 0;};
+        return switch(piece) {case HELMET -> -2; case CHESTPLATE -> -6; case LEGGINGS -> -2; default -> 0;};
+    }
+    public int defaultGrams() {
+        return switch(piece) {case HELMET -> 1450; case CHESTPLATE -> 4200; case LEGGINGS -> 1600; case BOOTS -> 1150; default -> 0;};
     }
     @Override public Component getName(ItemStack stack) {
         return Component.translatable(getDescriptionId()).withColor(dev.momo.fieldkit.GearQuality.GOLD.text);

@@ -85,9 +85,9 @@ public final class FieldKit {
             java.util.stream.Stream.of(RIG_BLOCK.get(), PACK_BLOCK.get()),VARIANTS.stream().map(v->v.block().get()))
             .toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
     public static final Supplier<GearItem> RIG = ITEMS.register("basic_rig", () ->
-        new GearItem(RIG_BLOCK.get(), GearItem.Mount.RIG, LoadoutLayout.BASIC_RIG, new GearItem.Footprint(2, 3), GearQuality.GREEN, 500, -5));
+        new GearItem(RIG_BLOCK.get(), GearItem.Mount.RIG, LoadoutLayout.BASIC_RIG, new GearItem.Footprint(2, 3), GearQuality.GREEN, 600, -2));
     public static final Supplier<GearItem> BAG = ITEMS.register("field_pack", () ->
-        new GearItem(PACK_BLOCK.get(), GearItem.Mount.BACKPACK, LoadoutLayout.FIELD_PACK, new GearItem.Footprint(3, 3), GearQuality.BLUE, 1000, -3));
+        new GearItem(PACK_BLOCK.get(), GearItem.Mount.BACKPACK, LoadoutLayout.FIELD_PACK, new GearItem.Footprint(3, 3), GearQuality.BLUE, 1100, -3));
     private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, ID);
     public static final Supplier<DataComponentType<Integer>> WEIGHT_GRAMS = COMPONENTS.registerComponentType("weight_grams",
         builder -> builder.persistent(Codec.intRange(0, Integer.MAX_VALUE)).networkSynchronized(ByteBufCodecs.VAR_INT));

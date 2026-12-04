@@ -39,7 +39,7 @@ public final class GearItem extends BlockItem implements GearStorage {
         this(block,mount,compartments,footprint,quality,emptyGrams,speedPercent,null);
     }
     public GearItem(Block block,GearCatalog.Family family) {
-        this(block,family.mount(),family.groups(),family.footprint(),family.quality(),0,0,family);
+        this(block,family.mount(),family.groups(),family.footprint(),family.quality(),family.emptyGrams(),family.speedPercent(),family);
     }
     private GearItem(Block block, Mount mount,List<SlotGroup> compartments,Footprint footprint,GearQuality quality,int emptyGrams,int speedPercent,GearCatalog.Family family) {
         super(block, new Item.Properties().stacksTo(1));
@@ -90,7 +90,7 @@ public final class GearItem extends BlockItem implements GearStorage {
     public int defaultGrams() { return emptyGrams; }
     public int speedPercent() { return speedPercent; }
     public GearQuality quality() { return quality; }
-    public boolean pendingWeight() { return family!=null; }
+    public boolean pendingWeight() { return emptyGrams == 0; }
     public String descriptionKey() {
         return family==null ? (mount==Mount.RIG ? "tooltip.fieldkit.rig_desc":"tooltip.fieldkit.pack_desc") : "description.fieldkit."+family.key();
     }

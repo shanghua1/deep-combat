@@ -28,12 +28,18 @@ public final class ItemProfile {
     public static GearQuality quality(ItemStack stack) {
         var item=stack.getItem();
         if (item instanceof GearItem gear) return gear.quality();
-        if (item instanceof TacticalArmor || item instanceof HeadsetItem) return GearQuality.GOLD;
-        if (item instanceof MedicalItem med && !med.kit) return switch(med.medicine) {
-            case BANDAGE, PAINKILLERS -> GearQuality.GREEN;
-            case MORPHINE, ADRENALINE -> GearQuality.BLUE;
-            case BLOOD -> GearQuality.PURPLE;
-        };
+        if (item instanceof TacticalArmor || item instanceof HeadsetItem
+            || item instanceof dev.momo.fieldkit.armor.WorkbenchBlock.Item) return GearQuality.GOLD;
+        if (item instanceof dev.momo.fieldkit.armor.PlateItem plate) return plate.quality();
+        if (item instanceof JunkBox.Item box) return box.quality();
+        if (item instanceof MedicalItem med) {
+            if (med.kit) return GearQuality.PURPLE;
+            return switch(med.medicine) {
+                case BANDAGE, PAINKILLERS -> GearQuality.GREEN;
+                case MORPHINE, ADRENALINE -> GearQuality.BLUE;
+                case BLOOD -> GearQuality.PURPLE;
+            };
+        }
         return null;
     }
     private ItemProfile() {}
