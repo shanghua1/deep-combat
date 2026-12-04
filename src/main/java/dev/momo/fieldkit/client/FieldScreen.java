@@ -144,7 +144,8 @@ public final class FieldScreen extends GearScreen<FieldMenu> {
         g.pose().popPose();
         if(creative!=null){
             g.pose().pushPose();g.pose().translate(0,0,Math.max(450,paneLayerZ()+280));
-            creative.render(g,mouseX,mouseY,partialTick);g.pose().popPose();return;
+            creative.render(g,covered?mouseX:-9999,covered?mouseY:-9999,partialTick);g.pose().popPose();
+            if(covered)return;
         }
         if(!onPane(mouseX,mouseY) && overCreativeButton(mouseX,mouseY))
             g.renderTooltip(font,Component.translatable("screen.fieldkit.creative_palette"),mouseX,mouseY);
@@ -391,8 +392,7 @@ public final class FieldScreen extends GearScreen<FieldMenu> {
         if(creative!=null){
             var popup=creative;
             if(popup.contains(x,y)){popup.mouseClicked(x,y,button);if(creative!=null)popup.syncCursor();return true;}
-            closeCreative();
-            if(overCreativeButton(x,y))return true;
+            if(overCreativeButton(x,y)){closeCreative();return true;}
         }
         if(!onPane(x,y) && button==0 && overSkillButton(x,y)) {
             minecraft.pushGuiLayer(new SkillScreen());
@@ -408,16 +408,26 @@ public final class FieldScreen extends GearScreen<FieldMenu> {
             moveThumb(y);
             return true;
         }
-        return super.mouseClicked(x, y, button);
+        boolean handled = super.mouseClicked(x, y, button);
+        if (creative != null) creative.syncFromOwner();
+        return handled;
     }
     @Override public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
-        if(creative!=null){creative.mouseDragged(x,y,button,dx,dy);creative.syncCursor();return true;}
+        if(creative!=null && (creative.draggingWindow() || creative.contains(x,y))){
+            creative.mouseDragged(x,y,button,dx,dy);if(creative!=null)creative.syncCursor();return true;
+        }
         if (thumbGrab >= 0 && button == 0) { moveThumb(y); return true; }
-        return super.mouseDragged(x, y, button, dx, dy);
+        boolean handled = super.mouseDragged(x, y, button, dx, dy);
+        if (creative != null) creative.syncFromOwner();
+        return handled;
     }
     @Override public boolean mouseReleased(double x, double y, int button) {
-        if(creative!=null){creative.mouseReleased(x,y,button);creative.syncCursor();return true;}
+        if(creative!=null && (creative.draggingWindow() || creative.contains(x,y))){
+            creative.mouseReleased(x,y,button);if(creative!=null)creative.syncCursor();return true;
+        }
         if (thumbGrab >= 0 && button == 0) { thumbGrab = -1; return true; }
-        return super.mouseReleased(x, y, button);
+        boolean handled = super.mouseReleased(x, y, button);
+        if (creative != null) creative.syncFromOwner();
+        return handled;
     }
 }

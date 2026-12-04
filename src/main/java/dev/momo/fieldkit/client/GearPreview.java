@@ -63,6 +63,20 @@ public final class GearPreview {
         return new Bounds((lo.x+hi.x)*.5f,(lo.y+hi.y)*.5f,(lo.z+hi.z)*.5f,
             (float)Math.max(.01,Math.hypot(hi.x-lo.x,hi.z-lo.z)),Math.max(.01f,hi.y-lo.y));
     }
+    private static Bounds customBounds(ItemStack stack) {
+        var item = stack.getItem();
+        if (item instanceof HeadsetItem) return new Bounds(0f, 0.125f, 0f, 0.34f, 0.34f);
+        if (item instanceof TacticalArmor armor) return switch (armor.getType()) {
+            case HELMET -> new Bounds(0f, 0.125f, 0f, 0.42f, 0.34f);
+            case CHESTPLATE -> new Bounds(0f, 0.125f, 0f, 0.46f, 0.46f);
+            case LEGGINGS -> new Bounds(0f, 0.125f, 0f, 0.36f, 0.44f);
+            case BOOTS -> new Bounds(0f, 0.125f, 0f, 0.38f, 0.24f);
+            default -> null;
+        };
+        if (item instanceof JunkBox.Item) return new Bounds(0f, 0.125f, 0f, 0.62f, 0.28f);
+        if (item instanceof WorkbenchBlock.Item) return new Bounds(0f, 0.125f, 0f, 0.64f, 0.56f);
+        return null;
+    }
     public static void draw(GuiGraphics g,ItemStack stack,int x,int y,int width,int height) {
         if (stack.isEmpty()) return;
         var mc=Minecraft.getInstance();
@@ -71,7 +85,8 @@ public final class GearPreview {
             drawGui(g, mc, stack, item, x, y, width, height);
             return;
         }
-        Bounds b=measured.computeIfAbsent(item,GearPreview::measure);
+        Bounds custom = customBounds(stack);
+        Bounds b = custom != null ? custom : measured.computeIfAbsent(item,GearPreview::measure);
         boolean turned=GearItem.rotated(stack);
         float scale=Math.min(((turned ? height : width)-6)/b.diameter,
             ((turned ? width : height)-6)/(b.height*COS+b.diameter*SIN));

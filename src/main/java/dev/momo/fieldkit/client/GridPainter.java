@@ -13,6 +13,7 @@ public final class GridPainter {
     public static void gear(GuiGraphics g, net.minecraft.world.item.ItemStack stack, int x, int y, int width, int height) {
         var quality = dev.momo.fieldkit.ItemProfile.quality(stack);
         if (quality!=null) g.fillGradient(x+1, y+1, x+width-1, y+height-1, quality.top, quality.bottom);
+        else g.fill(x+1, y+1, x+width-1, y+height-1, 0xff8b8b8b);
         g.fill(x+1, y+1, x+width-1, y+2, 0x80606055);
         GearPreview.draw(g,stack,x,y,width,height);
         if (!stack.isEmpty()) g.renderItemDecorations(net.minecraft.client.Minecraft.getInstance().font, stack, x+width-17, y+height-17);
@@ -55,7 +56,16 @@ public final class GridPainter {
                           int x, int y, int pitch) {
         var size = cell.highlightSize(carried);
         boolean fits = carried.isEmpty() || cell.mayPlace(carried);
-        int color = fits ? 0x68ffffff : 0x70e66457;
+        int color = fits ? 0x52ffffff : 0x70e66457;
+        boolean fullRect = true;
+        for (int row=0; row<size.rows() && fullRect; row++)
+            for (int col=0; col<size.columns() && fullRect; col++)
+                if (!cell.containsOffset(col,row)) fullRect = false;
+        if (fullRect) {
+            g.fillGradient(net.minecraft.client.renderer.RenderType.guiOverlay(), x, y,
+                x + pitch * size.columns() - 2, y + pitch * size.rows() - 2, color, color, 0);
+            return;
+        }
         for (int row=0; row<size.rows(); row++) {
             for (int col=0; col<size.columns(); col++) {
                 if (!cell.containsOffset(col,row)) continue;

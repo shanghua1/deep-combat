@@ -40,6 +40,8 @@ public final class FloatingCreativeInventory extends CreativeModeInventoryScreen
     }
     Rect2i bounds(){return new Rect2i(leftPos,header(),imageWidth,64+imageHeight+30);}
     boolean contains(double x,double y){return bounds().contains((int)Math.floor(x),(int)Math.floor(y));}
+    boolean draggingWindow(){return dragging;}
+    void syncFromOwner(){menu.setCarried(owner.getMenu().getCarried().copy());}
     void syncCursor(){
         var carried=menu.getCarried();
         if(!ItemStack.matches(owner.getMenu().getCarried(),carried)){

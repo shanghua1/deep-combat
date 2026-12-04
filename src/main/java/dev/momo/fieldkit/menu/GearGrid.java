@@ -105,6 +105,7 @@ public final class GearGrid {
     }
     public Footprint visibleSize(int index) { refresh(); return visible[index-first]; }
     public static boolean allows(Inventory inventory, int index, ItemStack incoming) {
+        if (index >= 15 && index < 36) return incoming.isEmpty();
         var grid = playerGrid(inventory, index);
         if (grid == null) return true;
         // Emptying a hand/slot is always legal, including gear inherited from older saves.
@@ -118,16 +119,15 @@ public final class GearGrid {
             if (inventory.getItem(i).isEmpty() && playerGrid(inventory,i).mayPlace(i, incoming)) return i;
         }
         if (dev.momo.fieldkit.ItemProfile.large(incoming) && inventory.getItem(40).isEmpty()) return 40;
-        for (int i=15; i<inventory.items.size(); i++) if (inventory.getItem(i).isEmpty()) return i;
         return -1;
     }
     public static int pickupSlot(Inventory inventory, ItemStack incoming) {
         int initial=freeSlot(inventory,incoming);
-        if (initial >= 0 && initial < 9 || sizeOf(incoming).rows()==sizeOf(incoming).columns())
+        if (initial >= 0 && initial < 15 || sizeOf(incoming).rows()==sizeOf(incoming).columns())
             return initial;
         var turned=incoming.copy();
         GearItem.turn(turned);
-        for (int i=0;i<9;i++) if (inventory.getItem(i).isEmpty() && playerGrid(inventory,i).mayPlace(i,turned)) {
+        for (int i=0;i<15;i++) if (inventory.getItem(i).isEmpty() && playerGrid(inventory,i).mayPlace(i,turned)) {
             GearItem.turn(incoming);
             return i;
         }
