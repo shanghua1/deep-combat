@@ -4,6 +4,6 @@
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
   "mixins": ["SupplyRecipeMixin", "ArmorAttributeMixin", "TaczPlateDamageMixin", "TacticalArmorBreakMixin", "SprintMixin", "JumpMixin", "EffectTimeAccess", "TrainingMixin", "InstantEffectMixin", "InventoryGridMixin", "InventorySlotMixin", "MenuSwapMixin"],
-  "client": ["client.SupplyCraftButtonMixin", "client.ArmorRefitKeyMixin", "client.RefitDiagramMixin", "client.SlotQualityMixin", "client.HeartTypeAccess", "client.MedicalModelMixin", "client.MedicalViewMixin", "client.MedicalItemPresentationMixin", "client.MedicalExteriorMixin", "client.EmbeddedCreativeRenderMixin"],
+  "client": ["client.SupplyCraftButtonMixin", "client.ArmorRefitKeyMixin", "client.RefitDiagramMixin", "client.SlotQualityMixin", "client.HeartTypeAccess", "client.MedicalModelMixin", "client.MedicalViewMixin", "client.MedicalItemPresentationMixin", "client.MedicalExteriorMixin", "client.MedicalHudMixin", "client.EmbeddedCreativeRenderMixin"],
   "injectors": { "defaultRequire": 1 }
 }
