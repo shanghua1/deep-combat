@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Replaces TaCZ's gun HUD with a Tarkov-style medical readout when holding a {@link MedicalItem}. */
+/** Keeps TaCZ's signature minimalist silhouette HUD for {@link MedicalItem} while replacing gun-only text. */
 @Mixin(value = GunHudOverlay.class, remap = false)
 public abstract class MedicalHudMixin {
     @Inject(method = "render", at = @At("HEAD"), cancellable = true)
@@ -33,59 +33,52 @@ public abstract class MedicalHudMixin {
 
         Font font = mc.font;
         Component name = stack.getHoverName();
+        boolean empty;
         String countText;
-        int countColor;
-        String suffixText = null;
         Component refitHint = null;
         if (med.kit) {
             int occ = MedicalActions.occupied(stack);
-            countText = occ + "/4";
-            countColor = occ == 0 ? 0xffff6e66 : occ < 4 ? 0xffffd269 : 0xff95e69a;
-            suffixText = " " + (occ * 25) + "%";
+            empty = occ == 0;
+            countText = String.format("%03d%%", occ * 25);
             refitHint = Component.translatable("medical.fieldkit.hud_refit");
         } else {
             int cur = MedicalActions.doses(stack), max = med.medicine.doses;
+            empty = cur == 0;
             countText = cur + "/" + max;
-            countColor = cur == 0 ? 0xffff6e66 : cur < max ? 0xffffd269 : 0xffeef2ee;
         }
+        int countColor = empty ? 0xffff5555 : 0xffffffff;
 
         int countW = (int) Math.ceil(font.width(countText) * 1.5f);
-        int suffixW = suffixText != null ? (int) Math.ceil(font.width(suffixText) * 0.85f) : 0;
         int refitW = refitHint != null ? (int) Math.ceil(font.width(refitHint) * 0.80f) : 0;
-        int topRowW = countW + suffixW + (refitHint != null ? 6 + refitW : 0);
+        int topRowW = countW + (refitHint != null ? 6 + refitW : 0);
         int nameW = (int) Math.ceil(font.width(name) * 0.85f);
         int rightColW = Math.max(topRowW, nameW);
 
-        int padX = 7, padY = 6, iconSize = 24;
+        int hudW = 54, hudH = 18;
         int right = g.guiWidth() - 14;
-        int bottom = g.guiHeight() - 12;
-        int top = bottom - (padY * 2 + iconSize);
-        int left = right - (padX + iconSize + 6 + 1 + 7 + rightColW + padX);
+        int bottom = g.guiHeight() - 14;
+        int divH = 24;
+        int top = bottom - divH;
+        int divX = right - rightColW - 7;
+        int iconX = divX - 8 - hudW;
+        int iconY = top + (divH - hudH) / 2;
 
-        GearQuality quality = ItemProfile.quality(stack);
-        int accent = quality != null ? (0xff000000 | quality.text) : 0xff95d783;
-
-        g.fill(left, top, right, bottom, 0x5512161a);
-        g.fill(left, top, right, top + 1, accent);
-
-        ResourceLocation icon = FieldKit.id("textures/item/" + (med.kit ? "ifak_medkit" : med.medicine.id) + ".png");
+        ResourceLocation hudIcon = FieldKit.id("textures/medical/" + (med.kit ? "ifak_medkit" : med.medicine.id) + "_hud.png");
         RenderSystem.enableBlend();
-        g.blit(icon, left + padX, top + padY, iconSize, iconSize, 0, 0, 64, 64, 64, 64);
+        if (empty) RenderSystem.setShaderColor(1.0f, 0.33f, 0.33f, 1.0f);
+        else RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
+        g.blit(hudIcon, iconX, iconY, hudW, hudH, 0, 0, 192, 64, 192, 64);
+        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
         RenderSystem.disableBlend();
 
-        int divX = left + padX + iconSize + 6;
-        g.fill(divX, top + padY, divX + 1, top + padY + iconSize, 0x70ffffff);
+        g.fill(divX, top, divX + 1, bottom, 0xffffffff);
 
-        int textX = divX + 1 + 7;
-        int textY = top + padY + 1;
-        fieldkit$drawScaled(g, font, Component.literal(countText), textX, textY, 1.5f, countColor);
-        if (suffixText != null) {
-            fieldkit$drawScaled(g, font, Component.literal(suffixText), textX + countW, textY + 5, 0.85f, 0xffc8d0c8);
-        }
+        int textX = divX + 7;
+        fieldkit$drawScaled(g, font, Component.literal(countText), textX, top + 1, 1.5f, countColor);
         if (refitHint != null) {
-            fieldkit$drawScaled(g, font, refitHint, right - padX - refitW, textY + 5, 0.80f, 0xffe6c86e);
+            fieldkit$drawScaled(g, font, refitHint, textX + countW + 6, top + 6, 0.80f, 0xffe6c86e);
         }
-        fieldkit$drawScaled(g, font, name, textX, textY + 15, 0.85f, 0xffeef2ee);
+        fieldkit$drawScaled(g, font, name, textX, top + 16, 0.85f, 0xffe6ece6);
     }
 
     @Unique
