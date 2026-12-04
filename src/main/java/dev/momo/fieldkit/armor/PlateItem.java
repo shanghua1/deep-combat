@@ -20,6 +20,9 @@ public final class PlateItem extends BlockItem {
     }
     public GearQuality quality() { return quality; }
     public int defaultGrams() { return defaultGrams; }
+    @Override public boolean isValidRepairItem(ItemStack toRepair, ItemStack repair) {
+        return repair.is(armor >= 4 ? dev.momo.fieldkit.FieldKit.AS_SUPPLY.get() : dev.momo.fieldkit.FieldKit.FX_SUPPLY.get());
+    }
     @Override public Component getName(ItemStack stack) {
         return Component.translatable(getDescriptionId()).withColor(quality.text);
     }

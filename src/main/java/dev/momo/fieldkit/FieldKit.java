@@ -164,6 +164,7 @@ public final class FieldKit {
         container.registerConfig(ModConfig.Type.SERVER, CarryRules.CONFIG);
         NeoForge.EVENT_BUS.addListener(CarryRules::tick);
         NeoForge.EVENT_BUS.addListener(SupplyLoot::onLootTableLoad);
+        NeoForge.EVENT_BUS.addListener(TacticalArmor::anvilRepair);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, dev.momo.fieldkit.skill.Training::stat);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, FieldKit::swapHands);
         ITEMS.register(bus);

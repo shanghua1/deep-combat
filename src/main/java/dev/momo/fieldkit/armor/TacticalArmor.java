@@ -39,6 +39,32 @@ public final class TacticalArmor extends ArmorItem implements GearStorage {
     public int defaultGrams() {
         return switch(piece) {case HELMET -> 1450; case CHESTPLATE -> 4200; case LEGGINGS -> 1600; case BOOTS -> 1150; default -> 0;};
     }
+    public static boolean broken(ItemStack stack) {
+        return stack.isDamageableItem() && stack.getDamageValue() >= stack.getMaxDamage();
+    }
+    @Override public net.minecraft.world.item.component.ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack) {
+        return broken(stack) ? net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY : super.getDefaultAttributeModifiers(stack);
+    }
+    @Override public boolean isValidRepairItem(ItemStack toRepair, ItemStack repair) {
+        return repair.is(FieldKit.AS_SUPPLY.get());
+    }
+    public static void anvilRepair(net.neoforged.neoforge.event.AnvilUpdateEvent event) {
+        ItemStack left = event.getLeft(), right = event.getRight();
+        if (left.isEmpty() || right.isEmpty() || !left.isDamaged()) return;
+        boolean matches = (left.getItem() instanceof TacticalArmor && right.is(FieldKit.AS_SUPPLY.get()))
+            || (left.getItem() instanceof PlateItem plate && plate.isValidRepairItem(left, right));
+        if (!matches) return;
+        int damaged = left.getDamageValue();
+        int step = Math.max(1, Math.ceilDiv(left.getMaxDamage(), 3));
+        int needed = Math.min(3, Math.ceilDiv(damaged, step));
+        int used = Math.min(needed, right.getCount());
+        if (used <= 0) return;
+        ItemStack out = left.copy();
+        out.setDamageValue(Math.max(0, damaged - used * step));
+        event.setOutput(out);
+        event.setMaterialCost(used);
+        event.setCost(used * 2);
+    }
     @Override public Component getName(ItemStack stack) {
         return Component.translatable(getDescriptionId()).withColor(dev.momo.fieldkit.GearQuality.GOLD.text);
     }
