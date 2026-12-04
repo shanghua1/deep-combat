@@ -21,10 +21,12 @@ import net.minecraft.world.item.BoatItem;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ElytraItem;
+import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.MaceItem;
 import net.minecraft.world.item.MinecartItem;
 import net.minecraft.world.item.ShieldItem;
+import net.minecraft.world.item.TieredItem;
 import net.minecraft.world.item.TridentItem;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.AnvilBlock;
@@ -89,7 +91,9 @@ public final class ItemProfile {
         };
         if (item instanceof ShieldItem || item instanceof BedItem) return orient(LEGS, LEGS_TURNED, turned);
         if (item instanceof ElytraItem || item instanceof BoatItem || item instanceof MinecartItem) return SQUARE;
-        if (item instanceof BowItem || item instanceof CrossbowItem || item instanceof TridentItem || item instanceof MaceItem)
+        if (item instanceof TieredItem || item instanceof FishingRodItem || item instanceof TridentItem || item instanceof MaceItem)
+            return orient(TALL_1X2, WIDE_2X1, turned);
+        if (item instanceof BowItem || item instanceof CrossbowItem)
             return orient(WIDE_2X1, TALL_1X2, turned);
         if (item instanceof BlockItem blockItem && isBulkyBlock(blockItem.getBlock())) return SQUARE;
         return Footprint.SINGLE;
