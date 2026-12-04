@@ -45,7 +45,6 @@ public final class FieldClient {
         NeoForge.EVENT_BUS.addListener(this::itemWeight);
         NeoForge.EVENT_BUS.addListener(this::openInventory);
         NeoForge.EVENT_BUS.addListener(HeadsetAcoustics::onPlaySound);
-        NeoForge.EVENT_BUS.addListener(HeadsetAcoustics::renderRadar);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST,
             (net.neoforged.neoforge.client.event.RenderHandEvent event) -> {
                 if (Minecraft.getInstance().screen instanceof TacticalRefitScreen) event.setCanceled(true);
