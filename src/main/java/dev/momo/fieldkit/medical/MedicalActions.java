@@ -1,6 +1,7 @@
 package dev.momo.fieldkit.medical;
 
 import dev.momo.fieldkit.FieldKit;
+import dev.momo.fieldkit.FieldSounds;
 import dev.momo.fieldkit.skill.Skill;
 import dev.momo.fieldkit.skill.Training;
 import java.util.Map;
@@ -82,7 +83,7 @@ public final class MedicalActions {
             s.bench=e.getPos().immutable();
             sessions.put(p,s);
             put(s.stack,"med_session",s.id);
-            phase(s,LOAD,Integer.MAX_VALUE);
+            phase(p,s,LOAD,Integer.MAX_VALUE);
         }
     }
     private static boolean atBench(ServerPlayer p,Session s) {
@@ -95,9 +96,26 @@ public final class MedicalActions {
         if(!m.kit && doses(stack)==0)return;
         var s=new Session(p,stack);sessions.put(p,s);
         CustomData.update(DataComponents.CUSTOM_DATA,stack,t->{t.putInt("med_session",s.id);t.putBoolean("med_veteran",s.experienced);t.putInt("med_speed_bonus",s.speedBonus);});
-        phase(s,m.kit?OPENING:TREAT,m.kit?s.actionTicks(49,25):s.actionTicks(m.medicine.standalone,m.medicine.skilledStandalone));
+        phase(p,s,m.kit?OPENING:TREAT,m.kit?s.actionTicks(49,25):s.actionTicks(m.medicine.standalone,m.medicine.skilledStandalone));
     }
-    private static void phase(Session s,int phase,int ticks){s.phase=phase;s.ticks=ticks;put(s.stack,"med_phase",phase);}
+    private static void phase(ServerPlayer p,Session s,int phase,int ticks){
+        s.phase=phase;s.ticks=ticks;put(s.stack,"med_phase",phase);
+        switch(phase){
+            case OPENING -> FieldSounds.play(p,FieldSounds.IFAK_ZIP_OPEN.get(),0.75f,1f);
+            case CLOSING -> FieldSounds.play(p,FieldSounds.IFAK_ZIP_CLOSE.get(),0.75f,1f);
+            case GRAB -> FieldSounds.play(p,FieldSounds.MEDICAL_GRAB.get(),0.7f,1f);
+            case TREAT -> {
+                if(s.stack.getItem() instanceof MedicalItem item) {
+                    var med=item.kit ? ((MedicalItem)contents(s.stack).get(s.slot).getItem()).medicine : item.medicine;
+                    if(med!=null) FieldSounds.play(p, switch(med) {
+                        case PAINKILLERS -> FieldSounds.PILLS_POP.get();
+                        case BANDAGE -> FieldSounds.BANDAGE_WRAP.get();
+                        case ADRENALINE, MORPHINE, BLOOD -> FieldSounds.INJECTOR_USE.get();
+                    }, 0.85f, 1f);
+                }
+            }
+        }
+    }
     private static void end(ServerPlayer p){
         var s=sessions.remove(p);
         if(s!=null && s.phase==DISCARD) clearEmpty(s);
@@ -130,15 +148,15 @@ public final class MedicalActions {
         if(msg.action==REFIT){
             if(!m.kit || s!=null || m.hasAttachmentLock(stack))return;
             var refit=new Session(p,stack);
-            sessions.put(p,refit);put(stack,"med_session",refit.id);phase(refit,LOAD,Integer.MAX_VALUE);
+            sessions.put(p,refit);put(stack,"med_session",refit.id);phase(p,refit,LOAD,Integer.MAX_VALUE);
             return;
         }
         if(msg.action==BEGIN){start(p);return;}
         if(msg.action==CANCEL || msg.action==PICK){
             if(s==null || s.stack!=stack || s.id!=msg.session)return;
-            if(msg.action==CANCEL){if(s.phase==SELECT)phase(s,CLOSING,31);else if(s.phase==LOAD)end(p);return;}
+            if(msg.action==CANCEL){if(s.phase==SELECT)phase(p,s,CLOSING,31);else if(s.phase==LOAD)end(p);return;}
             if(s.phase!=SELECT || msg.slot<0 || msg.slot>=4 || doses(contents(stack).get(msg.slot))==0)return;
-            s.slot=msg.slot;put(stack,"med_slot",s.slot);phase(s,GRAB,25);return;
+            s.slot=msg.slot;put(stack,"med_slot",s.slot);phase(p,s,GRAB,25);return;
         }
         if(!m.kit || s==null || s.stack!=stack || s.id!=msg.session || s.phase!=LOAD || (s.bench!=null && !atBench(p,s)))return;
         var slots=contents(stack);
@@ -179,10 +197,10 @@ public final class MedicalActions {
         if(--s.ticks>0)return;
         var m=(MedicalItem)s.stack.getItem();
         switch(s.phase){
-            case OPENING -> phase(s,SELECT,1200);
+            case OPENING -> phase(p,s,SELECT,1200);
             case GRAB -> {
                 var med=((MedicalItem)contents(s.stack).get(s.slot).getItem()).medicine;
-                phase(s,TREAT,s.actionTicks(med.container,med.skilledContainer));
+                phase(p,s,TREAT,s.actionTicks(med.container,med.skilledContainer));
             }
             case TREAT -> {
                 var slots=m.kit?contents(s.stack):null;
@@ -194,15 +212,15 @@ public final class MedicalActions {
                     ((MedicalItem)dose.getItem()).medicine.apply(p);
                     Training.completedTreatment(p);
                 }
-                if(n==1)phase(s,DISCARD,23);
-                else if(m.kit)phase(s,RETURN,21);
+                if(n==1)phase(p,s,DISCARD,23);
+                else if(m.kit)phase(p,s,RETURN,21);
                 else end(p);
             }
             case DISCARD -> {
-                if(m.kit){clearEmpty(s);phase(s,CLOSING,31);}
+                if(m.kit){clearEmpty(s);phase(p,s,CLOSING,31);}
                 else end(p);
             }
-            case SELECT,RETURN -> phase(s,CLOSING,31);
+            case SELECT,RETURN -> phase(p,s,CLOSING,31);
             default -> end(p);
         }
     }

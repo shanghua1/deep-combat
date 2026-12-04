@@ -1,0 +1,54 @@
+{
+  "ifak_zip_open": {
+    "subtitle": "subtitles.fieldkit.ifak_zip_open",
+    "sounds": ["fieldkit:ifak_zip_open"]
+  },
+  "ifak_zip_close": {
+    "subtitle": "subtitles.fieldkit.ifak_zip_close",
+    "sounds": ["fieldkit:ifak_zip_close"]
+  },
+  "medical_grab": {
+    "subtitle": "subtitles.fieldkit.medical_grab",
+    "sounds": ["fieldkit:medical_grab"]
+  },
+  "pills_pop": {
+    "subtitle": "subtitles.fieldkit.pills_pop",
+    "sounds": ["fieldkit:pills_pop"]
+  },
+  "bandage_wrap": {
+    "subtitle": "subtitles.fieldkit.bandage_wrap",
+    "sounds": ["fieldkit:bandage_wrap"]
+  },
+  "injector_use": {
+    "subtitle": "subtitles.fieldkit.injector_use",
+    "sounds": ["fieldkit:injector_use"]
+  },
+  "gear_open": {
+    "subtitle": "subtitles.fieldkit.gear_open",
+    "sounds": ["fieldkit:gear_open"]
+  },
+  "junk_box_open": {
+    "subtitle": "subtitles.fieldkit.junk_box_open",
+    "sounds": ["fieldkit:junk_box_open"]
+  },
+  "junk_box_close": {
+    "subtitle": "subtitles.fieldkit.junk_box_close",
+    "sounds": ["fieldkit:junk_box_close"]
+  },
+  "plate_install": {
+    "subtitle": "subtitles.fieldkit.plate_install",
+    "sounds": ["fieldkit:plate_install"]
+  },
+  "plate_remove": {
+    "subtitle": "subtitles.fieldkit.plate_remove",
+    "sounds": ["fieldkit:plate_remove"]
+  },
+  "headset_click": {
+    "subtitle": "subtitles.fieldkit.headset_click",
+    "sounds": ["fieldkit:headset_click"]
+  },
+  "armor_equip": {
+    "subtitle": "subtitles.fieldkit.armor_equip",
+    "sounds": ["fieldkit:armor_equip"]
+  }
+}

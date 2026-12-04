@@ -1,13 +1,13 @@
 package dev.momo.fieldkit.storage;
 
 import dev.momo.fieldkit.FieldKit;
+import dev.momo.fieldkit.FieldSounds;
 import java.util.List;
 import dev.momo.fieldkit.ground.GroundGearMenu;
 import dev.momo.fieldkit.layout.LoadoutLayout;
 import dev.momo.fieldkit.menu.GearGrid;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.ContainerOpenersCounter;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -89,10 +89,10 @@ public final class JunkBox extends ChestBlock {
         private final GearGrid grid;
         private final ContainerOpenersCounter viewers = new ContainerOpenersCounter() {
             @Override protected void onOpen(Level level, BlockPos pos, BlockState state) {
-                level.playSound(null, pos, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, .5f, 1f);
+                level.playSound(null, pos, FieldSounds.JUNK_BOX_OPEN.get(), SoundSource.BLOCKS, 0.7f, 1f);
             }
             @Override protected void onClose(Level level, BlockPos pos, BlockState state) {
-                level.playSound(null, pos, SoundEvents.CHEST_CLOSE, SoundSource.BLOCKS, .5f, 1f);
+                level.playSound(null, pos, FieldSounds.JUNK_BOX_CLOSE.get(), SoundSource.BLOCKS, 0.7f, 1f);
             }
             @Override protected void openerCountChanged(Level level, BlockPos pos, BlockState state, int old, int count) {
                 level.blockEvent(pos, state.getBlock(), 1, count);

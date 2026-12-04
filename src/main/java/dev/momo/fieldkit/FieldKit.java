@@ -168,6 +168,7 @@ public final class FieldKit {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, dev.momo.fieldkit.skill.Training::stat);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, FieldKit::swapHands);
         ITEMS.register(bus);
+        FieldSounds.register(bus);
         MENUS.register(bus);
         DATA.register(bus);
         TABS.register(bus);

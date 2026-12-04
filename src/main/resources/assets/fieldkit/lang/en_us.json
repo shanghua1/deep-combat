@@ -255,5 +255,18 @@
   "station.fieldkit.containers": "Containers",
   "station.fieldkit.backpacks": "Backpacks",
   "station.fieldkit.rigs": "Chest Rigs",
-  "station.fieldkit.medical": "Medical"
+  "station.fieldkit.medical": "Medical",
+  "subtitles.fieldkit.ifak_zip_open": "IFAK unzips",
+  "subtitles.fieldkit.ifak_zip_close": "IFAK zips shut",
+  "subtitles.fieldkit.medical_grab": "Medical supply drawn",
+  "subtitles.fieldkit.pills_pop": "Painkillers popped",
+  "subtitles.fieldkit.bandage_wrap": "Bandage wrapped",
+  "subtitles.fieldkit.injector_use": "Auto-injector fired",
+  "subtitles.fieldkit.gear_open": "Tactical gear opened",
+  "subtitles.fieldkit.junk_box_open": "Hard case unlatched",
+  "subtitles.fieldkit.junk_box_close": "Hard case latched",
+  "subtitles.fieldkit.plate_install": "Armor plate installed",
+  "subtitles.fieldkit.plate_remove": "Armor plate removed",
+  "subtitles.fieldkit.headset_click": "Headset mounted",
+  "subtitles.fieldkit.armor_equip": "Tactical armor equipped"
 }

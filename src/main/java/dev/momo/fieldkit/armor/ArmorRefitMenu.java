@@ -1,6 +1,7 @@
 package dev.momo.fieldkit.armor;
 
 import dev.momo.fieldkit.FieldKit;
+import dev.momo.fieldkit.FieldSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -47,9 +48,13 @@ public final class ArmorRefitMenu extends AbstractContainerMenu {
         if (source < 0) {
             if (outgoing.isEmpty()) return false;
             ArmorRefit.setPart(original, slot, ItemStack.EMPTY);
+            FieldSounds.play(player, slot == ArmorRefit.Slot.HEADSET
+                ? FieldSounds.HEADSET_CLICK.get() : FieldSounds.PLATE_REMOVE.get(), 0.8f, 1f);
         } else {
             if (!slot.accepts(candidate(source))) return false;
             ArmorRefit.setPart(original, slot, inventory.removeItem(source, 1));
+            FieldSounds.play(player, slot == ArmorRefit.Slot.HEADSET
+                ? FieldSounds.HEADSET_CLICK.get() : FieldSounds.PLATE_INSTALL.get(), 0.8f, 1f);
         }
         if (!outgoing.isEmpty()) inventory.placeItemBackInInventory(outgoing);
         inventory.setChanged();
