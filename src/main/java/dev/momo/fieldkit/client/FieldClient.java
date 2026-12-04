@@ -101,6 +101,9 @@ public final class FieldClient {
             ? Component.translatable("tooltip.fieldkit.unit_total", CarryState.kg(unit), CarryState.kg(total))
             : Component.translatable("tooltip.fieldkit.total", CarryState.kg(total));
         event.getToolTip().add(line.withColor(0xb8ac94));
+        var size = dev.momo.fieldkit.ItemProfile.size(stack);
+        if (size != GearItem.Footprint.SINGLE)
+            event.getToolTip().add(Component.translatable("tooltip.fieldkit.footprint", size.columns(), size.rows()).withColor(0x8e9b93));
         String descKey = descriptionKey(item);
         var font = Minecraft.getInstance().font;
         if (descKey != null && font != null) {

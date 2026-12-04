@@ -15,6 +15,7 @@ public final class GridPainter {
         if (quality!=null) g.fillGradient(x+1, y+1, x+width-1, y+height-1, quality.top, quality.bottom);
         g.fill(x+1, y+1, x+width-1, y+2, 0x80606055);
         GearPreview.draw(g,stack,x,y,width,height);
+        if (!stack.isEmpty()) g.renderItemDecorations(net.minecraft.client.Minecraft.getInstance().font, stack, x+width-17, y+height-17);
     }
     public static void quality(GuiGraphics g, net.minecraft.world.item.ItemStack stack, int x, int y, int size) {
         var quality=dev.momo.fieldkit.ItemProfile.quality(stack);

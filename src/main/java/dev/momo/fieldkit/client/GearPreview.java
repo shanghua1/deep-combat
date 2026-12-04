@@ -1,9 +1,17 @@
 package dev.momo.fieldkit.client;
 
+import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.tacz.guns.api.item.IGun;
 import dev.momo.fieldkit.GearItem;
+import dev.momo.fieldkit.armor.HeadsetItem;
+import dev.momo.fieldkit.armor.PlateItem;
+import dev.momo.fieldkit.armor.TacticalArmor;
+import dev.momo.fieldkit.armor.WorkbenchBlock;
+import dev.momo.fieldkit.medical.MedicalItem;
+import dev.momo.fieldkit.storage.JunkBox;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
@@ -19,11 +27,16 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import org.joml.Vector3f;
 
-/** Fits a spinning GROUND model by the transformed vertices of the active resource pack. */
+/** Fits a spinning GROUND model for FieldKit 3D gear and scaled GUI icons for TaCZ/vanilla items. */
 public final class GearPreview {
     private record Bounds(float cx,float cy,float cz,float diameter,float height) {}
     private static final Map<BakedModel,Bounds> measured=new WeakHashMap<>();
     private static final float TILT=14, COS=Mth.cos(TILT*Mth.DEG_TO_RAD), SIN=Mth.sin(TILT*Mth.DEG_TO_RAD);
+    private static boolean usesSpinningModel(ItemStack stack) {
+        var item = stack.getItem();
+        return item instanceof GearItem || item instanceof JunkBox.Item || item instanceof TacticalArmor
+            || item instanceof HeadsetItem || item instanceof PlateItem || item instanceof WorkbenchBlock.Item;
+    }
     private static Bounds measure(BakedModel item) {
         var transform=new PoseStack();
         var ground=item.applyTransform(ItemDisplayContext.GROUND,transform,false);
@@ -51,8 +64,13 @@ public final class GearPreview {
             (float)Math.max(.01,Math.hypot(hi.x-lo.x,hi.z-lo.z)),Math.max(.01f,hi.y-lo.y));
     }
     public static void draw(GuiGraphics g,ItemStack stack,int x,int y,int width,int height) {
+        if (stack.isEmpty()) return;
         var mc=Minecraft.getInstance();
         var item=mc.getItemRenderer().getModel(stack,mc.level,mc.player,0);
+        if (!usesSpinningModel(stack)) {
+            drawGui(g, mc, stack, item, x, y, width, height);
+            return;
+        }
         Bounds b=measured.computeIfAbsent(item,GearPreview::measure);
         boolean turned=GearItem.rotated(stack);
         float scale=Math.min(((turned ? height : width)-6)/b.diameter,
@@ -73,6 +91,32 @@ public final class GearPreview {
         mc.getItemRenderer().renderStatic(stack,ItemDisplayContext.GROUND,LightTexture.FULL_BRIGHT,
             OverlayTexture.NO_OVERLAY,pose,g.bufferSource(),mc.level,0);
         g.flush(); pose.popPose(); g.disableScissor(); RenderSystem.disableDepthTest();
+    }
+    private static void drawGui(GuiGraphics g, Minecraft mc, ItemStack stack, BakedModel item, int x, int y, int width, int height) {
+        boolean turned=GearItem.rotated(stack);
+        float localW=turned ? height : width;
+        float localH=turned ? width : height;
+        float minSide=Math.min(localW,localH);
+        float scale=stack.getItem() instanceof IGun && !(stack.getItem() instanceof MedicalItem)
+            && minSide>=32f && Math.max(localW,localH)>=70f
+            ? Math.min(localW-6f,minSide*1.2f)
+            : Math.max(8f,minSide-(minSide<=20f ? 2f : 4f));
+        var pose=g.pose();
+        var min=pose.last().pose().transformPosition(x+1,y+1,0,new Vector3f());
+        var max=pose.last().pose().transformPosition(x+width-1,y+height-1,0,new Vector3f());
+        g.enableScissor(Mth.floor(min.x),Mth.floor(min.y),Mth.ceil(max.x),Mth.ceil(max.y));
+        g.flush(); pose.pushPose();
+        pose.translate(x+width*.5f,y+height*.5f,115);
+        if (turned) pose.mulPose(Axis.ZP.rotationDegrees(90));
+        pose.scale(scale,-scale,scale);
+        boolean flat=!item.usesBlockLight();
+        if (flat) Lighting.setupForFlatItems();
+        RenderSystem.enableDepthTest();
+        mc.getItemRenderer().render(stack,ItemDisplayContext.GUI,false,pose,g.bufferSource(),
+            LightTexture.FULL_BRIGHT,OverlayTexture.NO_OVERLAY,item);
+        g.flush();
+        if (flat) Lighting.setupFor3DItems();
+        pose.popPose(); g.disableScissor(); RenderSystem.disableDepthTest();
     }
     private GearPreview() {}
 }

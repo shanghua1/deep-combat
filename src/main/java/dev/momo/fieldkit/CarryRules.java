@@ -1,18 +1,96 @@
 package dev.momo.fieldkit;
 
+import com.tacz.guns.api.DefaultAssets;
+import com.tacz.guns.api.TimelessAPI;
+import com.tacz.guns.api.item.IAmmo;
+import com.tacz.guns.api.item.IAmmoBox;
+import com.tacz.guns.api.item.IAttachment;
+import com.tacz.guns.api.item.IGun;
+import com.tacz.guns.api.item.attachment.AttachmentType;
+import com.tacz.guns.block.AbstractGunSmithTableBlock;
+import dev.momo.fieldkit.armor.HeadsetItem;
+import dev.momo.fieldkit.armor.PlateItem;
+import dev.momo.fieldkit.armor.TacticalArmor;
+import dev.momo.fieldkit.armor.WorkbenchBlock;
+import dev.momo.fieldkit.medical.MedicalItem;
+import dev.momo.fieldkit.storage.JunkBox;
+import java.util.Locale;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.item.Item;
-import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.AnimalArmorItem;
 import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArrowItem;
+import net.minecraft.world.item.BedItem;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.BoatItem;
+import net.minecraft.world.item.BookItem;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.BrushItem;
+import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.DyeItem;
+import net.minecraft.world.item.ElytraItem;
+import net.minecraft.world.item.EnchantedBookItem;
+import net.minecraft.world.item.ExperienceBottleItem;
+import net.minecraft.world.item.FishingRodItem;
+import net.minecraft.world.item.FlintAndSteelItem;
+import net.minecraft.world.item.HoneyBottleItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.KnowledgeBookItem;
+import net.minecraft.world.item.MaceItem;
+import net.minecraft.world.item.MilkBucketItem;
+import net.minecraft.world.item.MinecartItem;
+import net.minecraft.world.item.PotionItem;
+import net.minecraft.world.item.ShearsItem;
+import net.minecraft.world.item.ShieldItem;
+import net.minecraft.world.item.SolidBucketItem;
+import net.minecraft.world.item.SpyglassItem;
+import net.minecraft.world.item.TieredItem;
+import net.minecraft.world.item.Tiers;
+import net.minecraft.world.item.TridentItem;
+import net.minecraft.world.item.WritableBookItem;
+import net.minecraft.world.item.WrittenBookItem;
 import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.level.block.AbstractFurnaceBlock;
+import net.minecraft.world.level.block.AnvilBlock;
+import net.minecraft.world.level.block.BannerBlock;
+import net.minecraft.world.level.block.BarrelBlock;
+import net.minecraft.world.level.block.BaseRailBlock;
+import net.minecraft.world.level.block.BaseTorchBlock;
+import net.minecraft.world.level.block.BeaconBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BrewingStandBlock;
+import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.CraftingTableBlock;
+import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.level.block.DropperBlock;
+import net.minecraft.world.level.block.EnchantingTableBlock;
+import net.minecraft.world.level.block.EnderChestBlock;
+import net.minecraft.world.level.block.GrindstoneBlock;
+import net.minecraft.world.level.block.HopperBlock;
+import net.minecraft.world.level.block.IronBarsBlock;
+import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.RespawnAnchorBlock;
+import net.minecraft.world.level.block.ScaffoldingBlock;
+import net.minecraft.world.level.block.ShulkerBoxBlock;
+import net.minecraft.world.level.block.SmithingTableBlock;
+import net.minecraft.world.level.block.SnowLayerBlock;
+import net.minecraft.world.level.block.StainedGlassBlock;
+import net.minecraft.world.level.block.TransparentBlock;
+import net.minecraft.world.level.block.VineBlock;
+import net.minecraft.world.level.block.WoolCarpetBlock;
 import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 public final class CarryRules {
@@ -99,23 +177,227 @@ public final class CarryRules {
             .forEach(item -> event.modify(item, builder -> builder.set(weight, defaultGrams(item))));
     }
     public static int unitGrams(ItemStack stack) {
+        if (stack.isEmpty()) return 0;
+        var item = stack.getItem();
+        if (!(item instanceof MedicalItem)) {
+            if (item instanceof IGun gun) return gunGrams(gun, stack);
+            if (item instanceof IAmmo ammo) return caliberGrams(ammo.getAmmoId(stack));
+            if (item instanceof IAmmoBox box) return ammoBoxGrams(box, stack);
+            if (item instanceof IAttachment att) return attachmentGrams(att.getAttachmentId(stack), att.getType(stack));
+        }
         return Math.max(0, stack.getOrDefault(FieldKit.WEIGHT_GRAMS.get(), 0));
     }
+
+    private static int gunGrams(IGun gun, ItemStack stack) {
+        var index = TimelessAPI.getCommonGunIndex(gun.getGunId(stack)).orElse(null);
+        float weightKg = index != null && index.getGunData() != null ? index.getGunData().getWeight() : 0f;
+        long total = weightKg > 0f ? Math.round(weightKg * 1000f) : fallbackGunGrams(index != null ? index.getType() : "");
+        int rounds = Math.max(0, gun.getCurrentAmmoCount(stack)) + (gun.hasBulletInBarrel(stack) ? 1 : 0);
+        if (rounds > 0) {
+            ResourceLocation ammoId = index != null && index.getGunData() != null ? index.getGunData().getAmmoId() : null;
+            total += (long) rounds * caliberGrams(ammoId);
+        }
+        for (AttachmentType type : AttachmentType.values()) {
+            if (type == AttachmentType.NONE) continue;
+            ResourceLocation attId = gun.getAttachmentId(stack, type);
+            if (attId != null && !DefaultAssets.isEmptyAttachmentId(attId)) total += attachmentGrams(attId, type);
+        }
+        return (int) Math.min(Integer.MAX_VALUE, total);
+    }
+
+    private static int fallbackGunGrams(String gunType) {
+        if (gunType == null) return 3_200;
+        return switch (gunType.toLowerCase(Locale.ROOT)) {
+            case "pistol" -> 950;
+            case "smg" -> 2_600;
+            case "rifle" -> 3_600;
+            case "shotgun" -> 3_500;
+            case "dmr" -> 4_100;
+            case "sniper" -> 5_200;
+            case "mg" -> 7_500;
+            case "rpg" -> 6_800;
+            default -> 3_200;
+        };
+    }
+
+    private static int ammoBoxGrams(IAmmoBox box, ItemStack stack) {
+        int count = box.isCreative(stack) || box.isAllTypeCreative(stack) ? 0 : Math.max(0, box.getAmmoCount(stack));
+        return (int) Math.min(Integer.MAX_VALUE, 350L + (long) count * caliberGrams(box.getAmmoId(stack)));
+    }
+
+    private static int attachmentGrams(ResourceLocation attId, AttachmentType type) {
+        if (attId != null) {
+            var index = TimelessAPI.getCommonAttachmentIndex(attId).orElse(null);
+            if (index != null && index.getData() != null && index.getData().getWeight() > 0f)
+                return Math.round(index.getData().getWeight() * 1000f);
+        }
+        if (type == null) return 200;
+        return switch (type) {
+            case SCOPE -> 380;
+            case MUZZLE -> 280;
+            case STOCK -> 350;
+            case EXTENDED_MAG -> 260;
+            case GRIP -> 160;
+            case LASER -> 180;
+            default -> 200;
+        };
+    }
+
+    private static int caliberGrams(ResourceLocation ammoId) {
+        if (ammoId == null) return 18;
+        String path = ammoId.getPath().toLowerCase(Locale.ROOT);
+        if (path.contains("rocket") || path.equals("rpg_rocket")) return 1_200;
+        if (path.contains("40mm") || path.contains("grenade")) return 450;
+        if (path.contains("20x82")) return 140;
+        if (path.contains("50bmg")) return 115;
+        if (path.contains("338")) return 65;
+        if (path.contains("50ae") || path.contains("500mag")) return 50;
+        if (path.contains("12g") || path.contains("shot") || path.contains("gauge")) return 45;
+        if (path.contains("45_70")) return 32;
+        if (path.contains("762x54") || path.contains("792x57") || path.contains("30_06")) return 28;
+        if (path.contains("762x51") || path.contains("308") || path.contains("68x51")) return 24;
+        if (path.contains("762x39") || path.contains("6x43")) return 20;
+        if (path.contains("300blk") || path.contains("556x45") || path.contains("545x39") || path.contains("58x42")) return 15;
+        if (path.contains("46x30") || path.contains("57x28")) return 12;
+        if (path.contains("45acp") || path.contains("357mag")) return 18;
+        if (path.contains("9mm") || path.contains("762x25")) return 12;
+        if (path.contains("22wmr") || path.contains("22lr")) return 6;
+        return 18;
+    }
+
     private static int defaultGrams(Item item) {
         if (item instanceof GearItem gear) return gear.defaultGrams();
-        if (item instanceof dev.momo.fieldkit.armor.TacticalArmor armor) return armor.defaultGrams();
-        if (item instanceof dev.momo.fieldkit.armor.PlateItem plate) return plate.defaultGrams();
-        if (item instanceof dev.momo.fieldkit.armor.HeadsetItem) return 380;
-        if (item instanceof dev.momo.fieldkit.medical.MedicalItem med) return med.defaultGrams();
-        if (item instanceof dev.momo.fieldkit.storage.JunkBox.Item box) return box.defaultGrams();
+        if (item instanceof TacticalArmor armor) return armor.defaultGrams();
+        if (item instanceof PlateItem plate) return plate.defaultGrams();
+        if (item instanceof HeadsetItem) return 380;
+        if (item instanceof MedicalItem med) return med.defaultGrams();
+        if (item instanceof JunkBox.Item box) return box.defaultGrams();
         if (item instanceof SupplyItem supply) return supply.defaultGrams();
-        if (item instanceof dev.momo.fieldkit.armor.WorkbenchBlock.Item) return 12_000;
-        if (item instanceof ArmorItem) return 1_000;
-        if (item == Items.SHIELD) return 1_500;
-        if (item == Items.IRON_INGOT || item == Items.COPPER_INGOT || item == Items.GOLD_INGOT) return 500;
-        if (item == Items.ARROW || item == Items.FEATHER || item == Items.PAPER || item == Items.STRING) return 25;
-        if (item instanceof BlockItem) return 250;
-        return 100;
+        if (item instanceof WorkbenchBlock.Item) return 12_000;
+        if (item instanceof ArmorItem armor) return vanillaArmorGrams(armor);
+        if (item instanceof TieredItem tiered) return tieredToolGrams(tiered);
+        if (item instanceof ShieldItem) return 3_000;
+        if (item instanceof ElytraItem) return 1_200;
+        if (item instanceof BowItem) return 900;
+        if (item instanceof CrossbowItem) return 1_600;
+        if (item instanceof TridentItem) return 2_200;
+        if (item instanceof MaceItem) return 2_800;
+        if (item instanceof AnimalArmorItem) return 2_400;
+        if (item instanceof BoatItem) return BuiltInRegistries.ITEM.getKey(item).getPath().contains("chest") ? 3_500 : 3_000;
+        if (item instanceof MinecartItem) return 3_500;
+        if (item instanceof BedItem) return 2_200;
+        if (item == Items.BUCKET) return 400;
+        if (item instanceof BucketItem || item instanceof MilkBucketItem || item instanceof SolidBucketItem) return 1_400;
+        if (item instanceof PotionItem || item instanceof ExperienceBottleItem || item instanceof HoneyBottleItem
+            || item == Items.GLASS_BOTTLE || item == Items.DRAGON_BREATH || item == Items.OMINOUS_BOTTLE) return 250;
+        if (item instanceof FishingRodItem || item instanceof ShearsItem || item instanceof FlintAndSteelItem
+            || item instanceof BrushItem || item instanceof SpyglassItem) return 350;
+        if (item instanceof BookItem || item instanceof WrittenBookItem || item instanceof WritableBookItem
+            || item instanceof EnchantedBookItem || item instanceof KnowledgeBookItem) return 250;
+        if (item instanceof ArrowItem || item instanceof DyeItem) return 25;
+        if (item instanceof BlockItem blockItem) return blockGrams(item, blockItem.getBlock());
+        return miscItemGrams(item);
+    }
+
+    private static int vanillaArmorGrams(ArmorItem armor) {
+        String material = armor.getMaterial().unwrapKey().map(k -> k.location().getPath()).orElse("");
+        var type = armor.getType();
+        return switch (material) {
+            case "leather" -> switch (type) {
+                case HELMET -> 350; case CHESTPLATE -> 900; case LEGGINGS -> 650; case BOOTS -> 400; case BODY -> 700;
+            };
+            case "chainmail" -> switch (type) {
+                case HELMET -> 800; case CHESTPLATE -> 2_200; case LEGGINGS -> 1_600; case BOOTS -> 900; case BODY -> 1_800;
+            };
+            case "iron" -> switch (type) {
+                case HELMET -> 1_100; case CHESTPLATE -> 3_000; case LEGGINGS -> 2_100; case BOOTS -> 1_000; case BODY -> 2_200;
+            };
+            case "gold" -> switch (type) {
+                case HELMET -> 1_400; case CHESTPLATE -> 3_800; case LEGGINGS -> 2_700; case BOOTS -> 1_400; case BODY -> 2_800;
+            };
+            case "diamond" -> switch (type) {
+                case HELMET -> 1_200; case CHESTPLATE -> 3_200; case LEGGINGS -> 2_300; case BOOTS -> 1_200; case BODY -> 2_400;
+            };
+            case "netherite" -> switch (type) {
+                case HELMET -> 1_500; case CHESTPLATE -> 4_000; case LEGGINGS -> 2_900; case BOOTS -> 1_500; case BODY -> 3_000;
+            };
+            case "turtle" -> 900;
+            case "armadillo" -> 1_200;
+            default -> 1_000;
+        };
+    }
+
+    private static int tieredToolGrams(TieredItem tiered) {
+        if (tiered.getTier() instanceof Tiers tier) {
+            return switch (tier) {
+                case WOOD -> 400;
+                case STONE -> 700;
+                case IRON -> 1_000;
+                case DIAMOND -> 1_200;
+                case GOLD -> 1_400;
+                case NETHERITE -> 1_600;
+            };
+        }
+        return 900;
+    }
+
+    private static int blockGrams(Item item, Block block) {
+        if (block instanceof AbstractGunSmithTableBlock) return 12_000;
+        if (block instanceof AnvilBlock) return 6_000;
+        if (block instanceof ShulkerBoxBlock) return 1_200;
+        if (block instanceof ChestBlock || block instanceof BarrelBlock || block instanceof CraftingTableBlock) return 1_500;
+        if (block instanceof EnderChestBlock || block instanceof AbstractFurnaceBlock || block instanceof EnchantingTableBlock
+            || block instanceof SmithingTableBlock || block instanceof BeaconBlock || block instanceof RespawnAnchorBlock) return 2_200;
+        if (block instanceof BrewingStandBlock || block instanceof GrindstoneBlock
+            || block instanceof DispenserBlock || block instanceof DropperBlock || block instanceof HopperBlock) return 1_800;
+        if (block == Blocks.NETHERITE_BLOCK) return 3_500;
+        if (block == Blocks.OBSIDIAN || block == Blocks.CRYING_OBSIDIAN || block == Blocks.REINFORCED_DEEPSLATE) return 2_500;
+        if (block == Blocks.IRON_BLOCK || block == Blocks.GOLD_BLOCK || block == Blocks.COPPER_BLOCK
+            || block == Blocks.DIAMOND_BLOCK || block == Blocks.EMERALD_BLOCK || block == Blocks.LAPIS_BLOCK
+            || block == Blocks.REDSTONE_BLOCK || block == Blocks.RAW_IRON_BLOCK || block == Blocks.RAW_GOLD_BLOCK
+            || block == Blocks.RAW_COPPER_BLOCK || block == Blocks.COAL_BLOCK) return 1_800;
+        if (block instanceof LeavesBlock || block instanceof WoolCarpetBlock || block instanceof BushBlock
+            || block instanceof BaseTorchBlock || block instanceof VineBlock || block instanceof BannerBlock
+            || block instanceof LadderBlock || block instanceof BaseRailBlock || block instanceof ScaffoldingBlock
+            || block instanceof SnowLayerBlock) return 25;
+        if (block instanceof StainedGlassBlock || block instanceof TransparentBlock || block instanceof IronBarsBlock) return 80;
+        String path = BuiltInRegistries.ITEM.getKey(item).getPath();
+        if (path.endsWith("_wool")) return 40;
+        if (path.contains("glass")) return 80;
+        if (path.endsWith("_log") || path.endsWith("_wood") || path.endsWith("_stem") || path.endsWith("_hyphae")) return 180;
+        if (path.endsWith("_planks") || path.contains("oak_") || path.contains("spruce_") || path.contains("birch_")
+            || path.contains("jungle_") || path.contains("acacia_") || path.contains("dark_oak_")
+            || path.contains("mangrove_") || path.contains("cherry_") || path.contains("bamboo_")
+            || path.contains("crimson_") || path.contains("warped_")) return 100;
+        if (path.contains("dirt") || path.contains("sand") || path.contains("gravel") || path.contains("clay")
+            || path.contains("mud") || path.equals("netherrack") || path.equals("soul_soil")) return 100;
+        if (path.contains("stone") || path.contains("deepslate") || path.contains("granite") || path.contains("diorite")
+            || path.contains("andesite") || path.contains("tuff") || path.contains("basalt") || path.contains("brick")
+            || path.contains("terracotta") || path.contains("concrete") || path.contains("_ore")) return 150;
+        return 120;
+    }
+
+    private static int miscItemGrams(Item item) {
+        if (item == Items.IRON_NUGGET || item == Items.GOLD_NUGGET) return 30;
+        if (item == Items.FEATHER || item == Items.PAPER || item == Items.STRING || item == Items.STICK
+            || item == Items.WHEAT_SEEDS || item == Items.PUMPKIN_SEEDS || item == Items.MELON_SEEDS
+            || item == Items.BEETROOT_SEEDS || item == Items.SUGAR || item == Items.BONE_MEAL) return 25;
+        if (item == Items.RAW_COPPER || item == Items.RAW_IRON || item == Items.RAW_GOLD) return 250;
+        if (item == Items.COPPER_INGOT) return 350;
+        if (item == Items.IRON_INGOT) return 450;
+        if (item == Items.GOLD_INGOT) return 500;
+        if (item == Items.NETHERITE_INGOT) return 800;
+        if (item == Items.NETHERITE_SCRAP) return 400;
+        if (item == Items.BRICK || item == Items.NETHER_BRICK) return 200;
+        if (item == Items.COAL || item == Items.CHARCOAL || item == Items.FLINT || item == Items.GUNPOWDER) return 80;
+        if (item == Items.DIAMOND || item == Items.EMERALD || item == Items.LAPIS_LAZULI || item == Items.QUARTZ
+            || item == Items.AMETHYST_SHARD || item == Items.REDSTONE || item == Items.GLOWSTONE_DUST
+            || item == Items.PRISMARINE_SHARD || item == Items.PRISMARINE_CRYSTALS || item == Items.ECHO_SHARD) return 70;
+        if (item == Items.ENDER_PEARL || item == Items.ENDER_EYE || item == Items.BLAZE_ROD
+            || item == Items.SLIME_BALL || item == Items.MAGMA_CREAM || item == Items.BONE || item == Items.LEATHER) return 120;
+        if (item == Items.GOLDEN_APPLE || item == Items.ENCHANTED_GOLDEN_APPLE || item == Items.GOLDEN_CARROT) return 350;
+        if (item.components().has(DataComponents.FOOD)) return 100;
+        return 80;
     }
     private CarryRules() {}
 }
