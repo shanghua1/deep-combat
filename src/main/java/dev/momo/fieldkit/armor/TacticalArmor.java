@@ -1,12 +1,12 @@
 package dev.momo.fieldkit.armor;
 
 import dev.momo.fieldkit.FieldKit;
-import dev.momo.fieldkit.FieldSounds;
 import dev.momo.fieldkit.GearStorage;
 import dev.momo.fieldkit.layout.SlotGroup;
 import java.util.List;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -25,7 +25,7 @@ public final class TacticalArmor extends ArmorItem implements GearStorage {
 
     public TacticalArmor(Type piece, int armor, int toughness, List<SlotGroup> storage, List<ArmorRefit.Slot> refitSlots) {
         super(Holder.direct(new ArmorMaterial(java.util.Map.of(piece, armor), net.minecraft.world.item.ArmorMaterials.NETHERITE.value().enchantmentValue(),
-            FieldSounds.ARMOR_EQUIP, () -> Ingredient.EMPTY, List.of(), toughness, 0)),
+            SoundEvents.ARMOR_EQUIP_IRON, () -> Ingredient.EMPTY, List.of(), toughness, 0)),
             piece, new Properties().durability(piece.getDurability(37)));
         this.piece = piece;
         this.storage = List.copyOf(storage);

@@ -1,10 +1,7 @@
 package dev.momo.fieldkit.menu;
 
 import dev.momo.fieldkit.FieldKit;
-import dev.momo.fieldkit.FieldSounds;
 import dev.momo.fieldkit.GearStorage;
-import dev.momo.fieldkit.ground.GroundGearMenu;
-import dev.momo.fieldkit.storage.JunkBox;
 import net.minecraft.world.item.Item;
 import java.util.ArrayList;
 import java.util.List;
@@ -134,10 +131,6 @@ public final class GearWindows {
         window.bind(origin);
         announce(window,origin.index);
         menu.sendAllDataToRemote();
-        if (!(menu instanceof GroundGearMenu gm && (origin == gm.packSlot() || origin == gm.rigSlot()))) {
-            FieldSounds.play(player, gear instanceof JunkBox.Item
-                ? FieldSounds.JUNK_BOX_OPEN.get() : FieldSounds.GEAR_OPEN.get(), 0.7f, 1f);
-        }
         return true;
     }
     boolean close(int id) {

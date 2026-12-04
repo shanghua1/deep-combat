@@ -1,7 +1,6 @@
 package dev.momo.fieldkit.ground;
 
 import dev.momo.fieldkit.FieldKit;
-import dev.momo.fieldkit.FieldSounds;
 import dev.momo.fieldkit.GearItem;
 import dev.momo.fieldkit.layout.SlotGroup;
 import dev.momo.fieldkit.layout.LoadoutLayout;
@@ -93,9 +92,6 @@ public final class GroundGearMenu extends GearMenu {
         });
         for (Slot slot:slots) if (slot instanceof GearCell c) cellsByPosition.put(position(slot.x,slot.y),c);
         storage.startOpen(inv.player);
-        if (!(storage instanceof dev.momo.fieldkit.storage.JunkBox.Entity)) {
-            FieldSounds.play(inv.player, FieldSounds.GEAR_OPEN.get(), 0.7f, 1f);
-        }
     }
     private static long position(int x,int y) { return ((long)x<<32) | (y&0xffffffffL); }
     public GearCell cellAt(int x,int y) { return cellsByPosition.get(position(x,y)); }
