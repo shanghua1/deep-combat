@@ -15,10 +15,30 @@
 
 ## 实机画面
 
-| 实机行装界面与重装穿戴 | 第一人称模块化医疗包演示 |
-| :---: | :---: |
-| ![实机行装与穿戴画面](docs/showcase/ingame_loadout.jpg) | ![模块化医疗包实机演示](docs/showcase/ingame_modular_medkit.jpg) |
-| AS 雪地重装 + 导轨耳机穿戴、胸挂/口袋/背包空间分仓、生命/护甲/负重条 | 四槽模块化医疗包展开实拍，支持自由装填并单手抽用各类急救药品 |
+<table>
+  <tr>
+    <th align="center" width="72%">实机行装界面与重装穿戴</th>
+    <th align="center" width="28%">68 格空间背包分仓展示</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/showcase/ingame_loadout.jpg" alt="实机行装与穿戴画面" width="100%"/></td>
+    <td align="center"><img src="docs/showcase/ingame_backpack_grid.png" alt="68格空间背包分仓展示" width="100%"/></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>AS 雪地重装 + 导轨耳机、TaCZ 枪械多格占格与品质底色、胸挂 3D 网格预览、负重/护甲/吸收生命状态条</sub></td>
+    <td align="center"><sub>AS-EBP68 精英背包展开实拍（主仓 + 两侧长袋 + 三组底袋，移速 -5% / 自重 2.4 kg）</sub></td>
+  </tr>
+</table>
+
+<div align="center">
+
+**第一人称模块化医疗包演示**
+
+<img src="docs/showcase/ingame_modular_medkit.jpg" alt="模块化医疗包实机演示" width="760"/>
+
+<sub>四槽模块化医疗包展开实拍，支持自由装填并单手抽用各类急救药品</sub>
+
+</div>
 
 ---
 
