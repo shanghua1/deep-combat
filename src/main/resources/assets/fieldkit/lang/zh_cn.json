@@ -236,6 +236,7 @@
   "color.fieldkit.comtac8_wolf_gray": "狼灰",
   "color.fieldkit.comtac8_snow_camo": "雪地迷彩",
   "color.fieldkit.comtac8_desert_camo": "沙地迷彩",
+  "tooltip.fieldkit.headset_specs": "前向拾音 %sm · 环境降噪 %s%% · 压枪恢复 %s",
   "block.fieldkit.deep_combat_workbench": "DC-WS01 深度作战战术整备站",
   "description.fieldkit.deep_combat_workbench": "集护甲插板改装、头盔配件装配、医疗配药与补给制作于一体的双格战术整备台，配备防静电蓝图垫、三防诊断终端与暖白 LED 顶灯。",
   "refit.fieldkit.title": "装备改装",

@@ -236,6 +236,7 @@
   "color.fieldkit.comtac8_wolf_gray": "Wolf Gray",
   "color.fieldkit.comtac8_snow_camo": "Snow Camo",
   "color.fieldkit.comtac8_desert_camo": "Desert Camo",
+  "tooltip.fieldkit.headset_specs": "Frontal Pickup %sm · ANC %s%% · Blast Recovery %s",
   "block.fieldkit.deep_combat_workbench": "DC-WS01 Deep Combat Supply Station",
   "description.fieldkit.deep_combat_workbench": "Two-block tactical outfitting bench integrating armor refit, helmet mounting, medical packing, and supply crafting.",
   "refit.fieldkit.title": "Equipment Refit",

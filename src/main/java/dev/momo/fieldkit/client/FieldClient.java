@@ -30,8 +30,13 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class FieldClient {
     private static final ModConfigSpec.Builder OPTIONS = new ModConfigSpec.Builder();
     static final ModConfigSpec.BooleanValue SMOOTH_BARS = OPTIONS.comment("Smooth inventory status-gauge changes.").define("smoothStatusBars", true);
+    static final ModConfigSpec.BooleanValue ENABLE_ACOUSTICS = OPTIONS.comment("Enable Deep Combat tactical headset EQ, metric hearing range, blast compressor, and voxel spatial audio.").define("enableTacticalAcoustics", true);
+    static final ModConfigSpec.BooleanValue AUTO_HRTF = OPTIONS.comment("Automatically enable OpenAL Soft binaural HRTF when wearing a tactical headset.").define("autoEnableHrtf", true);
+    static final ModConfigSpec.BooleanValue PORTAL_DIFFRACTION = OPTIONS.comment("Enable Rainbow Six-style voxel doorway/corridor portal sound diffraction (auto-yields to Sound Physics Remastered if installed).").define("enablePortalDiffraction", true);
     public FieldClient(IEventBus bus, ModContainer container) {
         container.registerConfig(ModConfig.Type.CLIENT, OPTIONS.build());
+        bus.addListener((net.neoforged.fml.event.config.ModConfigEvent.Loading e) -> syncAcousticConfig());
+        bus.addListener((net.neoforged.fml.event.config.ModConfigEvent.Reloading e) -> syncAcousticConfig());
         bus.addListener(EquipmentItemRenderer::register);
         bus.addListener(this::screens);
         bus.addListener(this::layers);
@@ -44,12 +49,18 @@ public final class FieldClient {
         NeoForge.EVENT_BUS.addListener(this::goldHotbar);
         NeoForge.EVENT_BUS.addListener(this::itemWeight);
         NeoForge.EVENT_BUS.addListener(this::openInventory);
-        NeoForge.EVENT_BUS.addListener(HeadsetAcoustics::onPlaySound);
+        NeoForge.EVENT_BUS.addListener(dev.momo.fieldkit.client.acoustics.AcousticCommands::register);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST,
             (net.neoforged.neoforge.client.event.RenderHandEvent event) -> {
                 if (Minecraft.getInstance().screen instanceof TacticalRefitScreen) event.setCanceled(true);
             });
     }
+    private static void syncAcousticConfig() {
+        dev.momo.fieldkit.client.acoustics.DynamicAcousticEngine.configure(
+            ENABLE_ACOUSTICS.get(), AUTO_HRTF.get(), PORTAL_DIFFRACTION.get()
+        );
+    }
+
     private void screens(RegisterMenuScreensEvent event) {
         event.register(FieldKit.MENU.get(), FieldScreen::new);
         event.register(FieldKit.ARMOR_REFIT.get(), ArmorRefitScreen::new);
