@@ -12,8 +12,8 @@ public record SlotFrame(int fill, int shadow, int highlight, int seam, int accen
     private static final Map<ResourceLocation, SlotFrame> REGISTRY = new HashMap<>();
     public static final SlotFrame VANILLA = register(FieldKit.id("vanilla"),
         new SlotFrame(0xff8b8b8b, 0xff373737, 0xffffffff, 0xff707070, 0, false));
-    public static final SlotFrame POCKET = register(FieldKit.id("pocket_blue"),
-        new SlotFrame(0xff8b9ba7, 0xff3d5971, 0xffc0dbe9, 0xff6c808e, 0xff7097b2, false));
+    public static final SlotFrame POCKET = register(FieldKit.id("pocket_neutral"),
+        new SlotFrame(0xff8b8b8b, 0xff373737, 0xffffffff, 0xff707070, 0, false));
     public static final SlotFrame OFFHAND = register(FieldKit.id("offhand_gold"),
         new SlotFrame(0xff948c79, 0xff634c32, 0xffebc780, 0xff786e5c, 0xffba9354, false,
             FieldKit.id("textures/gui/trim/brass.png")));

@@ -16,7 +16,7 @@ public final class GearContents extends SimpleContainer {
     private ItemStack owner = ItemStack.EMPTY;
     private ItemContainerContents snapshot = ItemContainerContents.EMPTY;
 
-    GearContents(Supplier<ItemStack> mounted, GearStorage expected) {
+    public GearContents(Supplier<ItemStack> mounted, GearStorage expected) {
         this(mounted, expected, () -> {});
     }
     public GearContents(Supplier<ItemStack> mounted, GearStorage expected, Runnable commitParent) {

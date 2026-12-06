@@ -175,8 +175,14 @@ public final class FieldKit {
         NeoForge.EVENT_BUS.addListener(this::dropGear);
     }
     private static void swapHands(net.neoforged.neoforge.event.entity.living.LivingSwapItemsEvent.Hands event) {
-        if (event.getEntity() instanceof ServerPlayer player && !dev.momo.fieldkit.menu.GearGrid.allows(player.getInventory(),
-                player.getInventory().selected, event.getItemSwappedToMainHand())) event.setCanceled(true);
+        // Offhand slot removed for pure FPS workflow
+        if (event.getEntity() instanceof ServerPlayer) event.setCanceled(true);
+    }
+    public record SyncRig(ItemStack rig) implements CustomPacketPayload {
+        public static final Type<SyncRig> TYPE = new Type<>(id("sync_rig"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, SyncRig> CODEC = StreamCodec.composite(
+            ItemStack.OPTIONAL_STREAM_CODEC, SyncRig::rig, SyncRig::new);
+        @Override public Type<SyncRig> type() { return TYPE; }
     }
     public record Open() implements CustomPacketPayload {
         public static final Open INSTANCE = new Open();
@@ -200,6 +206,12 @@ public final class FieldKit {
         event.registrar("3").playToServer(MedicalActions.Command.TYPE,MedicalActions.Command.CODEC,(message,ctx)->{
             if(ctx.player() instanceof ServerPlayer player) MedicalActions.command(player,message);
         });
+        event.registrar("3").playToServer(MedicalActions.QuickUse.TYPE, MedicalActions.QuickUse.CODEC, (message, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer player) MedicalActions.quickUse(player, message);
+        });
+        event.registrar("3").playToClient(SyncRig.TYPE, SyncRig.CODEC, (msg, ctx) -> {
+            dev.momo.fieldkit.client.QuickMedicalClient.setSyncedRig(msg.rig());
+        });
         event.registrar("3").playToClient(dev.momo.fieldkit.menu.GearWindows.Update.TYPE, dev.momo.fieldkit.menu.GearWindows.Update.CODEC, (msg, ctx) -> {
             if (ctx.player().containerMenu instanceof dev.momo.fieldkit.menu.GearMenu menu && menu.containerId == msg.menu())
                 menu.windows().receive(msg);
@@ -216,7 +228,9 @@ public final class FieldKit {
             Component.translatable("screen.fieldkit.loadout"))).isPresent();
     }
     private void dropGear(LivingDropsEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || player.getServer().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        MedicalActions.logout(player); // Restore any stashed weapon before drops are gathered
+        if (player.getServer().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)) return;
         ItemStackHandler equipment = player.getData(EQUIPMENT);
         for (int i = 0; i < equipment.getSlots(); i++) {
             ItemStack stack = equipment.extractItem(i, 1, false);

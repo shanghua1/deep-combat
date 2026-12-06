@@ -267,5 +267,14 @@
   "station.fieldkit.containers": "容器",
   "station.fieldkit.backpacks": "背包",
   "station.fieldkit.rigs": "胸挂",
-  "station.fieldkit.medical": "医疗"
+  "station.fieldkit.medical": "医疗",
+  "key.categories.fieldkit": "深度作战",
+  "key.fieldkit.open_loadout": "打开/关闭战术背包",
+  "key.fieldkit.quick_heal": "快捷打药 / 长按医疗轮盘",
+  "medical.fieldkit.wheel_title": "战地医疗",
+  "medical.fieldkit.wheel_cancel": "松开取消",
+  "medical.fieldkit.no_meds": "快捷栏、口袋与胸挂内暂无可用医疗道具",
+  "medical.fieldkit.src_hotbar": "快捷栏",
+  "medical.fieldkit.src_pocket": "口袋",
+  "medical.fieldkit.src_rig": "胸挂"
 }

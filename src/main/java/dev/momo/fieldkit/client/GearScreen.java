@@ -96,6 +96,17 @@ public abstract class GearScreen<T extends GearMenu> extends AbstractContainerSc
         if (pending != null && Util.getMillis()-firstClick >= 250) takePending();
     }
     @Override public boolean keyPressed(int key, int scan, int mods) {
+        if (FieldClient.KEY_OPEN_LOADOUT.matches(key, scan) && !hasAltDown()) {
+            pending = null;
+            while (FieldClient.KEY_OPEN_LOADOUT.consumeClick()) {}
+            onClose();
+            return true;
+        }
+        if (!FieldClient.KEY_QUICK_MED.isUnbound()
+            && FieldClient.KEY_QUICK_MED.getKey().equals(minecraft.options.keyInventory.getKey())
+            && minecraft.options.keyInventory.matches(key, scan)) {
+            return true;
+        }
         if (key==org.lwjgl.glfw.GLFW.GLFW_KEY_R && !hasControlDown() && !hasAltDown()) {
             Slot target=pending!=null ? pending : hoveredSlot;
             boolean carrying=dev.momo.fieldkit.ItemProfile.large(menu.getCarried());

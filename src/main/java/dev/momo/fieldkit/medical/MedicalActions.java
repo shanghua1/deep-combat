@@ -1,6 +1,10 @@
 package dev.momo.fieldkit.medical;
 
 import dev.momo.fieldkit.FieldKit;
+import dev.momo.fieldkit.GearStorage;
+import dev.momo.fieldkit.armor.TacticalArmor;
+import dev.momo.fieldkit.menu.GearContents;
+import dev.momo.fieldkit.menu.GearGrid;
 import dev.momo.fieldkit.skill.Skill;
 import dev.momo.fieldkit.skill.Training;
 import java.util.Map;
@@ -12,9 +16,9 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemContainerContents;
@@ -22,6 +26,8 @@ import net.minecraft.world.item.component.ItemContainerContents;
 public final class MedicalActions {
     public static final int OPENING=1, SELECT=2, GRAB=3, TREAT=4, CLOSING=5, RETURN=6, DISCARD=7, LOAD=8;
     public static final int BEGIN=0, PICK=1, CANCEL=2, REFILL=3, SWAP=4, REFIT=5, INSTALL=6, REMOVE=7;
+    public static final int SOURCE_HOTBAR = 0, SOURCE_POCKET = 1, SOURCE_RIG = 2;
+
     private static final Map<ServerPlayer,Session> sessions=new WeakHashMap<>();
     private static final class Session {
         final ItemStack stack;
@@ -29,6 +35,12 @@ public final class MedicalActions {
         final int id, handSlot, speedBonus;
         int phase, ticks, slot;
         net.minecraft.core.BlockPos bench;
+        // Quick-heal return bookkeeping: restores stashed weapon & returns medical item to Pocket/Rig/Hotbar
+        int restoreSelected = -1;
+        int returnSource = -1;
+        int returnSlot = -1;
+        ItemStack stashedWeapon = ItemStack.EMPTY;
+
         Session(ServerPlayer p,ItemStack stack) {
             this.stack=stack;
             int level=Training.level(p, Skill.CARE);
@@ -46,6 +58,13 @@ public final class MedicalActions {
             ByteBufCodecs.VAR_INT,Command::action,ByteBufCodecs.VAR_INT,Command::slot,ByteBufCodecs.VAR_INT,Command::session,Command::new);
         @Override public Type<Command> type(){return TYPE;}
     }
+    public record QuickUse(int sourceKind, int slotIndex) implements CustomPacketPayload {
+        public static final Type<QuickUse> TYPE = new Type<>(FieldKit.id("quick_medical"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, QuickUse> CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, QuickUse::sourceKind, ByteBufCodecs.VAR_INT, QuickUse::slotIndex, QuickUse::new);
+        @Override public Type<QuickUse> type() { return TYPE; }
+    }
+
     public static CompoundTag tag(ItemStack s){return s.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();}
     private static void put(ItemStack s,String name,int value){CustomData.update(DataComponents.CUSTOM_DATA,s,t->t.putInt(name,value));}
     public static int doses(ItemStack stack){
@@ -66,6 +85,10 @@ public final class MedicalActions {
     }
     public static int occupied(ItemStack kit) {
         return (int) contents(kit).stream().filter(stack -> !stack.isEmpty()).count();
+    }
+    public static boolean isUsableMedical(ItemStack stack) {
+        if (stack.isEmpty() || !(stack.getItem() instanceof MedicalItem m)) return false;
+        return m.kit ? total(stack) > 0 : doses(stack) > 0;
     }
     public static boolean isBench(net.minecraft.world.level.block.Block block) {
         return block instanceof com.tacz.guns.block.AbstractGunSmithTableBlock || block == FieldKit.ARMORY.bench().get();
@@ -89,19 +112,192 @@ public final class MedicalActions {
         return s.bench!=null && p.canInteractWithBlock(s.bench,0) &&
             isBench(p.level().getBlockState(s.bench).getBlock());
     }
+
+    /** Triggers full first-person medical animation directly from Hotbar, Pockets, or Equipped Chest Rig / Storage Vest. */
+    public static void quickUse(ServerPlayer p, QuickUse msg) {
+        if (!p.isAlive() || p.isSpectator() || sessions.containsKey(p) || p.containerMenu != p.inventoryMenu) return;
+        var inv = p.getInventory();
+        int prevSelected = inv.selected;
+
+        if (msg.sourceKind == SOURCE_HOTBAR) {
+            int slot = msg.slotIndex;
+            if (slot < 0 || slot >= GearGrid.HOTBAR_SIZE) return;
+            ItemStack med = inv.getItem(slot);
+            if (!isUsableMedical(med)) return;
+            if (inv.selected != slot) {
+                inv.selected = slot;
+                p.connection.send(new ClientboundSetCarriedItemPacket(slot));
+            }
+            Session s = startInternal(p);
+            if (s != null && prevSelected != slot) {
+                s.restoreSelected = prevSelected;
+            }
+            return;
+        }
+
+        if (msg.sourceKind == SOURCE_POCKET) {
+            int slot = msg.slotIndex;
+            if (slot < GearGrid.HOTBAR_SIZE || slot >= GearGrid.PLAYER_SLOTS) return;
+            ItemStack med = inv.getItem(slot);
+            if (!isUsableMedical(med)) return;
+            ItemStack taken = med.split(1);
+            inv.setItem(slot, med);
+            beginTemporaryHandUse(p, taken, SOURCE_POCKET, slot);
+            return;
+        }
+
+        if (msg.sourceKind == SOURCE_RIG) {
+            ItemStack rigHolder = activeRigHolder(p);
+            if (rigHolder.isEmpty() || !(rigHolder.getItem() instanceof GearStorage storage)) return;
+            int slot = msg.slotIndex;
+            if (slot < 0 || slot >= storage.capacity()) return;
+            GearContents contents = new GearContents(() -> rigHolder, storage);
+            ItemStack med = contents.getItem(slot);
+            if (!isUsableMedical(med)) return;
+            ItemStack taken = med.split(1);
+            contents.setItem(slot, med);
+            saveRigHolder(p, rigHolder);
+            beginTemporaryHandUse(p, taken, SOURCE_RIG, slot);
+        }
+    }
+
+    private static void beginTemporaryHandUse(ServerPlayer p, ItemStack medStack, int originKind, int originSlot) {
+        var inv = p.getInventory();
+        int handSlot = GearGrid.sanitizeSelected(inv);
+        ItemStack stashed = inv.getItem(handSlot).copy();
+        inv.setItem(handSlot, medStack);
+        Session s = startInternal(p);
+        if (s != null) {
+            s.stashedWeapon = stashed;
+            s.returnSource = originKind;
+            s.returnSlot = originSlot;
+        } else {
+            // Rollback if start failed
+            inv.setItem(handSlot, stashed);
+            returnItemToOrigin(p, medStack, originKind, originSlot);
+        }
+    }
+
+    public static ItemStack activeRigHolder(net.minecraft.world.entity.player.Player p) {
+        ItemStack chest = p.getItemBySlot(EquipmentSlot.CHEST);
+        if (TacticalArmor.hasStorage(chest)) return chest;
+        return p.getData(FieldKit.EQUIPMENT).getStackInSlot(0);
+    }
+
+    private static void saveRigHolder(ServerPlayer p, ItemStack rigHolder) {
+        ItemStack chest = p.getItemBySlot(EquipmentSlot.CHEST);
+        if (TacticalArmor.hasStorage(chest)) {
+            p.setItemSlot(EquipmentSlot.CHEST, rigHolder);
+        } else {
+            p.getData(FieldKit.EQUIPMENT).setStackInSlot(0, rigHolder);
+        }
+        p.getInventory().setChanged();
+    }
+
+    private static void returnItemToOrigin(ServerPlayer p, ItemStack returned, int originKind, int originSlot) {
+        if (returned.isEmpty()) return;
+        var inv = p.getInventory();
+        if (originKind == SOURCE_POCKET && originSlot >= GearGrid.HOTBAR_SIZE && originSlot < GearGrid.PLAYER_SLOTS) {
+            ItemStack cur = inv.getItem(originSlot);
+            if (cur.isEmpty()) {
+                inv.setItem(originSlot, returned);
+                return;
+            }
+            if (ItemStack.isSameItemSameComponents(cur, returned) && cur.getCount() < cur.getMaxStackSize()) {
+                cur.grow(returned.getCount());
+                inv.setItem(originSlot, cur);
+                return;
+            }
+        } else if (originKind == SOURCE_RIG) {
+            ItemStack rigHolder = activeRigHolder(p);
+            if (!rigHolder.isEmpty() && rigHolder.getItem() instanceof GearStorage storage && originSlot >= 0 && originSlot < storage.capacity()) {
+                GearContents contents = new GearContents(() -> rigHolder, storage);
+                ItemStack cur = contents.getItem(originSlot);
+                if (cur.isEmpty()) {
+                    contents.setItem(originSlot, returned);
+                    saveRigHolder(p, rigHolder);
+                    return;
+                }
+                if (ItemStack.isSameItemSameComponents(cur, returned) && cur.getCount() < cur.getMaxStackSize()) {
+                    cur.grow(returned.getCount());
+                    contents.setItem(originSlot, cur);
+                    saveRigHolder(p, rigHolder);
+                    return;
+                }
+            }
+        }
+        // Fallback: safe return to inventory/equipped gear/ground
+        int dest = GearGrid.pickupSlot(inv, returned);
+        if (dest >= 0) inv.setItem(dest, returned);
+        else if (!GearGrid.storeInEquipped(inv, returned) && !returned.isEmpty()) p.drop(returned, false);
+    }
+
     public static void start(ServerPlayer p){
+        startInternal(p);
+    }
+
+    private static Session startInternal(ServerPlayer p){
         var stack=p.getMainHandItem();
-        if(!(stack.getItem() instanceof MedicalItem m) || p.isSpectator() || !p.isAlive() || sessions.containsKey(p) || p.containerMenu!=p.inventoryMenu) return;
-        if(!m.kit && doses(stack)==0)return;
+        if(!(stack.getItem() instanceof MedicalItem m) || p.isSpectator() || !p.isAlive() || sessions.containsKey(p) || p.containerMenu!=p.inventoryMenu) return null;
+        if(!m.kit && doses(stack)==0) return null;
         var s=new Session(p,stack);sessions.put(p,s);
         CustomData.update(DataComponents.CUSTOM_DATA,stack,t->{t.putInt("med_session",s.id);t.putBoolean("med_veteran",s.experienced);t.putInt("med_speed_bonus",s.speedBonus);});
         phase(s,m.kit?OPENING:TREAT,m.kit?s.actionTicks(49,25):s.actionTicks(m.medicine.standalone,m.medicine.skilledStandalone));
+        return s;
     }
+
     private static void phase(Session s,int phase,int ticks){s.phase=phase;s.ticks=ticks;put(s.stack,"med_phase",phase);}
     private static void end(ServerPlayer p){
         var s=sessions.remove(p);
-        if(s!=null && s.phase==DISCARD) clearEmpty(s);
-        if(s!=null) CustomData.update(DataComponents.CUSTOM_DATA,s.stack,t->{t.remove("med_phase");t.remove("med_session");t.remove("med_slot");t.remove("med_speed_bonus");});
+        if(s==null) return;
+        if(s.phase==DISCARD) clearEmpty(s);
+        CustomData.update(DataComponents.CUSTOM_DATA,s.stack,t->{t.remove("med_phase");t.remove("med_session");t.remove("med_slot");t.remove("med_speed_bonus");});
+        // Restore stashed weapon and return medical item to Pocket/Rig cleanly
+        if (s.returnSource >= 0) {
+            var inv = p.getInventory();
+            ItemStack remainingMed = inv.getItem(s.handSlot) == s.stack ? s.stack.copy() : ItemStack.EMPTY;
+            inv.setItem(s.handSlot, ItemStack.EMPTY);
+            // If player auto-picked up an item into a shadow cell of a multi-cell stashed weapon mid-heal, relocate it cleanly first
+            if (!s.stashedWeapon.isEmpty() && !GearGrid.allows(inv, s.handSlot, s.stashedWeapon)) {
+                relocateConflictingHotbarCells(p, s.handSlot, s.stashedWeapon);
+            }
+            inv.setItem(s.handSlot, s.stashedWeapon);
+            if (!remainingMed.isEmpty()) {
+                returnItemToOrigin(p, remainingMed, s.returnSource, s.returnSlot);
+            }
+            inv.setChanged();
+        } else if (s.restoreSelected >= 0 && s.restoreSelected < GearGrid.HOTBAR_SIZE && p.getInventory().selected == s.handSlot) {
+            p.getInventory().selected = s.restoreSelected;
+            p.connection.send(new ClientboundSetCarriedItemPacket(s.restoreSelected));
+        }
+    }
+
+    private static void relocateConflictingHotbarCells(ServerPlayer p, int anchorSlot, ItemStack incoming) {
+        var inv = p.getInventory();
+        for (int i = GearGrid.GOLDEN_SLOTS; i < GearGrid.HOTBAR_SIZE; i++) {
+            if (i == anchorSlot) continue;
+            ItemStack other = inv.getItem(i);
+            if (other.isEmpty()) continue;
+            inv.setItem(i, ItemStack.EMPTY);
+            if (GearGrid.allows(inv, anchorSlot, incoming)) {
+                // This cell was blocking; relocate 'other' after placing incoming or into another free slot
+                int dest = GearGrid.pickupSlot(inv, other);
+                if (dest >= 0 && dest != anchorSlot && dest != i) {
+                    inv.setItem(dest, other);
+                } else if (!GearGrid.storeInEquipped(inv, other) && !other.isEmpty()) {
+                    p.drop(other, false);
+                }
+                if (GearGrid.allows(inv, anchorSlot, incoming)) return;
+            } else {
+                // Keep evicting until anchorSlot fits, temporarily holding 'other'
+                int dest = GearGrid.pickupSlot(inv, other);
+                if (dest >= 0 && dest != anchorSlot && dest != i) {
+                    inv.setItem(dest, other);
+                } else if (!GearGrid.storeInEquipped(inv, other) && !other.isEmpty()) {
+                    p.drop(other, false);
+                }
+            }
+        }
     }
     private static void clearEmpty(Session s) {
         if(((MedicalItem)s.stack.getItem()).kit) {

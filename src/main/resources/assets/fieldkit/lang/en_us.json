@@ -267,5 +267,14 @@
   "station.fieldkit.containers": "Containers",
   "station.fieldkit.backpacks": "Backpacks",
   "station.fieldkit.rigs": "Chest Rigs",
-  "station.fieldkit.medical": "Medical"
+  "station.fieldkit.medical": "Medical",
+  "key.categories.fieldkit": "Deep Combat",
+  "key.fieldkit.open_loadout": "Toggle Tactical Loadout",
+  "key.fieldkit.quick_heal": "Quick Heal / Hold Medical Wheel",
+  "medical.fieldkit.wheel_title": "Field Medical",
+  "medical.fieldkit.wheel_cancel": "Release to Cancel",
+  "medical.fieldkit.no_meds": "No usable medical supplies in Hotbar, Pockets, or Chest Rig",
+  "medical.fieldkit.src_hotbar": "Hotbar",
+  "medical.fieldkit.src_pocket": "Pocket",
+  "medical.fieldkit.src_rig": "Rig"
 }

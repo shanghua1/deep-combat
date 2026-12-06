@@ -1,13 +1,20 @@
 package dev.momo.fieldkit.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.momo.fieldkit.FieldKit;
 import dev.momo.fieldkit.GearItem;
 import dev.momo.fieldkit.CarryRules;
 import dev.momo.fieldkit.CarryState;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
@@ -25,9 +32,17 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.lwjgl.glfw.GLFW;
 
 @Mod(value = FieldKit.ID, dist = Dist.CLIENT)
 public final class FieldClient {
+    public static final KeyMapping KEY_OPEN_LOADOUT = new KeyMapping(
+        "key.fieldkit.open_loadout", GLFW.GLFW_KEY_TAB, "key.categories.fieldkit"
+    );
+    public static final KeyMapping KEY_QUICK_MED = new KeyMapping(
+        "key.fieldkit.quick_heal", GLFW.GLFW_KEY_E, "key.categories.fieldkit"
+    );
+
     private static final ModConfigSpec.Builder OPTIONS = new ModConfigSpec.Builder();
     static final ModConfigSpec.BooleanValue SMOOTH_BARS = OPTIONS.comment("Smooth inventory status-gauge changes.").define("smoothStatusBars", true);
     static final ModConfigSpec.BooleanValue ENABLE_ACOUSTICS = OPTIONS.comment("Enable Deep Combat tactical headset EQ, metric hearing range, blast compressor, and voxel spatial audio.").define("enableTacticalAcoustics", true);
@@ -45,10 +60,17 @@ public final class FieldClient {
         bus.addListener((EntityRenderersEvent.RegisterRenderers event) ->
             event.registerBlockEntityRenderer(FieldKit.JUNK_ENTITY.get(), context -> new JunkBoxRenderer()));
         bus.addListener(this::tooltips);
+        bus.addListener((RegisterKeyMappingsEvent event) -> {
+            event.register(KEY_OPEN_LOADOUT);
+            event.register(KEY_QUICK_MED);
+        });
         NeoForge.EVENT_BUS.addListener(this::movement);
         NeoForge.EVENT_BUS.addListener(this::goldHotbar);
+        NeoForge.EVENT_BUS.addListener(this::suppressTabList);
         NeoForge.EVENT_BUS.addListener(this::itemWeight);
         NeoForge.EVENT_BUS.addListener(this::openInventory);
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> QuickMedicalClient.tickInput(Minecraft.getInstance()));
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> QuickMedicalClient.reset());
         NeoForge.EVENT_BUS.addListener(dev.momo.fieldkit.client.acoustics.AcousticCommands::register);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST,
             (net.neoforged.neoforge.client.event.RenderHandEvent event) -> {
@@ -144,6 +166,16 @@ public final class FieldClient {
                 return "description.fieldkit." + key.getPath();
         }
         return null;
+    }
+
+    private void suppressTabList(RenderGuiLayerEvent.Pre event) {
+        if (!event.getName().equals(VanillaGuiLayers.TAB_LIST)) return;
+        if (!KEY_OPEN_LOADOUT.isUnbound()
+            && KEY_OPEN_LOADOUT.getKey().getType() == InputConstants.Type.KEYSYM
+            && KEY_OPEN_LOADOUT.getKey().getValue() == GLFW.GLFW_KEY_TAB
+            && !Screen.hasAltDown()) {
+            event.setCanceled(true);
+        }
     }
 
     private void openInventory(ScreenEvent.Opening event) {
