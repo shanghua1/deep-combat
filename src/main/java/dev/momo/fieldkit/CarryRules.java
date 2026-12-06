@@ -315,6 +315,7 @@ public final class CarryRules {
         if (item instanceof MedicalItem med) return med.defaultGrams();
         if (item instanceof JunkBox.Item box) return box.defaultGrams();
         if (item instanceof SupplyItem supply) return supply.defaultGrams();
+        if (item instanceof RationItem ration) return ration.defaultGrams();
         if (item instanceof WorkbenchBlock.Item) return 12_000;
         if (item instanceof ArmorItem armor) return vanillaArmorGrams(armor);
         if (item instanceof TieredItem tiered) return tieredToolGrams(tiered);

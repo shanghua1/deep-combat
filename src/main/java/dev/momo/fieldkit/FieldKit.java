@@ -11,6 +11,9 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.neoforged.bus.api.EventPriority;
 import dev.momo.fieldkit.menu.FieldMenu;
+import dev.momo.fieldkit.ground.DisplayPropBlock;
+import dev.momo.fieldkit.ground.DisplayPropBlockEntity;
+import dev.momo.fieldkit.ground.DisplayPropPlacement;
 import dev.momo.fieldkit.ground.GearBlock;
 import dev.momo.fieldkit.ground.GearBlockEntity;
 import dev.momo.fieldkit.ground.GroundGearMenu;
@@ -84,12 +87,16 @@ public final class FieldKit {
         () -> BlockEntityType.Builder.of(GearBlockEntity::new, java.util.stream.Stream.concat(
             java.util.stream.Stream.of(RIG_BLOCK.get(), PACK_BLOCK.get()),VARIANTS.stream().map(v->v.block().get()))
             .toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
+    public static final Supplier<DisplayPropBlock> DISPLAY_PROP_BLOCK = BLOCKS.register("display_prop", () -> new DisplayPropBlock());
+    public static final Supplier<BlockEntityType<DisplayPropBlockEntity>> DISPLAY_PROP_ENTITY = ENTITIES.register("display_prop",
+        () -> BlockEntityType.Builder.of(DisplayPropBlockEntity::new, DISPLAY_PROP_BLOCK.get()).build(null));
     public static final Supplier<GearItem> RIG = ITEMS.register("basic_rig", () ->
         new GearItem(RIG_BLOCK.get(), GearItem.Mount.RIG, LoadoutLayout.BASIC_RIG, new GearItem.Footprint(2, 3), GearQuality.GREEN, 600, -2));
     public static final Supplier<GearItem> BAG = ITEMS.register("field_pack", () ->
         new GearItem(PACK_BLOCK.get(), GearItem.Mount.BACKPACK, LoadoutLayout.FIELD_PACK, new GearItem.Footprint(3, 3), GearQuality.BLUE, 1100, -3));
     public static final DeferredItem<SupplyItem> FX_SUPPLY = ITEMS.register("fx_supply_pack", () -> new SupplyItem(GearQuality.BLUE, 850));
     public static final DeferredItem<SupplyItem> AS_SUPPLY = ITEMS.register("as_supply_pack", () -> new SupplyItem(GearQuality.PURPLE, 1350));
+    public static final DeferredItem<RationItem> CANNED_BEEF = ITEMS.register("canned_beef", () -> new RationItem(8, 0.9f, GearQuality.GREEN, 340));
     private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, ID);
     public static final Supplier<DataComponentType<Integer>> WEIGHT_GRAMS = COMPONENTS.registerComponentType("weight_grams",
         builder -> builder.persistent(Codec.intRange(0, Integer.MAX_VALUE)).networkSynchronized(ByteBufCodecs.VAR_INT));
@@ -142,6 +149,7 @@ public final class FieldKit {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer p) MedicalActions.logout(p);
         });
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, DisplayPropPlacement::onRightClickBlock);
         NeoForge.EVENT_BUS.addListener(MedicalActions::atBench);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, TaczPlateProtection::recordHit);
         NeoForge.EVENT_BUS.addListener(dev.momo.fieldkit.skill.Training::medicalItemFinished);

@@ -62,6 +62,8 @@ public final class FieldClient {
             event.registerBlockEntityRenderer(FieldKit.WORKBENCH_ENTITY.get(), context -> new WorkbenchRenderer()));
         bus.addListener((EntityRenderersEvent.RegisterRenderers event) ->
             event.registerBlockEntityRenderer(FieldKit.JUNK_ENTITY.get(), context -> new JunkBoxRenderer()));
+        bus.addListener((EntityRenderersEvent.RegisterRenderers event) ->
+            event.registerBlockEntityRenderer(FieldKit.DISPLAY_PROP_ENTITY.get(), context -> new DisplayPropRenderer()));
         bus.addListener(this::tooltips);
         bus.addListener((RegisterKeyMappingsEvent event) -> {
             event.register(KEY_OPEN_LOADOUT);
@@ -175,6 +177,12 @@ public final class FieldClient {
         var size = dev.momo.fieldkit.ItemProfile.size(stack);
         if (size != GearItem.Footprint.SINGLE)
             event.getToolTip().add(Component.translatable("tooltip.fieldkit.footprint", size.columns(), size.rows()).withColor(0x8e9b93));
+        if (dev.momo.fieldkit.ground.DisplayPropBlockEntity.isDisplayable(stack)) {
+            String hintKey = item instanceof dev.momo.fieldkit.armor.PlateItem
+                ? "tooltip.fieldkit.placeable_plate"
+                : "tooltip.fieldkit.placeable_prop";
+            event.getToolTip().add(Component.translatable(hintKey).withColor(0x88b89b));
+        }
         String descKey = descriptionKey(item);
         var font = Minecraft.getInstance().font;
         if (descKey != null && font != null) {
@@ -191,6 +199,7 @@ public final class FieldClient {
                 || item instanceof dev.momo.fieldkit.armor.PlateItem
                 || item instanceof dev.momo.fieldkit.medical.MedicalItem
                 || item instanceof dev.momo.fieldkit.SupplyItem
+                || item instanceof dev.momo.fieldkit.RationItem
                 || item instanceof dev.momo.fieldkit.armor.WorkbenchBlock.Item) {
             var key = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
             if (key != null && FieldKit.ID.equals(key.getNamespace()))

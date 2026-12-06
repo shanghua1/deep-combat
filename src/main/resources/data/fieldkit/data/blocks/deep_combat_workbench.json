@@ -48,6 +48,14 @@
         "id": "fieldkit:ifak_medkit",
         "count": 1
       }
+    },
+    {
+      "id": "fieldkit:food",
+      "name": "station.fieldkit.food",
+      "icon": {
+        "id": "fieldkit:canned_beef",
+        "count": 1
+      }
     }
   ]
 }

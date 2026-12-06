@@ -178,6 +178,7 @@ public final class ItemProfile {
         if (item instanceof PlateItem plate) return plate.quality();
         if (item instanceof JunkBox.Item box) return box.quality();
         if (item instanceof SupplyItem supply) return supply.quality();
+        if (item instanceof RationItem ration) return ration.quality();
         if (item instanceof MedicalItem med) {
             if (med.kit) return GearQuality.PURPLE;
             return switch(med.medicine) {
