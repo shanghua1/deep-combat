@@ -113,6 +113,6 @@
 
 ## 环境与文档
 
-- **运行依赖**：Minecraft `1.21.1` + NeoForge `21.1.265` + [TaCZ `1.2.0-hotfix`](https://modrinth.com/mod/timeless-and-classics-zero/version/tJiZL0He)（客户端与服务端共用同一份 Jar）。
+- **运行依赖**：Minecraft `1.21.1` + NeoForge `21.1.265` + [TaCZ `1.2.0-hotfix`](https://modrinth.com/mod/timeless-and-classics-zero/version/tJiZL0He)（双端）+ [Presence Footsteps (NeoForge)](https://modrinth.com/mod/pf-neoforge)（客户端硬前置，提供全材质脚步与灌木拟音，并自动对接本模组 72m+ 战术耳机拾音与彩六门洞绕射）。
 - **本地构建**：执行 `gradlew.bat build` 生成模组至 `build/libs/`，执行 `gradlew.bat runClient` 启动开发客户端。
 - **延伸文档**：[全物品型号与世界观设定表](docs/ITEM_SPECS_AND_LORE.md) · [详细开发路线图](docs/ROADMAP_TODO.md) · [装备配色与分仓](docs/装备配色与分仓.md)

@@ -16,6 +16,9 @@ dependencies {
     def installed = file('run/mods/tacz-neoforge-1.21.1-1.2.0-hotfix.jar')
     if (installed.exists()) compileOnly files(installed)
     else implementation 'maven.modrinth:timeless-and-classics-zero:tJiZL0He'
+    def pfJar = fileTree('run/mods').matching { include 'PresenceFootsteps-*.jar' }.files.find()
+    if (pfJar != null) compileOnly files(pfJar)
+    else compileOnly 'maven.modrinth:pf-neoforge:1.21.1-1.12.0-beta.1'
 }
 
 neoForge {

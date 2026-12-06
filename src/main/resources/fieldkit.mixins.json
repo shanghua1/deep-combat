@@ -4,6 +4,6 @@
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
   "mixins": ["SupplyRecipeMixin", "ArmorAttributeMixin", "TaczPlateDamageMixin", "TacticalArmorBreakMixin", "SprintMixin", "JumpMixin", "EffectTimeAccess", "TrainingMixin", "InstantEffectMixin", "InventoryGridMixin", "InventorySlotMixin", "MenuSwapMixin", "ServerSoundRangeMixin", "TaczSoundRangeMixin"],
-  "client": ["client.SupplyCraftButtonMixin", "client.ArmorRefitKeyMixin", "client.RefitDiagramMixin", "client.SlotQualityMixin", "client.HeartTypeAccess", "client.MedicalModelMixin", "client.MedicalViewMixin", "client.MedicalItemPresentationMixin", "client.MedicalExteriorMixin", "client.MedicalHudMixin", "client.EmbeddedCreativeRenderMixin", "client.SoundBufferMixin", "client.LibraryHrtfMixin", "client.ChannelAcousticMixin", "client.SoundEngineAcousticMixin"],
+  "client": ["client.SupplyCraftButtonMixin", "client.ArmorRefitKeyMixin", "client.RefitDiagramMixin", "client.SlotQualityMixin", "client.HeartTypeAccess", "client.MedicalModelMixin", "client.MedicalViewMixin", "client.MedicalItemPresentationMixin", "client.MedicalExteriorMixin", "client.MedicalHudMixin", "client.EmbeddedCreativeRenderMixin", "client.SoundBufferMixin", "client.LibraryHrtfMixin", "client.ChannelAcousticMixin", "client.SoundEngineAcousticMixin", "client.PresenceFootstepsRangeMixin"],
   "injectors": { "defaultRequire": 1 }
 }

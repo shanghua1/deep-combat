@@ -26,6 +26,13 @@ ordering="AFTER"
 side="BOTH"
 
 [[dependencies.fieldkit]]
+modId="presencefootsteps"
+type="required"
+versionRange="[1.21.1-1.10,)"
+ordering="AFTER"
+side="CLIENT"
+
+[[dependencies.fieldkit]]
 modId="minecraft"
 type="required"
 versionRange="[1.21.1]"

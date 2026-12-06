@@ -398,13 +398,14 @@ public final class DynamicAcousticEngine {
             return SoundKind.AMBIENT;
         }
 
-        // Player's own footsteps / body movement right at feet
-        if (positioned && dist < 1.35 && (path.contains("step") || path.contains("swim") || path.contains("fall"))) {
+        // Player's own footsteps / foliage rustle / gear movement right at feet (including Presence Footsteps!)
+        boolean isPfSound = path.startsWith("presencefootsteps:") || path.startsWith("presencefootstepsmono:");
+        if (positioned && dist < 1.35 && (isPfSound || path.contains("step") || path.contains("swim") || path.contains("fall"))) {
             return SoundKind.SELF_STEP;
         }
 
-        // Tactical sounds: footsteps, doors, chests, foliage, eating, mobs, players, suppressed shots
-        if (isSilenced || src == SoundSource.HOSTILE || src == SoundSource.PLAYERS || src == SoundSource.NEUTRAL
+        // Tactical sounds: Presence Footsteps material steps & foliage, doors, chests, eating, mobs, players, suppressed shots
+        if (isPfSound || isSilenced || src == SoundSource.HOSTILE || src == SoundSource.PLAYERS || src == SoundSource.NEUTRAL
                 || src == SoundSource.BLOCKS
                 || path.contains("step") || path.contains("chest") || path.contains("door")
                 || path.contains("gate") || path.contains("trapdoor") || path.contains("lever")
