@@ -56,20 +56,46 @@ public final class MedicalScreen extends Screen {
     private static void trigger(String input){TimelessAPI.getGunDisplay(hand()).ifPresent(display->{
         var machine=display.getAnimationStateMachine();if(machine!=null)machine.trigger(input);
     });}
-    @SubscribeEvent public static void mouse(InputEvent.MouseButton.Pre e){
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGH)
+    public static void mouse(InputEvent.MouseButton.Pre e){
         var mc=Minecraft.getInstance();
-        if(mc.screen!=null || !(hand().getItem() instanceof MedicalItem) || e.getAction()!=GLFW.GLFW_PRESS)return;
-        if(mc.options.keyUse.matchesMouse(e.getButton()) || mc.options.keyAttack.matchesMouse(e.getButton())){
-            if(kit() && mc.options.keyUse.matchesMouse(e.getButton()) && mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit
-                && MedicalActions.isBench(mc.level.getBlockState(hit.getBlockPos()).getBlock()))return;
-            e.setCanceled(true);send(MedicalActions.BEGIN,0,0);
+        var stack=hand();
+        boolean isMed = stack.getItem() instanceof MedicalItem;
+        boolean isRation = stack.getItem() instanceof dev.momo.fieldkit.RationItem;
+        if(mc.screen!=null || (!isMed && !isRation) || e.getAction()!=GLFW.GLFW_PRESS)return;
+        boolean useKey = mc.options.keyUse.matchesMouse(e.getButton());
+        boolean attackKey = mc.options.keyAttack.matchesMouse(e.getButton());
+        if(!useKey && !attackKey) return;
+
+        if(useKey && mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit
+            && hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK && mc.level != null && mc.player != null) {
+            // IFAK right-clicking a workbench opens IFAK refit
+            if(kit() && !mc.player.isShiftKeyDown()
+                && MedicalActions.isBench(mc.level.getBlockState(hit.getBlockPos()).getBlock())) return;
+            // Backpack-style ground/table placement & stacking on normal Right-Click!
+            if(dev.momo.fieldkit.ground.DisplayPropPlacement.canPlaceAt(mc.level, mc.player, hit, stack)) {
+                e.setCanceled(true);
+                PacketDistributor.sendToServer(new dev.momo.fieldkit.ground.DisplayPropPlacement.PlacePacket(
+                    hit.getBlockPos(), hit.getDirection(), hit.getLocation()));
+                return;
+            }
+            // Clicking a chest/door/workbench without sneaking preserves block interaction
+            if(!mc.player.isShiftKeyDown()
+                && dev.momo.fieldkit.ground.DisplayPropPlacement.isInteractiveBlock(mc.level, hit.getBlockPos(), mc.level.getBlockState(hit.getBlockPos()))) {
+                return;
+            }
         }
+
+        e.setCanceled(true);
+        if(isMed) send(MedicalActions.BEGIN,0,0);
+        else PacketDistributor.sendToServer(dev.momo.fieldkit.RationActions.Start.INSTANCE);
     }
     @SubscribeEvent public static void tick(ClientTickEvent.Post e){
         var mc=Minecraft.getInstance();
         var stack=hand();
         var tag=MedicalActions.tag(stack);
-        int phase=stack.getItem() instanceof MedicalItem ? tag.getInt("med_phase") : 0;
+        int phase = stack.getItem() instanceof MedicalItem ? tag.getInt("med_phase")
+            : stack.getItem() instanceof dev.momo.fieldkit.RationItem ? tag.getInt("ration_phase") : 0;
         updateTreatmentView(mc,phase);
         if(kit() && mc.screen==null) {
             if (phase == MedicalActions.SELECT) mc.setScreen(new MedicalScreen(tag.getInt("med_session")));
@@ -79,9 +105,14 @@ public final class MedicalScreen extends Screen {
     }
     @SubscribeEvent(priority=net.neoforged.bus.api.EventPriority.LOWEST)
     public static void modelFov(ViewportEvent.ComputeFov e){
-        if(!e.usedConfiguredFov() && hand().getItem() instanceof MedicalItem item) {
-            int phase=MedicalActions.tag(hand()).getInt("med_phase");
-            e.setFOV(item.kit && (phase==0 || phase==MedicalActions.LOAD)?52:50);
+        if(!e.usedConfiguredFov()) {
+            var stack = hand();
+            if (stack.getItem() instanceof MedicalItem item) {
+                int phase=MedicalActions.tag(stack).getInt("med_phase");
+                e.setFOV(item.kit && (phase==0 || phase==MedicalActions.LOAD)?52:50);
+            } else if (stack.getItem() instanceof dev.momo.fieldkit.RationItem) {
+                e.setFOV(50);
+            }
         }
     }
     private static net.minecraft.client.CameraType savedCamera;

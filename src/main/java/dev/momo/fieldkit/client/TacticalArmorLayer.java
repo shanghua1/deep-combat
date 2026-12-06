@@ -26,12 +26,12 @@ final class TacticalArmorLayer extends RenderLayer<AbstractClientPlayer, PlayerM
             var defaultHeadset = EquipmentModels.get(key).getNode("default_headset");
             if (defaultHeadset != null) defaultHeadset.visible = false;
             EquipmentModels.bodyPart(key, "as_snow_armor", "armorHead", model.head, poses, buffers, light, overlay);
-            if (ArmorRefit.Slot.HEADSET.accepts(headset)) {
-                var band = EquipmentModels.get("tactical_headset").getNode("headband_bare");
-                if (band != null) band.visible = false;
-                EquipmentModels.bodyPart("tactical_headset", EquipmentModels.key(headset), "armorHead", model.head,
-                    poses, buffers, light, overlay);
+            if (headset.getItem() instanceof dev.momo.fieldkit.armor.HeadsetItem attached) {
+                renderHeadsetOnHead(attached, false, EquipmentModels.key(headset), model, poses, buffers, light, overlay);
             }
+        } else if (helmet.getItem() instanceof dev.momo.fieldkit.armor.HeadsetItem bareHeadset) {
+            // Bare-head wearing mode: show headband_bare and hide rail_mounts!
+            renderHeadsetOnHead(bareHeadset, true, EquipmentModels.key(helmet), model, poses, buffers, light, overlay);
         }
         var chest = player.getItemBySlot(EquipmentSlot.CHEST);
         if (chest.getItem() instanceof TacticalArmor) {
@@ -52,5 +52,19 @@ final class TacticalArmorLayer extends RenderLayer<AbstractClientPlayer, PlayerM
             EquipmentModels.bodyPart(key, "as_snow_armor", "armorRightBoot", model.rightLeg, poses, buffers, light, overlay);
             EquipmentModels.bodyPart(key, "as_snow_armor", "armorLeftBoot", model.leftLeg, poses, buffers, light, overlay);
         }
+    }
+
+    private static void renderHeadsetOnHead(dev.momo.fieldkit.armor.HeadsetItem headset, boolean bare, String skin,
+            PlayerModel<AbstractClientPlayer> model, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
+        var mesh = EquipmentModels.get(headset.modelId());
+        var band = mesh.getNode("headband_bare");
+        var rails = mesh.getNode("rail_mounts");
+        boolean oldBand = band != null && band.visible;
+        boolean oldRails = rails != null && rails.visible;
+        if (band != null) band.visible = bare;
+        if (rails != null) rails.visible = !bare;
+        EquipmentModels.bodyPart(headset.modelId(), skin, "armorHead", model.head, poses, buffers, light, overlay);
+        if (band != null) band.visible = oldBand;
+        if (rails != null) rails.visible = oldRails;
     }
 }

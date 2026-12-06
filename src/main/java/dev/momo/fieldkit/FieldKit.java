@@ -238,6 +238,12 @@ public final class FieldKit {
         event.registrar("3").playToServer(MedicalActions.QuickUse.TYPE, MedicalActions.QuickUse.CODEC, (message, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player) MedicalActions.quickUse(player, message);
         });
+        event.registrar("3").playToServer(RationActions.Start.TYPE, RationActions.Start.CODEC, (message, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer player) RationActions.start(player);
+        });
+        event.registrar("3").playToServer(DisplayPropPlacement.PlacePacket.TYPE, DisplayPropPlacement.PlacePacket.CODEC, (message, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer player) DisplayPropPlacement.handlePacket(player, message);
+        });
         event.registrar("3").playToClient(SyncRig.TYPE, SyncRig.CODEC, (msg, ctx) -> {
             dev.momo.fieldkit.client.QuickMedicalClient.setSyncedRig(msg.rig());
         });

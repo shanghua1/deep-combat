@@ -311,7 +311,7 @@ public final class CarryRules {
         if (item instanceof GearItem gear) return gear.defaultGrams();
         if (item instanceof TacticalArmor armor) return armor.defaultGrams();
         if (item instanceof PlateItem plate) return plate.defaultGrams();
-        if (item instanceof HeadsetItem) return 380;
+        if (item instanceof HeadsetItem headset) return headset.defaultGrams();
         if (item instanceof MedicalItem med) return med.defaultGrams();
         if (item instanceof JunkBox.Item box) return box.defaultGrams();
         if (item instanceof SupplyItem supply) return supply.defaultGrams();

@@ -193,7 +193,7 @@ public final class FieldClient {
         }
     }
     private static String descriptionKey(net.minecraft.world.item.Item item) {
-        if (item instanceof dev.momo.fieldkit.armor.HeadsetItem) return "description.fieldkit.comtac8";
+        if (item instanceof dev.momo.fieldkit.armor.HeadsetItem headset) return headset.descriptionKey();
         if (item instanceof dev.momo.fieldkit.storage.JunkBox.Item box)
             return ((dev.momo.fieldkit.storage.JunkBox) box.getBlock()).skin.equals("silver_alu")
                 ? "description.fieldkit.junk_box_silver_alu" : "description.fieldkit.junk_box_luxury";

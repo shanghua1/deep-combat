@@ -24,6 +24,8 @@ public record ArmorCatalog(Supplier<TacticalArmor> helmet, Supplier<TacticalArmo
         plate(blocks, items, equipment, plates, "lv6_uhmwpe", 88, 5, 3, GearQuality.GOLD, 1600);
         for (String finish : List.of("olive_drab", "wolf_gray", "snow_camo", "desert_camo"))
             equipment.add(items.register("comtac8_" + finish, () -> new HeadsetItem(finish)));
+        for (String finish : List.of("olive_drab", "tactical_black", "desert_sand"))
+            equipment.add(items.register("gssh01_" + finish, () -> HeadsetItem.gssh01(finish)));
         equipment.add(items.register("deep_combat_workbench", () -> new WorkbenchBlock.Item(bench.get())));
         return new ArmorCatalog(helmet, vest, leggings, boots, bench, List.copyOf(plates), List.copyOf(equipment));
     }

@@ -182,10 +182,10 @@ final class DisplayPropRenderer implements BlockEntityRenderer<DisplayPropBlockE
                 for (var part : model.getShouldRender()) {
                     part.render(poses, ItemDisplayContext.NONE, vertices, light, overlay);
                 }
-                // Render attached ComTac VIII headset mounted on helmet ARC rails!
+                // Render attached modular headset mounted on helmet ARC rails (rail_mounts only, no headband!)
                 ItemStack attached = ArmorRefit.part(stack, ArmorRefit.Slot.HEADSET);
-                if (attached.getItem() instanceof HeadsetItem) {
-                    renderHeadsetMesh(false, EquipmentModels.key(attached), poses, buffers, light, overlay);
+                if (attached.getItem() instanceof HeadsetItem mounted) {
+                    renderHeadsetMesh(mounted.modelId(), false, EquipmentModels.key(attached), poses, buffers, light, overlay);
                 }
             }
             case "as_iotv_armor" -> renderBedrock(
@@ -227,13 +227,14 @@ final class DisplayPropRenderer implements BlockEntityRenderer<DisplayPropBlockE
         }
         poses.scale(-scale, -scale, scale);
         poses.translate(0.0, (midY - 24f) / 16f, 0.0);
-        renderHeadsetMesh(true, EquipmentModels.key(stack), poses, buffers, light, overlay);
+        String modelId = stack.getItem() instanceof HeadsetItem h ? h.modelId() : "tactical_headset";
+        renderHeadsetMesh(modelId, true, EquipmentModels.key(stack), poses, buffers, light, overlay);
     }
 
     private static void renderHeadsetMesh(
-        boolean bare, String skin, PoseStack poses, MultiBufferSource buffers, int light, int overlay
+        String modelId, boolean bare, String skin, PoseStack poses, MultiBufferSource buffers, int light, int overlay
     ) {
-        var model = EquipmentModels.get("tactical_headset");
+        var model = EquipmentModels.get(modelId);
         var band = model.getNode("headband_bare");
         var rails = model.getNode("rail_mounts");
         boolean oldBand = band != null && band.visible;

@@ -4,6 +4,10 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -16,6 +20,13 @@ public final class RationActions {
     private static final int OPEN_TICKS = 32;    // 1.60s open_can
     private static final int EAT_TICKS = 37;     // 1.85s eat_bite
     private static final int DISCARD_TICKS = 19; // 0.95s discard_empty
+
+    public record Start() implements CustomPacketPayload {
+        public static final Start INSTANCE = new Start();
+        public static final Type<Start> TYPE = new Type<>(FieldKit.id("ration_start"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Start> CODEC = StreamCodec.unit(INSTANCE);
+        @Override public Type<Start> type() { return TYPE; }
+    }
 
     private static final Map<ServerPlayer, Session> SESSIONS = new WeakHashMap<>();
 
@@ -48,7 +59,10 @@ public final class RationActions {
             || SESSIONS.containsKey(p) || p.containerMenu != p.inventoryMenu) {
             return;
         }
-        if (!p.isCreative() && !p.getFoodData().needsFood()) return;
+        if (!p.isCreative() && !p.getFoodData().needsFood()) {
+            p.displayClientMessage(Component.translatable("ration.fieldkit.full"), true);
+            return;
+        }
         Session s = new Session(p, stack);
         SESSIONS.put(p, s);
         setPhase(s, OPEN, OPEN_TICKS);

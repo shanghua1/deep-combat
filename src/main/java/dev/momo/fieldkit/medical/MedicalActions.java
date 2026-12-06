@@ -303,7 +303,10 @@ public final class MedicalActions {
         if(((MedicalItem)s.stack.getItem()).kit) {
             var slots=contents(s.stack);
             if(doses(slots.get(s.slot))==0) {slots.set(s.slot,ItemStack.EMPTY);save(s.stack,slots);}
-        } else if(doses(s.stack)==0) s.stack.shrink(1);
+        } else if(doses(s.stack)==0) {
+            s.stack.shrink(1);
+            if (!s.stack.isEmpty()) put(s.stack, "med_doses", ((MedicalItem)s.stack.getItem()).medicine.doses);
+        }
     }
     public static void clearStale(ServerPlayer p,ItemStack stack){
         if(!stack.has(DataComponents.CUSTOM_DATA))return;

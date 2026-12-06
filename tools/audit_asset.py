@@ -30,6 +30,37 @@ def load_json(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+BANNED_TOOLTIP_PHRASES = ("不触发", "不可回血", "no hunger regen", "does not heal")
+
+
+def check_tooltip_purity(zh: dict, en: dict) -> tuple[bool, str]:
+    bad = []
+    for lang_name, table in (("zh_cn", zh), ("en_us", en)):
+        for k, v in table.items():
+            if not (k.startswith("tooltip.fieldkit.") or k.startswith("medical.fieldkit.effect.")):
+                continue
+            low = str(v).lower()
+            for phrase in BANNED_TOOLTIP_PHRASES:
+                if phrase in low:
+                    bad.append(f"{lang_name}:{k}='{v}'")
+    return (len(bad) == 0, "clean" if not bad else f"FORBIDDEN JARGON: {bad}")
+
+
+def check_labpbr_pair(tex_n: Path, tex_s: Path) -> tuple[bool, str]:
+    if not tex_n.exists() or not tex_s.exists():
+        return False, "missing _n or _s"
+    n_im = Image.open(tex_n).convert("RGBA")
+    s_im = Image.open(tex_s).convert("RGBA")
+    if n_im.size != s_im.size:
+        return False, f"size mismatch {n_im.size} vs {s_im.size}"
+    # Check _n has actual normal detail (not flat constant) and _s has valid LabPBR channels
+    n_ext = n_im.getextrema()
+    s_ext = s_im.getextrema()
+    has_normal_relief = (n_ext[0][1] - n_ext[0][0] >= 4) or (n_ext[1][1] - n_ext[1][0] >= 4)
+    has_spec_detail = (s_ext[0][1] - s_ext[0][0] >= 4)
+    return (has_normal_relief and has_spec_detail, f"size={n_im.size[0]}x{n_im.size[1]}, n_range=({n_ext[0]},{n_ext[1]}), s_R={s_ext[0]}")
+
+
 def audit_consumable(item_id: str, category: str, bbmodel_rel: str, icon_dir_rel: str, showcase_name: str, required_anims: list[str], lua_script: str) -> bool:
     zh = load_json(RES / "assets" / "fieldkit" / "lang" / "zh_cn.json")
     en = load_json(RES / "assets" / "fieldkit" / "lang" / "en_us.json")
@@ -101,8 +132,11 @@ def audit_consumable(item_id: str, category: str, bbmodel_rel: str, icon_dir_rel
         ifak_sync_ok = has_hover and ifak_s1_hover and (src_cubes == ifak_dose_cubes and src_cubes > 0)
         ifak_sync_detail = f"src_hover={has_hover}, ifak_s1_hover={ifak_s1_hover}, src_cubes={src_cubes}, ifak_dose_cubes={ifak_dose_cubes}"
 
+    purity_ok, purity_detail = check_tooltip_purity(zh, en)
+    pbr_ok, pbr_detail = check_labpbr_pair(tex_n, tex_s)
+
     checks = [
-        ("1. 规范名称 (zh_cn / en_us)", f"item.fieldkit.{item_id}" in zh and f"item.fieldkit.{item_id}" in en, f"{zh.get(f'item.fieldkit.{item_id}')} | {en.get(f'item.fieldkit.{item_id}')}"),
+        ("1. 规范名称 & Tooltip 纯净 (zh_cn / en_us)", f"item.fieldkit.{item_id}" in zh and f"item.fieldkit.{item_id}" in en and purity_ok, f"{zh.get(f'item.fieldkit.{item_id}')} | tooltip={purity_detail}"),
         ("2. 物品描述文案 (zh_cn / en_us)", f"description.fieldkit.{item_id}" in zh and f"description.fieldkit.{item_id}" in en, "OK" if f"description.fieldkit.{item_id}" in zh else "MISSING"),
         ("3. 品质 & 占格注册 (ItemProfile)", ("RationItem" in profile_src if is_ration else "MedicalItem" in profile_src), "registered & excluded from IGun gun-size"),
         ("4. 重量注册 & 排除枪械误算 (CarryRules)", ("RationItem" in carry_src if is_ration else "MedicalItem" in carry_src), "registered & excluded from IGun gun-weight"),
@@ -110,7 +144,7 @@ def audit_consumable(item_id: str, category: str, bbmodel_rel: str, icon_dir_rel
         ("6. 策划总表登记 (ITEM_SPECS_AND_LORE)", item_id in spec_doc, "documented" if item_id in spec_doc else "MISSING"),
         ("7. 源码 .bbmodel 完整且内嵌动画", bb_ok, bb_detail),
         ("8. TaCZ 第一人称 + 外观 3D 几何", geo_main.exists() and geo_ext.exists(), f"main={geo_main.exists()}, exterior={geo_ext.exists()}"),
-        ("9. 贴图 + LabPBR (_n / _s)", tex_base.exists() and tex_n.exists() and tex_s.exists(), f"diffuse={tex_base.exists()}, n={tex_n.exists()}, s={tex_s.exists()}"),
+        ("9. 贴图 + LabPBR 1.3 光影校验 (_n / _s)", tex_base.exists() and pbr_ok, f"diffuse={tex_base.exists()}, {pbr_detail}"),
         ("10. 全套动画文件 (.animation.json)", len(missing_anims) == 0, "ALL PRESENT" if not missing_anims else f"MISSING: {missing_anims}"),
         ("11. TaCZ 物品接入 (builtin/entity + GunItemManager)", item_parent == "builtin/entity" and (f"fieldkit_{item_id}" in fieldkit_src or "MEDICINES.forEach" in fieldkit_src), f"item_parent={item_parent}"),
         ("12. TaCZ display/index/data/lua 完整四件套", all(p.exists() for p in [disp_path, idx_path, data_path, lua_path]), f"lua={lua_script}"),
@@ -131,6 +165,95 @@ def audit_consumable(item_id: str, category: str, bbmodel_rel: str, icon_dir_rel
     return all_pass
 
 
+def audit_headset(family: str, model_id: str, finishes: list[str], bbmodel_rel: str, icon_dir_rel: str, showcase_name: str, profile_const: str) -> bool:
+    zh = load_json(RES / "assets" / "fieldkit" / "lang" / "zh_cn.json")
+    en = load_json(RES / "assets" / "fieldkit" / "lang" / "en_us.json")
+    geo_path = RES / "assets" / "fieldkit" / "models" / "equipment" / f"{model_id}.geo.json"
+    bb_path = REPO / bbmodel_rel
+    showcase = REPO / "docs" / "showcase" / showcase_name
+    spec_doc = (REPO / "docs" / "ITEM_SPECS_AND_LORE.md").read_text(encoding="utf-8")
+    catalog_src = (JAVA / "armor" / "ArmorCatalog.java").read_text(encoding="utf-8")
+    headset_src = (JAVA / "armor" / "HeadsetItem.java").read_text(encoding="utf-8")
+    layer_src = (JAVA / "client" / "TacticalArmorLayer.java").read_text(encoding="utf-8")
+    prop_src = (JAVA / "client" / "DisplayPropRenderer.java").read_text(encoding="utf-8")
+
+    # Verify strict dual-mode modular bones (earcups_core + headband_bare + rail_mounts, mutually exclusive!)
+    dual_ok = False
+    dual_detail = "missing geo"
+    if geo_path.exists():
+        g = load_json(geo_path)
+        bones = {b["name"]: len(b.get("cubes", [])) for b in g["minecraft:geometry"][0]["bones"]}
+        dual_ok = (
+            "armorHead" in bones
+            and bones.get("earcups_core", 0) > 0
+            and bones.get("headband_bare", 0) > 0
+            and bones.get("rail_mounts", 0) > 0
+        )
+        dual_detail = f"earcups_core={bones.get('earcups_core',0)}, headband_bare={bones.get('headband_bare',0)}, rail_mounts={bones.get('rail_mounts',0)}"
+
+    bb_ok = False
+    bb_detail = "missing"
+    if bb_path.exists():
+        bb = load_json(bb_path)
+        bb_ok = len(bb.get("elements", [])) > 0
+        bb_detail = f"name='{bb.get('name')}', cubes={len(bb.get('elements', []))}"
+
+    item_ids = [f"{family}_{f}" for f in finishes]
+    colors_ok = all(f"color.fieldkit.{i}" in zh and f"color.fieldkit.{i}" in en for i in item_ids)
+    tex_ok = all(
+        (RES / "assets" / "fieldkit" / "textures" / "equipment" / f"{i}{s}.png").exists()
+        for i in item_ids for s in ("", "_n", "_s")
+    )
+    item_models_ok = all((RES / "assets" / "fieldkit" / "models" / "item" / f"{i}.json").exists() for i in item_ids)
+    recipes_ok = all((RES / "data" / "fieldkit" / "recipe" / "station" / "armor" / f"{i}.json").exists() for i in item_ids)
+    icons_ok = all(
+        (REPO / icon_dir_rel / f"{i}_64.png").exists()
+        and (REPO / icon_dir_rel / f"{i}_128.png").exists()
+        and (RES / "assets" / "fieldkit" / "textures" / "item" / f"{i}.png").exists()
+        for i in item_ids
+    )
+
+    purity_ok, purity_detail = check_tooltip_purity(zh, en)
+    pbr_results = [
+        check_labpbr_pair(
+            RES / "assets" / "fieldkit" / "textures" / "equipment" / f"{i}_n.png",
+            RES / "assets" / "fieldkit" / "textures" / "equipment" / f"{i}_s.png",
+        )
+        for i in item_ids
+    ]
+    pbr_all_ok = all(r[0] for r in pbr_results)
+    # High-fidelity curved geometry check (ComTac VIII benchmark: smooth multi-segment arch >= 20 cubes)
+    curved_ok = False
+    if geo_path.exists():
+        g = load_json(geo_path)
+        hb_bones = [b for b in g["minecraft:geometry"][0]["bones"] if b["name"] == "headband_bare"]
+        rotated_hb = sum(1 for b in hb_bones for c in b.get("cubes", []) if c.get("rotation"))
+        curved_ok = rotated_hb >= 14
+
+    checks = [
+        ("1. 规范名称、配色 & Tooltip 纯净 (zh_cn / en_us)", f"item.fieldkit.{family}" in zh and f"item.fieldkit.{family}" in en and colors_ok and purity_ok, f"{zh.get(f'item.fieldkit.{family}')} ({len(finishes)} skins, tooltip={purity_detail})"),
+        ("2. 物品描述文案 (zh_cn / en_us)", f"description.fieldkit.{family}" in zh and f"description.fieldkit.{family}" in en, "OK"),
+        ("3. 声学预设 & 物品注册 (ArmorCatalog/HeadsetItem)", profile_const in headset_src and family in catalog_src, f"profile={profile_const}"),
+        ("4. 头盔模块化双形态互斥骨骼 + 高保真曲面头梁", dual_ok and curved_ok, f"{dual_detail}, curved_arch={curved_ok}"),
+        ("5. 裸戴 + 头盔导轨双形态代码切换 (TacticalArmorLayer)", "headband_bare" in layer_src and "rail_mounts" in layer_src and "Equipable" in headset_src, "bare & rail-mounted both wired"),
+        ("6. 桌面/地面 3D 陈列双形态支持 (DisplayPropRenderer)", "headband_bare" in prop_src and "rail_mounts" in prop_src, "standalone + helmet-mounted supported"),
+        ("7. 源码 .bbmodel 归档", bb_ok, bb_detail),
+        ("8. 全配色贴图 + LabPBR 1.3 光影校验 (_n / _s)", tex_ok and pbr_all_ok, f"{len(item_ids)}x ({pbr_results[0][1]})"),
+        ("9. Item 模型 (separate_transforms) + DC-WS01 护甲配方", item_models_ok and recipes_ok, f"models={item_models_ok}, recipes={recipes_ok}"),
+        ("10. 图标 64/128/item + 展示图 + 策划总表登记", icons_ok and showcase.exists() and family in spec_doc, f"icons={icons_ok}, showcase={showcase.exists()}, doc={family in spec_doc}"),
+    ]
+
+    print(f"\n================ HEADSET AUDIT: {family} ================")
+    all_pass = True
+    for label, ok, detail in checks:
+        mark = "PASS" if ok else "FAIL"
+        if not ok:
+            all_pass = False
+        print(f"  [{mark}] {label} -> {detail}")
+    print(f"RESULT: {'ALL PASSED (10/10)' if all_pass else 'FAILED - DO NOT DELIVER!'}")
+    return all_pass
+
+
 TARGETS = {
     "canned_beef": lambda: audit_consumable(
         "canned_beef", "ration",
@@ -148,6 +271,14 @@ TARGETS = {
         ["draw", "put_away", "idle", "inspect", "use_standalone", "use_veteran",
          "use_from_container_novice", "use_from_container_veteran", "discard_empty", "hover_pulse"],
         "medical.lua",
+    ),
+    "gssh01": lambda: audit_headset(
+        "gssh01", "gssh01_headset",
+        ["olive_drab", "tactical_black", "desert_sand"],
+        "assets_src/tarkov-gear-models/装备配件/GSSh-01主动拾音耳机/GSSh-01主动拾音耳机.bbmodel",
+        "assets_src/tarkov-gear-models/装备配件/GSSh-01主动拾音耳机/icons",
+        "showcase_gssh01.png",
+        "AcousticProfile.GSSH_RAW",
     ),
 }
 

@@ -39,14 +39,14 @@ final class EquipmentItemRenderer extends BlockEntityWithoutLevelRenderer {
         String key = EquipmentModels.key(stack);
         boolean box = stack.getItem() instanceof JunkBox.Item;
         boolean ears = stack.getItem() instanceof HeadsetItem;
-        String mesh = box ? "junk_box" : ears ? "tactical_headset" : key;
+        String mesh = box ? "junk_box" : ears ? ((HeadsetItem) stack.getItem()).modelId() : key;
         var model = EquipmentModels.get(mesh);
         String texture = stack.getItem() instanceof TacticalArmor ? "as_snow_armor" : key;
         // Bedrock authoring coordinates retain the 24 px player origin even for standalone equipment.
         float centerY = switch (mesh) {
             case "junk_box" -> 7.27f;
             case "deep_combat_workbench" -> 15.26f;
-            case "as_exfil_helmet", "tactical_headset" -> 28.6f;
+            case "as_exfil_helmet", "tactical_headset", "gssh01_headset" -> 28.6f;
             case "as_iotv_armor" -> 18;
             case "as_crye_leggings" -> 8.5f;
             default -> 2.85f;
@@ -62,30 +62,30 @@ final class EquipmentItemRenderer extends BlockEntityWithoutLevelRenderer {
         }
         var defaultEars = model.getNode("default_headset");
         if (defaultEars != null) defaultEars.visible = false;
-        if (ears) headset(true, key, pose, buffers, light, overlay, context);
+        if (ears) headset(((HeadsetItem) stack.getItem()).modelId(), true, key, pose, buffers, light, overlay, context);
         else {
             var vertices = buffers.getBuffer(EquipmentModels.layer(texture));
             for (var part : model.getShouldRender()) part.render(pose, context, vertices, light, overlay);
             if (mesh.equals("as_exfil_helmet")) {
                 var attachment = ArmorRefit.part(stack, ArmorRefit.Slot.HEADSET);
-                if (attachment.getItem() instanceof HeadsetItem)
-                    headset(false, EquipmentModels.key(attachment), pose, buffers, light, overlay, context);
+                if (attachment.getItem() instanceof HeadsetItem mounted)
+                    headset(mounted.modelId(), false, EquipmentModels.key(attachment), pose, buffers, light, overlay, context);
             }
         }
         pose.popPose();
     }
 
-    private static void headset(boolean bare, String skin, PoseStack pose, MultiBufferSource buffers,
+    private static void headset(String modelId, boolean bare, String skin, PoseStack pose, MultiBufferSource buffers,
             int light, int overlay, ItemDisplayContext context) {
-        var model = EquipmentModels.get("tactical_headset");
+        var model = EquipmentModels.get(modelId);
         var band = model.getNode("headband_bare");
         var rails = model.getNode("rail_mounts");
-        boolean oldBand = band.visible, oldRails = rails.visible;
-        band.visible = bare;
-        rails.visible = !bare;
+        boolean oldBand = band != null && band.visible, oldRails = rails != null && rails.visible;
+        if (band != null) band.visible = bare;
+        if (rails != null) rails.visible = !bare;
         var vertices = buffers.getBuffer(EquipmentModels.layer(skin));
         for (var part : model.getShouldRender()) part.render(pose, context, vertices, light, overlay);
-        band.visible = oldBand;
-        rails.visible = oldRails;
+        if (band != null) band.visible = oldBand;
+        if (rails != null) rails.visible = oldRails;
     }
 }
