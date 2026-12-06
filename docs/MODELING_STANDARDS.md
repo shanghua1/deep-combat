@@ -176,3 +176,31 @@
    - `HemoSynth-O 人造血浆注射笔`（1 支）：立即恢复 **`30`** 生命 + 生命提升 II + 恢复 III + **`+25`** 吸收生命。
 4. **数值显示一致性**：
    - 行装界面的生命条（动态读取 `maxHealth`）与饱食环（按 `/ 100` 比例渲染及悬浮提示）同步反映双百上限；主界面 HUD 维持现有原版样式不变。
+
+---
+
+## 十、新资产交付强制验收总表（严格红线 · 一项未过不得交付！）
+
+> **黄金参考模板**：所有带手持 3D 动画与 TaCZ 联动的道具/容器均以 **`IFAK-4S`（模块化容器）** 与 **`ETD-4 战术加压绷带` / `MRE-B340 军用炖牛肉罐头`（单品）** 为标杆模板。  
+> **UI 变更铁律**：**凡涉及任何现有 UI 布局、圆环、HUD 或视觉样式改动，必须先向用户沟通确认，绝不允许擅自修改！**  
+> **音效说明**：音效资产当前暂不作为阻塞项，待后续统一专项制作。
+
+每次新增或重做任何《深度作战》资产，**交付前必须逐条核验以下 15 项并运行 `python tools/audit_asset.py <id>` 全绿通过**，严禁「想一出是一出」或遗漏任何半成品环节：
+
+| 序号 | 验收大类 | 必检清单（缺一不可） |
+| :---: | :--- | :--- |
+| 1 | **名称与本地化** | 符合第七章规范型号命名，`zh_cn.json` 与 `en_us.json` 均已补齐物品名、效果说明与提示键 |
+| 2 | **品质与色阶** | 六阶品质（白/绿/蓝/紫/金/红）接入 `ItemProfile.quality()` 与物品名称染色 |
+| 3 | **占格与旋转** | 明确占格规格（`1×1`、`2×2` 等）写入 `ItemProfile.size()`；若继承 `ModernKineticGunItem`（`IGun`），必须在 `IGun` 枪械分支前单独处理占格 |
+| 4 | **描述文案** | 1~2 句贴合 Codex / FX / AS 世界观的沉浸式描述，且已接入 `FieldClient.descriptionKey()` 与 `docs/ITEM_SPECS_AND_LORE.md` |
+| 5 | **精确重量** | 贴近现实的 `grams` / `kg` 写入物品默认重量；若继承 `IGun`，必须在 `CarryRules.unitGrams()` 排除枪械误算 |
+| 6 | **功能数值与工作台** | 数值符合当前 `100 HP / 100 饱食 / 40-70-90 kg` 基准；已接入创造模式物品栏及 `DC-WS01` 整备站对应分页与配方 |
+| 7 | **3D 几何与整体烘焙贴图** | 先参考图后建模；先建模 → 全逐面不重叠 UV 展开 → 3D 世界空间统一整体烘焙（**严禁复制旋转复用条状 UV 造成顶面拼接缝**）；零 Z-Fighting (`remaining: 0`)；配套 LabPBR 1.3 `_n.png` + `_s.png` |
+| 8 | **Blockbench 工程规范** | `.bbmodel` 必须绑定规范中文项目名与磁盘 `save_path`（`saved: true`，无未保存白点），并**完整内嵌全部可播放动画轨道** |
+| 9 | **全套动作动画** | 必含 `draw`（取出）、`put_away`（放回）、`idle`（待机）、`inspect`（检视）、核心使用动画与 `discard_empty`（空壳丢弃）；医疗单品额外必含**技能阶梯**与**容器适配提速动画（`use_from_container_*`）**及 `hover_outline` / `hover_pulse`；模块化容器参照 `IFAK-4S` 补齐开合、选槽、抽出、塞回全分支 |
+| 10 | **第一/第三人称与外观精模** | 同步导出第一人称模型（含 `left_wrist`/`right_wrist` 与 `idle_view`）与 `*_exterior` 外观精模（隐藏手臂及仅动画可见件），`models/item/<id>.json` 为 `builtin/entity` |
+| 11 | **TaCZ 联动四件套** | `GunItemManager.registerGunItem` + 默认 `CUSTOM_DATA` + `display/guns/<id>.json` + `index/guns/<id>.json` + `data/guns/<id>.json` + `scripts/<state_machine>.lua` 全套接入，且接通 `MedicalExteriorMixin` / `MedicalItemPresentationMixin` / `MedicalViewMixin` / `MedicalModelMixin` |
+| 12 | **TaCZ 面板、剪影与改装** | 配套标准 **`192×64` 白色剪影**（`textures/medical/<id>_hud.png`），接入 `MedicalHudMixin` 显示名称、余量/功能数值（严禁出现枪械 `0/0` 弹药显示）；模块化容器/护甲额外完整接入 `[Z]` 改装面板与热键 |
+| 13 | **桌面/地面 3D 放置** | 接入 `DisplayPropBlockEntity` 与 `DisplayPropRenderer`（按品类设定端正/随机/叠放姿态与贴地高度），支持右键无损拾取并保留全部 `DataComponents` |
+| 14 | **高清图标与展示图** | 生成左向微侧 `22°` 透明图标 `icons/<stem>_64.png`、`128.png`、`textures/item/<id>.png` 与 `docs/showcase/showcase_<stem>.png` |
+| 15 | **编译与自动化审计** | `python tools/audit_asset.py <id>` 全项 `PASS` + `.\gradlew.bat build -x createMinecraftArtifacts` 编译 `BUILD SUCCESSFUL` 后方可交付与推送 |
