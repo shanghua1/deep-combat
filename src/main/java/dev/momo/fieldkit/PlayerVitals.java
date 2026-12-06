@@ -8,6 +8,11 @@ import net.minecraft.world.entity.player.Player;
 
 /** Live vanilla values, shared by the bars, icons and their tooltips. */
 public record PlayerVitals(float health, float maximum, float absorption, double armor, double toughness, int resistanceLevel) {
+    /** Deep Combat standard base max health (vanilla 20 + 80 permanent modifier). */
+    public static final float BASE_MAX_HEALTH = 100.0F;
+    /** Deep Combat standard max hunger / food level (0..100, no saturation auto-regen). */
+    public static final int MAX_FOOD = 100;
+
     private static final ResourceLocation SPRINT = ResourceLocation.withDefaultNamespace("sprinting");
     /** Walking attribute compared to normal walking speed, with vanilla's sprint-only multiplier removed. */
     public static double walkingRatio(Player player) {

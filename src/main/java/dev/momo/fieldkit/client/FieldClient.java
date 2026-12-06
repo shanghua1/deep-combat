@@ -167,6 +167,8 @@ public final class FieldClient {
         var item = stack.getItem();
         if (item instanceof dev.momo.fieldkit.armor.TacticalArmor armor && armor.wornSpeed() != 0)
             event.getToolTip().add(Component.translatable("status.fieldkit.gear_speed", CarryState.percent(armor.wornSpeed())).withColor(0xd8a86a));
+        if (item instanceof dev.momo.fieldkit.RationItem ration)
+            event.getToolTip().add(Component.translatable("tooltip.fieldkit.ration_food", ration.nutrition()).withColor(0xdfbe72));
         var quality = dev.momo.fieldkit.ItemProfile.quality(stack);
         if (quality != null) event.getToolTip().add(quality.label());
         int unit = CarryRules.unitGrams(stack), total = CarryRules.mass(stack);

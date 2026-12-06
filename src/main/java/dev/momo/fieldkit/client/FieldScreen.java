@@ -203,7 +203,7 @@ public final class FieldScreen extends GearScreen<FieldMenu> {
             int food = minecraft.player.getFoodData().getFoodLevel();
             boolean hunger = minecraft.player.hasEffect(net.minecraft.world.effect.MobEffects.HUNGER);
             StatusRing.Icon icon = hunger ? (food==0 ? EMPTY_HUNGRY_FOOD : HUNGRY_FOOD) : (food==0 ? EMPTY_FOOD : FOOD);
-            foodRing.draw(g, ringX(1), ringY(1), ringSize(), food/20d, now, icon);
+            foodRing.draw(g, ringX(1), ringY(1), ringSize(), food / (double) PlayerVitals.MAX_FOOD, now, icon);
         }
         label(g, "character", exteriorRings() ? 10 : 55, 9);
         label(g, "armor", 98, 9);

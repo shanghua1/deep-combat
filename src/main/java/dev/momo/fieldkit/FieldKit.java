@@ -96,7 +96,7 @@ public final class FieldKit {
         new GearItem(PACK_BLOCK.get(), GearItem.Mount.BACKPACK, LoadoutLayout.FIELD_PACK, new GearItem.Footprint(3, 3), GearQuality.BLUE, 1100, -3));
     public static final DeferredItem<SupplyItem> FX_SUPPLY = ITEMS.register("fx_supply_pack", () -> new SupplyItem(GearQuality.BLUE, 850));
     public static final DeferredItem<SupplyItem> AS_SUPPLY = ITEMS.register("as_supply_pack", () -> new SupplyItem(GearQuality.PURPLE, 1350));
-    public static final DeferredItem<RationItem> CANNED_BEEF = ITEMS.register("canned_beef", () -> new RationItem(8, 0.9f, GearQuality.GREEN, 340));
+    public static final DeferredItem<RationItem> CANNED_BEEF = ITEMS.register("canned_beef", () -> new RationItem(50, 0.0f, GearQuality.GREEN, 340));
     private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, ID);
     public static final Supplier<DataComponentType<Integer>> WEIGHT_GRAMS = COMPONENTS.registerComponentType("weight_grams",
         builder -> builder.persistent(Codec.intRange(0, Integer.MAX_VALUE)).networkSynchronized(ByteBufCodecs.VAR_INT));
@@ -146,6 +146,20 @@ public final class FieldKit {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.PlayerTickEvent.Post e) -> {
             if (e.getEntity() instanceof ServerPlayer p) { MedicalActions.tick(p); dev.momo.fieldkit.skill.Training.tick(p); }
         });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent e) -> {
+            if (e.getEntity() instanceof ServerPlayer player) {
+                dev.momo.fieldkit.skill.Training.applyAttributes(player);
+                var tag = player.getPersistentData();
+                if (!tag.getBoolean("fieldkit_food_100")) {
+                    int oldFood = player.getFoodData().getFoodLevel();
+                    if (oldFood <= 20) {
+                        player.getFoodData().setFoodLevel(Math.min(PlayerVitals.MAX_FOOD, Math.max(0, oldFood * 5)));
+                    }
+                    player.getFoodData().setSaturation(0.0F);
+                    tag.putBoolean("fieldkit_food_100", true);
+                }
+            }
+        });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer p) MedicalActions.logout(p);
         });
@@ -156,7 +170,12 @@ public final class FieldKit {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer player) {
                 dev.momo.fieldkit.skill.Training.applyAttributes(player);
-                if (!e.isEndConquered()) player.setHealth(player.getMaxHealth());
+                if (!e.isEndConquered()) {
+                    player.setHealth(player.getMaxHealth());
+                    player.getFoodData().setFoodLevel(PlayerVitals.MAX_FOOD);
+                    player.getFoodData().setSaturation(0.0F);
+                }
+                player.getPersistentData().putBoolean("fieldkit_food_100", true);
             }
         });
         BLOCKS.register(bus);

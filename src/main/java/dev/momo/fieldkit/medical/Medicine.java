@@ -8,10 +8,10 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
 public enum Medicine {
-    PAINKILLERS("painkillers", 6, 108, 51, 73, 42, 200, 8),
+    PAINKILLERS("painkillers", 6, 108, 51, 73, 42, 200, 20),
     BANDAGE("tactical_bandage", 3, 104, 65, 89, 56, 0, 0),
-    ADRENALINE("adrenaline_injector", 1, 77, 43, 62, 37, 100, 12),
-    MORPHINE("morphine_injector", 1, 77, 43, 62, 37, 200, 4),
+    ADRENALINE("adrenaline_injector", 1, 77, 43, 62, 37, 100, 40),
+    MORPHINE("morphine_injector", 1, 77, 43, 62, 37, 200, 20),
     BLOOD("artificial_blood_injector", 1, 77, 43, 62, 37, 0, 0);
 
     public final String id;
@@ -28,19 +28,20 @@ public enum Medicine {
         switch (this) {
             case PAINKILLERS, MORPHINE -> {
                 p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, this==MORPHINE ? 3600 : 6000, 0));
-                if (this==MORPHINE) p.addEffect(new MobEffectInstance(MobEffects.ABSORPTION,3600,0));
+                if (this==MORPHINE) p.addEffect(new MobEffectInstance(MobEffects.ABSORPTION,3600,2));
             }
             case ADRENALINE -> p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED,600,1));
-            case BANDAGE -> p.heal(12);
+            case BANDAGE -> p.heal(35);
             case BLOOD -> {
+                p.heal(30);
                 p.addEffect(new MobEffectInstance(MobEffects.HEALTH_BOOST,400,1));
                 p.addEffect(new MobEffectInstance(MobEffects.REGENERATION,200,2));
                 var cap=p.getAttribute(Attributes.MAX_ABSORPTION);
                 var id=FieldKit.id("blood_absorption");
                 float previous=p.getAbsorptionAmount();
                 double existing=cap.getModifier(id)==null ? 0 : cap.getModifier(id).amount();
-                cap.addOrReplacePermanentModifier(new AttributeModifier(id,Math.min(previous,existing)+8,AttributeModifier.Operation.ADD_VALUE));
-                p.setAbsorptionAmount(previous+8);
+                cap.addOrReplacePermanentModifier(new AttributeModifier(id,Math.min(previous,existing)+25,AttributeModifier.Operation.ADD_VALUE));
+                p.setAbsorptionAmount(previous+25);
             }
         }
         if (duration>0) {

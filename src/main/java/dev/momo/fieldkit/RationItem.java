@@ -7,6 +7,7 @@ import net.minecraft.world.item.ItemStack;
 
 /** Military field rations: edible, weighted, quality-tiered, and upright-placeable for hideout display. */
 public final class RationItem extends Item {
+    private final int nutrition;
     private final GearQuality quality;
     private final int defaultGrams;
 
@@ -14,10 +15,12 @@ public final class RationItem extends Item {
         super(new Properties()
             .stacksTo(8)
             .food(new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation).build()));
+        this.nutrition = nutrition;
         this.quality = quality;
         this.defaultGrams = defaultGrams;
     }
 
+    public int nutrition() { return nutrition; }
     public GearQuality quality() { return quality; }
     public int defaultGrams() { return defaultGrams; }
 

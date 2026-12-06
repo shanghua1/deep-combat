@@ -112,7 +112,14 @@ public final class Training {
         if (current < Skill.CARE.threshold(Skill.CARE.maxLevel())) p.setData(FieldKit.MEDICAL_XP, current + 1);
     }
     public static void applyAttributes(ServerPlayer p) {
+        var maxHealthAttr = p.getAttribute(Attributes.MAX_HEALTH);
+        boolean firstBaseUpgrade = maxHealthAttr != null && maxHealthAttr.getModifier(FieldKit.id("base_health")) == null;
+        skillModifier(p, Attributes.MAX_HEALTH, "base_health", dev.momo.fieldkit.PlayerVitals.BASE_MAX_HEALTH - 20.0, AttributeModifier.Operation.ADD_VALUE);
         skillModifier(p, Attributes.MAX_HEALTH, "skill_health", level(p, Skill.HEALTH), AttributeModifier.Operation.ADD_VALUE);
+        if (firstBaseUpgrade && p.getHealth() > 0.0F && p.getHealth() <= 20.05F) {
+            // Smoothly migrate fresh spawns & legacy 20-HP saves into the 100-HP scale
+            p.setHealth(Math.min(p.getMaxHealth(), p.getHealth() * (dev.momo.fieldkit.PlayerVitals.BASE_MAX_HEALTH / 20.0F)));
+        }
         skillModifier(p, Attributes.MOVEMENT_SPEED, "skill_speed", level(p, Skill.SPEED) * .01, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         skillModifier(p, Attributes.ARMOR, "skill_strength", level(p, Skill.STRENGTH) * .5, AttributeModifier.Operation.ADD_VALUE);
         skillModifier(p, Attributes.ARMOR_TOUGHNESS, "skill_tenacity", level(p, Skill.TENACITY) * .1, AttributeModifier.Operation.ADD_VALUE);
