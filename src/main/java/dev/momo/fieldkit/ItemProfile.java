@@ -72,6 +72,7 @@ public final class ItemProfile {
         if (item instanceof JunkBox.Item) return orient(BOX, CHEST, turned);
         if (item instanceof HeadsetItem || item instanceof PlateItem || item instanceof WorkbenchBlock.Item) return SQUARE;
         if (item instanceof MedicalItem med) return med.kit ? SQUARE : Footprint.SINGLE;
+        if (item instanceof RationItem) return Footprint.SINGLE;
         if (item instanceof TacticalArmor armor) return switch (armor.getType()) {
             case CHESTPLATE -> orient(CHEST, BOX, turned);
             case LEGGINGS -> orient(LEGS, LEGS_TURNED, turned);

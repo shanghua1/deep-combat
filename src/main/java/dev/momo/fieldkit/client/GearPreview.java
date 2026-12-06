@@ -112,7 +112,7 @@ public final class GearPreview {
         float localW=turned ? height : width;
         float localH=turned ? width : height;
         float minSide=Math.min(localW,localH);
-        float scale=stack.getItem() instanceof IGun && !(stack.getItem() instanceof MedicalItem)
+        float scale=stack.getItem() instanceof IGun && !(stack.getItem() instanceof MedicalItem) && !(stack.getItem() instanceof dev.momo.fieldkit.RationItem)
             && minSide>=32f && Math.max(localW,localH)>=70f
             ? Math.min(localW-6f,minSide*1.2f)
             : Math.max(8f,minSide-(minSide<=20f ? 2f : 4f));

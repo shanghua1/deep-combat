@@ -47,6 +47,11 @@ public abstract class MedicalHudMixin {
             }
             countColor = alertRed ? 0xffff5555 : 0xffffffff;
             iconName = med.kit ? "ifak_medkit" : med.medicine.id;
+        } else if (stack.getItem() instanceof dev.momo.fieldkit.RationItem ration) {
+            alertRed = false;
+            countText = "+" + ration.nutrition();
+            countColor = 0xffdfbe72;
+            iconName = BuiltInRegistries.ITEM.getKey(ration).getPath();
         } else if (stack.getItem() instanceof TacticalArmor armor && !armor.refitSlots().isEmpty()) {
             int max = armor.refitSlots().size();
             int installed = 0;

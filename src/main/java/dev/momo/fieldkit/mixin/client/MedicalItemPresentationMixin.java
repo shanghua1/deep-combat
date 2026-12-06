@@ -17,16 +17,19 @@ import org.spongepowered.asm.mixin.Unique;
 public abstract class MedicalItemPresentationMixin {
     @Unique private static final String[] fieldkit$kitProps = {"left_hand","right_hand","dose_mount","s1_mount","s2_mount","s3_mount","s4_mount"};
     @Unique private static final String[] fieldkit$plateProps = {"left_hand","right_hand"};
+    @Unique private static final String[] fieldkit$rationProps = {"left_hand","right_hand","spoon"};
 
     @WrapMethod(method="render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;Lnet/minecraft/client/renderer/RenderType;IIFFFFLnet/minecraft/client/renderer/MultiBufferSource;)V")
     private void fieldkit$presentItem(PoseStack pose, ItemStack stack, ItemDisplayContext context, RenderType type,
             int light, int overlay, float red, float green, float blue, float alpha, MultiBufferSource buffers, Operation<Void> render) {
-        if(context.firstPerson() || !(stack.getItem() instanceof MedicalItem item)) {
+        boolean isMed = stack.getItem() instanceof MedicalItem;
+        boolean isRation = stack.getItem() instanceof dev.momo.fieldkit.RationItem;
+        if(context.firstPerson() || (!isMed && !isRation)) {
             render.call(pose,stack,context,type,light,overlay,red,green,blue,alpha,buffers);
             return;
         }
         var model=(BedrockGunModel)(Object)this;
-        var props=item.kit ? fieldkit$kitProps : fieldkit$plateProps;
+        var props=isRation ? fieldkit$rationProps : (((MedicalItem)stack.getItem()).kit ? fieldkit$kitProps : fieldkit$plateProps);
         var restore=new BedrockPart[props.length];
         try {
             for(int i=0;i<props.length;i++) {

@@ -47,12 +47,15 @@ public abstract class MedicalModelMixin {
     @Inject(method="render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;Lnet/minecraft/client/renderer/RenderType;IILnet/minecraft/client/renderer/MultiBufferSource;)V",at=@At("RETURN"))
     private void fieldkit$renderMedicalArms(PoseStack pose, ItemStack stack, ItemDisplayContext context, RenderType type,
             int light, int overlay, MultiBufferSource buffer, CallbackInfo ci) {
-        if (!context.firstPerson() || !(stack.getItem() instanceof MedicalItem medical)) return;
+        boolean isMed = stack.getItem() instanceof MedicalItem;
+        boolean isRation = stack.getItem() instanceof dev.momo.fieldkit.RationItem;
+        if (!context.firstPerson() || (!isMed && !isRation)) return;
         var model = (BedrockGunModel)(Object)this;
         var player = Minecraft.getInstance().player;
         if (player == null || player.isInvisible() || !model.getRenderHand()) return;
-        fieldkit$renderArms(model, player, pose, light, buffer, "", medical.kit ? 0.80F : 0.70F);
-        if (medical.kit) {
+        boolean isKit = isMed && ((MedicalItem)stack.getItem()).kit;
+        fieldkit$renderArms(model, player, pose, light, buffer, "", isKit ? 0.80F : 0.70F);
+        if (isKit) {
             var tag=dev.momo.fieldkit.medical.MedicalActions.tag(stack);
             String kind=tag.getString("med_kind"+tag.getInt("med_slot"));
             String prefix=kind.isEmpty() || kind.equals("painkillers") ? "dose_" : "dose_"+kind+"_";

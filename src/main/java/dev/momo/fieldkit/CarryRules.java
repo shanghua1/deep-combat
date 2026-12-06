@@ -221,7 +221,7 @@ public final class CarryRules {
     public static int unitGrams(ItemStack stack) {
         if (stack.isEmpty()) return 0;
         var item = stack.getItem();
-        if (!(item instanceof MedicalItem)) {
+        if (!(item instanceof MedicalItem) && !(item instanceof RationItem)) {
             if (item instanceof IGun gun) return gunGrams(gun, stack);
             if (item instanceof IAmmo ammo) return caliberGrams(ammo.getAmmoId(stack));
             if (item instanceof IAmmoBox box) return ammoBoxGrams(box, stack);

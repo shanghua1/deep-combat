@@ -96,7 +96,7 @@ public final class FieldKit {
         new GearItem(PACK_BLOCK.get(), GearItem.Mount.BACKPACK, LoadoutLayout.FIELD_PACK, new GearItem.Footprint(3, 3), GearQuality.BLUE, 1100, -3));
     public static final DeferredItem<SupplyItem> FX_SUPPLY = ITEMS.register("fx_supply_pack", () -> new SupplyItem(GearQuality.BLUE, 850));
     public static final DeferredItem<SupplyItem> AS_SUPPLY = ITEMS.register("as_supply_pack", () -> new SupplyItem(GearQuality.PURPLE, 1350));
-    public static final DeferredItem<RationItem> CANNED_BEEF = ITEMS.register("canned_beef", () -> new RationItem(50, 0.0f, GearQuality.GREEN, 340));
+    public static final DeferredItem<RationItem> CANNED_BEEF = ITEMS.register("canned_beef", () -> new RationItem("canned_beef", 50, 0.0f, GearQuality.GREEN, 340));
     private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, ID);
     public static final Supplier<DataComponentType<Integer>> WEIGHT_GRAMS = COMPONENTS.registerComponentType("weight_grams",
         builder -> builder.persistent(Codec.intRange(0, Integer.MAX_VALUE)).networkSynchronized(ByteBufCodecs.VAR_INT));
@@ -142,9 +142,10 @@ public final class FieldKit {
         bus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e) -> e.enqueueWork(() -> {
             com.tacz.guns.api.item.gun.GunItemManager.registerGunItem("fieldkit_ifak_medkit", IFAK);
             MEDICINES.forEach(item -> com.tacz.guns.api.item.gun.GunItemManager.registerGunItem("fieldkit_"+item.getId().getPath(),item));
+            com.tacz.guns.api.item.gun.GunItemManager.registerGunItem("fieldkit_canned_beef", CANNED_BEEF);
         }));
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.PlayerTickEvent.Post e) -> {
-            if (e.getEntity() instanceof ServerPlayer p) { MedicalActions.tick(p); dev.momo.fieldkit.skill.Training.tick(p); }
+            if (e.getEntity() instanceof ServerPlayer p) { MedicalActions.tick(p); RationActions.tick(p); dev.momo.fieldkit.skill.Training.tick(p); }
         });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer player) {
@@ -161,7 +162,7 @@ public final class FieldKit {
             }
         });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) -> {
-            if (e.getEntity() instanceof ServerPlayer p) MedicalActions.logout(p);
+            if (e.getEntity() instanceof ServerPlayer p) { MedicalActions.logout(p); RationActions.logout(p); }
         });
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, DisplayPropPlacement::onRightClickBlock);
         NeoForge.EVENT_BUS.addListener(MedicalActions::atBench);
@@ -186,6 +187,7 @@ public final class FieldKit {
             var key=net.minecraft.core.component.DataComponents.CUSTOM_DATA;
             event.modify(IFAK.get(),components->components.set(key,net.minecraft.world.item.component.CustomData.EMPTY));
             MEDICINES.forEach(item -> event.modify(item.get(),components->components.set(key,net.minecraft.world.item.component.CustomData.EMPTY)));
+            event.modify(CANNED_BEEF.get(),components->components.set(key,net.minecraft.world.item.component.CustomData.EMPTY));
         });
         ENTITIES.register(bus);
         container.registerConfig(ModConfig.Type.SERVER, CarryRules.CONFIG);
@@ -257,6 +259,7 @@ public final class FieldKit {
     private void dropGear(LivingDropsEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         MedicalActions.logout(player); // Restore any stashed weapon before drops are gathered
+        RationActions.logout(player);
         if (player.getServer().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)) return;
         ItemStackHandler equipment = player.getData(EQUIPMENT);
         for (int i = 0; i < equipment.getSlots(); i++) {

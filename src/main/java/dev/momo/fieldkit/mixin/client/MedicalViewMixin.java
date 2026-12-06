@@ -20,9 +20,11 @@ public abstract class MedicalViewMixin {
 
     @Inject(method="applyFirstPersonPositioningTransform",at=@At("HEAD"),cancellable=true)
     private static void fieldkit$medicalView(PoseStack pose,BedrockGunModel model,ItemStack stack,float aiming,float refit,AdsPath ads,CallbackInfo ci) {
-        if(!(stack.getItem() instanceof MedicalItem item))return;
+        boolean isMed = stack.getItem() instanceof MedicalItem;
+        boolean isRation = stack.getItem() instanceof dev.momo.fieldkit.RationItem;
+        if(!isMed && !isRation)return;
         String camera="idle_view";
-        if(item.kit){
+        if(isMed && ((MedicalItem)stack.getItem()).kit){
             camera=switch(MedicalActions.tag(stack).getInt("med_phase")){
                 case 0,MedicalActions.LOAD -> "closed_view";
                 case MedicalActions.TREAT,MedicalActions.DISCARD -> "dose_view";
