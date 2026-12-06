@@ -108,6 +108,54 @@ public final class GearGrid {
         int local = index-first;
         return owners[local] >= 0 && owners[local] != local;
     }
+    public int ownerOf(int index) {
+        refresh();
+        int local = index - first;
+        if (local < 0 || local >= owners.length) return index;
+        return owners[local] >= 0 ? first + owners[local] : index;
+    }
+    /** Returns the ordered inventory indices (subset of 0..8) that are active visible hotbar slots (excluding covered shadow cells). */
+    public static int[] activeHotbarSlots(Inventory inventory) {
+        GearGrid belt = playerGrid(inventory, 0);
+        if (belt == null) return new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8};
+        belt.refresh();
+        int count = 0;
+        for (int i = 0; i < 9; i++) {
+            if (!belt.covered(i)) count++;
+        }
+        if (count == 0) return new int[]{0};
+        int[] result = new int[count];
+        int p = 0;
+        for (int i = 0; i < 9; i++) {
+            if (!belt.covered(i)) result[p++] = i;
+        }
+        return result;
+    }
+    /** Ensures inventory.selected never remains on a covered shadow cell; snaps to its owning anchor slot. */
+    public static int sanitizeSelected(Inventory inventory) {
+        GearGrid belt = playerGrid(inventory, 0);
+        int sel = inventory.selected;
+        if (belt == null || sel < 0 || sel >= 9) return sel;
+        if (belt.covered(sel)) {
+            int owner = belt.ownerOf(sel);
+            if (owner >= 0 && owner < 9 && !belt.covered(owner)) {
+                inventory.selected = owner;
+                return owner;
+            }
+            int[] active = activeHotbarSlots(inventory);
+            inventory.selected = active[0];
+            return active[0];
+        }
+        return sel;
+    }
+    /** Maps inventory.selected into its visual index 0..slots.length-1 within the dynamic hotbar. */
+    public static int visualHotbarIndex(Inventory inventory, int[] slots) {
+        int sel = sanitizeSelected(inventory);
+        for (int i = 0; i < slots.length; i++) {
+            if (slots[i] == sel) return i;
+        }
+        return 0;
+    }
     public Footprint visibleSize(int index) { refresh(); return visible[index-first]; }
     public static boolean allows(Inventory inventory, int index, ItemStack incoming) {
         if (index >= 15 && index < 36) return incoming.isEmpty();

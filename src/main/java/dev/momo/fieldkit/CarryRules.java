@@ -148,6 +148,7 @@ public final class CarryRules {
         for (int i = 0; i < inv.getContainerSize(); i++) sum += mass(inv.getItem(i));
         // Inputs on the player's own 2x2 crafting grid are still being carried.
         for (int i = 1; i <= 4; i++) sum += mass(player.inventoryMenu.getSlot(i).getItem());
+        dev.momo.fieldkit.menu.GearGrid.sanitizeSelected(inv);
         double scale = 1 + .02 * dev.momo.fieldkit.skill.Training.level(player, dev.momo.fieldkit.skill.Skill.LOAD);
         int yellow = (int)Math.round(YELLOW.get() * 1000 * scale);
         int red = Math.max(yellow + 1, (int)Math.round(RED.get() * 1000 * scale));

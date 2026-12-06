@@ -58,4 +58,16 @@ abstract class InventoryGridMixin implements GearGrid.PlayerGrids {
     private int fieldkit$returnCarried(Inventory inventory, ItemStack returning, boolean sendPacket) {
         return GearGrid.pickupSlot(inventory, returning);
     }
+    @Inject(method="swapPaint", at=@At("HEAD"), cancellable=true)
+    private void fieldkit$scrollDynamicHotbar(double direction, org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+        Inventory inventory = (Inventory)(Object)this;
+        int[] slots = GearGrid.activeHotbarSlots(inventory);
+        int step = (int) Math.signum(direction);
+        if (step != 0 && slots.length > 0) {
+            int cur = GearGrid.visualHotbarIndex(inventory, slots);
+            int next = Math.floorMod(cur - step, slots.length);
+            inventory.selected = slots[next];
+        }
+        ci.cancel();
+    }
 }
