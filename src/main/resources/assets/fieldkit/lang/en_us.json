@@ -276,7 +276,6 @@
   "station.fieldkit.food": "Food",
   "item.fieldkit.canned_beef": "MRE-B340 Military Stewed Beef Can",
   "tooltip.fieldkit.ration_food": "Hunger +%s",
-  "ration.fieldkit.full": "Hunger is full",
   "description.fieldkit.canned_beef": "340g high-calorie Codex field ration tin packed with braised beef brisket and rich gravy, restoring 50 hunger.",
   "block.fieldkit.display_prop": "Field Display Prop",
   "tooltip.fieldkit.placeable_prop": "Right-Click ground to place · Right-Click to pick up",

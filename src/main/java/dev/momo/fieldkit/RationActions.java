@@ -5,7 +5,6 @@ import java.util.WeakHashMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
@@ -59,10 +58,7 @@ public final class RationActions {
             || SESSIONS.containsKey(p) || p.containerMenu != p.inventoryMenu) {
             return;
         }
-        if (!p.isCreative() && !p.getFoodData().needsFood()) {
-            p.displayClientMessage(Component.translatable("ration.fieldkit.full"), true);
-            return;
-        }
+        // Always edible even at full hunger (vanilla alwaysEdible / Golden Apple behavior: plays animation & consumes, adds hunger up to 100)
         Session s = new Session(p, stack);
         SESSIONS.put(p, s);
         setPhase(s, OPEN, OPEN_TICKS);

@@ -55,9 +55,6 @@ public final class RationItem extends ModernKineticGunItem {
     @Override public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (hand != InteractionHand.MAIN_HAND) return InteractionResultHolder.pass(stack);
-        if (!player.isCreative() && !player.getFoodData().needsFood()) {
-            return InteractionResultHolder.pass(stack);
-        }
         if (player instanceof ServerPlayer server) {
             RationActions.start(server);
         }
