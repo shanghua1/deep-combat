@@ -3,23 +3,23 @@ package dev.momo.fieldkit.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.momo.fieldkit.armor.ArmorRefit;
 import dev.momo.fieldkit.armor.TacticalArmor;
-import net.minecraft.client.model.PlayerModel;
-import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 
-final class TacticalArmorLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
-    TacticalArmorLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> renderer) { super(renderer); }
+final class TacticalArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>> extends RenderLayer<T, M> {
+    TacticalArmorLayer(RenderLayerParent<T, M> renderer) { super(renderer); }
 
-    @Override public void render(PoseStack poses, MultiBufferSource buffers, int light, AbstractClientPlayer player,
+    @Override public void render(PoseStack poses, MultiBufferSource buffers, int light, T entity,
             float swing, float amount, float tick, float age, float yaw, float pitch) {
-        if (player.isInvisible() || player.isSpectator()) return;
+        if (entity.isInvisible() || entity.isSpectator()) return;
         var model = getParentModel();
-        int overlay = LivingEntityRenderer.getOverlayCoords(player, 0);
-        var helmet = player.getItemBySlot(EquipmentSlot.HEAD);
+        int overlay = LivingEntityRenderer.getOverlayCoords(entity, 0);
+        var helmet = entity.getItemBySlot(EquipmentSlot.HEAD);
         if (helmet.getItem() instanceof TacticalArmor) {
             String key = EquipmentModels.key(helmet);
             var headset = ArmorRefit.part(helmet, ArmorRefit.Slot.HEADSET);
@@ -33,20 +33,20 @@ final class TacticalArmorLayer extends RenderLayer<AbstractClientPlayer, PlayerM
             // Bare-head wearing mode: show headband_bare and hide rail_mounts!
             renderHeadsetOnHead(bareHeadset, true, EquipmentModels.key(helmet), model, poses, buffers, light, overlay);
         }
-        var chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        var chest = entity.getItemBySlot(EquipmentSlot.CHEST);
         if (chest.getItem() instanceof TacticalArmor) {
             String key = EquipmentModels.key(chest);
             EquipmentModels.bodyPart(key, "as_snow_armor", "armorBody", model.body, poses, buffers, light, overlay);
             EquipmentModels.bodyPart(key, "as_snow_armor", "armorRightArm", model.rightArm, poses, buffers, light, overlay);
             EquipmentModels.bodyPart(key, "as_snow_armor", "armorLeftArm", model.leftArm, poses, buffers, light, overlay);
         }
-        var legs = player.getItemBySlot(EquipmentSlot.LEGS);
+        var legs = entity.getItemBySlot(EquipmentSlot.LEGS);
         if (legs.getItem() instanceof TacticalArmor) {
             String key = EquipmentModels.key(legs);
             EquipmentModels.bodyPart(key, "as_snow_armor", "armorRightLeg", model.rightLeg, poses, buffers, light, overlay);
             EquipmentModels.bodyPart(key, "as_snow_armor", "armorLeftLeg", model.leftLeg, poses, buffers, light, overlay);
         }
-        var feet = player.getItemBySlot(EquipmentSlot.FEET);
+        var feet = entity.getItemBySlot(EquipmentSlot.FEET);
         if (feet.getItem() instanceof TacticalArmor) {
             String key = EquipmentModels.key(feet);
             EquipmentModels.bodyPart(key, "as_snow_armor", "armorRightBoot", model.rightLeg, poses, buffers, light, overlay);
@@ -54,8 +54,8 @@ final class TacticalArmorLayer extends RenderLayer<AbstractClientPlayer, PlayerM
         }
     }
 
-    private static void renderHeadsetOnHead(dev.momo.fieldkit.armor.HeadsetItem headset, boolean bare, String skin,
-            PlayerModel<AbstractClientPlayer> model, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
+    private static <T extends LivingEntity> void renderHeadsetOnHead(dev.momo.fieldkit.armor.HeadsetItem headset, boolean bare, String skin,
+            HumanoidModel<T> model, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
         var mesh = EquipmentModels.get(headset.modelId());
         var band = mesh.getNode("headband_bare");
         var rails = mesh.getNode("rail_mounts");

@@ -20,45 +20,14 @@ public final class TaczPlateProtection {
 
     public static void recordHit(EntityHurtByGunEvent.Pre event) {
         if (event.getLogicalSide().isClient()) return;
+        dev.momo.fieldkit.ballistics.BallisticEngine.onEntityHurtByGun(event);
         if (event.isHeadShot()) HEADSHOTS.put(event.getBullet(), event.getHurtEntity());
         else HEADSHOTS.remove(event.getBullet());
     }
 
     public static boolean apply(Entity target, DamageSource source, float amount, Predicate<Float> hit) {
-        if (!(target instanceof ServerPlayer player) || amount <= 0 || source.is(DamageTypeTags.BYPASSES_ARMOR)
-            || HEADSHOTS.get(source.getDirectEntity()) == player) return hit.test(amount);
-        var chest = player.getItemBySlot(EquipmentSlot.CHEST);
-        if (ArmorRefit.slots(chest).isEmpty()) return hit.test(amount);
-        var incoming = source.getDirectEntity() == null ? Vec3.ZERO : source.getDirectEntity().getDeltaMovement().scale(-1);
-        if (incoming.horizontalDistanceSqr() < 1e-6 && source.getSourcePosition() != null)
-            incoming = source.getSourcePosition().subtract(player.position());
-        if (incoming.horizontalDistanceSqr() < 1e-6) return hit.test(amount);
-        var facing = Vec3.directionFromRotation(0, player.getYRot());
-        var slot = incoming.dot(facing) >= 0 ? ArmorRefit.Slot.FRONT : ArmorRefit.Slot.BACK;
-        if (!ArmorRefit.slots(chest).contains(slot)) return hit.test(amount);
-        var plate = ArmorRefit.part(chest, slot);
-        if (!(plate.getItem() instanceof PlateItem profile) || plate.getDamageValue() >= plate.getMaxDamage())
-            return hit.test(amount);
-
-        var armor = player.getAttribute(Attributes.ARMOR);
-        var toughness = player.getAttribute(Attributes.ARMOR_TOUGHNESS);
-        if (armor == null || toughness == null || armor.getModifier(MODIFIER) != null) return hit.test(amount);
-        boolean applied;
-        armor.addTransientModifier(new AttributeModifier(MODIFIER, profile.armor, AttributeModifier.Operation.ADD_VALUE));
-        toughness.addTransientModifier(new AttributeModifier(MODIFIER, profile.toughness, AttributeModifier.Operation.ADD_VALUE));
-        try {
-            applied = hit.test(amount);
-        } finally {
-            armor.removeModifier(MODIFIER);
-            toughness.removeModifier(MODIFIER);
-        }
-
-        if (applied && !player.hasInfiniteMaterials() && player.getItemBySlot(EquipmentSlot.CHEST) == chest && !chest.isEmpty()) {
-            int wear = Math.max(1, (int)Math.ceil(amount / 8));
-            plate.setDamageValue(Math.min(plate.getMaxDamage(), plate.getDamageValue() + wear));
-            ArmorRefit.setPart(chest, slot, plate);
-        }
-        return applied;
+        // BallisticEngine already computes exact 5-zone Lv.1-6 penetration, blunt trauma & plate wear for both Players and AI
+        return hit.test(amount);
     }
 
     private TaczPlateProtection() {}

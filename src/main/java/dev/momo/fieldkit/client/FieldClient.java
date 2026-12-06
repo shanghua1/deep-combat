@@ -64,6 +64,8 @@ public final class FieldClient {
             event.registerBlockEntityRenderer(FieldKit.JUNK_ENTITY.get(), context -> new JunkBoxRenderer()));
         bus.addListener((EntityRenderersEvent.RegisterRenderers event) ->
             event.registerBlockEntityRenderer(FieldKit.DISPLAY_PROP_ENTITY.get(), context -> new DisplayPropRenderer()));
+        bus.addListener((EntityRenderersEvent.RegisterRenderers event) ->
+            event.registerEntityRenderer(FieldKit.TACTICAL_NPC.get(), TacticalNpcRenderer::new));
         bus.addListener(this::tooltips);
         bus.addListener((RegisterKeyMappingsEvent event) -> {
             event.register(KEY_OPEN_LOADOUT);
@@ -127,7 +129,7 @@ public final class FieldClient {
     private void layers(EntityRenderersEvent.AddLayers event) {
         for (var skin : event.getSkins()) {
             if (event.getSkin(skin) instanceof PlayerRenderer renderer) {
-                renderer.addLayer(new TacticalArmorLayer(renderer));
+                renderer.addLayer(new TacticalArmorLayer<>(renderer));
                 renderer.addLayer(new WornGearLayer(renderer));
             }
         }

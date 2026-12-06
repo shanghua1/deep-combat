@@ -66,6 +66,13 @@ public final class FieldKit {
         () -> AttachmentType.builder(() -> new net.minecraft.nbt.CompoundTag()).serialize(net.minecraft.nbt.CompoundTag.CODEC).copyOnDeath().build());
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ID);
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ID);
+    private static final DeferredRegister<net.minecraft.world.entity.EntityType<?>> MOB_TYPES = DeferredRegister.create(Registries.ENTITY_TYPE, ID);
+    public static final Supplier<net.minecraft.world.entity.EntityType<dev.momo.fieldkit.ai.TacticalNpcEntity>> TACTICAL_NPC =
+        MOB_TYPES.register("tactical_npc", () -> net.minecraft.world.entity.EntityType.Builder
+            .of(dev.momo.fieldkit.ai.TacticalNpcEntity::new, net.minecraft.world.entity.MobCategory.MISC)
+            .sized(0.6f, 1.8f)
+            .clientTrackingRange(10)
+            .build("tactical_npc"));
     private static final java.util.List<net.neoforged.neoforge.registries.DeferredBlock<JunkBox>> JUNK_BOXES =
         java.util.List.of("silver_alu", "luxury_quilted_black", "luxury_monogram_cognac", "luxury_ivory_gold").stream()
             .map(skin -> BLOCKS.register("junk_box_" + skin, () -> new JunkBox(skin))).toList();
@@ -145,8 +152,17 @@ public final class FieldKit {
             com.tacz.guns.api.item.gun.GunItemManager.registerGunItem("fieldkit_canned_beef", CANNED_BEEF);
         }));
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.PlayerTickEvent.Post e) -> {
-            if (e.getEntity() instanceof ServerPlayer p) { MedicalActions.tick(p); RationActions.tick(p); dev.momo.fieldkit.skill.Training.tick(p); }
+            if (e.getEntity() instanceof ServerPlayer p) {
+                MedicalActions.tick(p);
+                RationActions.tick(p);
+                dev.momo.fieldkit.skill.Training.tick(p);
+                dev.momo.fieldkit.ai.AcousticStimulusBus.tickPlayerNoise(p);
+            }
         });
+        NeoForge.EVENT_BUS.addListener(dev.momo.fieldkit.ai.AcousticStimulusBus::onGunFire);
+        NeoForge.EVENT_BUS.addListener(dev.momo.fieldkit.ai.AiCommands::register);
+        bus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) ->
+            e.put(TACTICAL_NPC.get(), dev.momo.fieldkit.ai.TacticalNpcEntity.createAttributes().build()));
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer player) {
                 dev.momo.fieldkit.skill.Training.applyAttributes(player);
@@ -190,6 +206,7 @@ public final class FieldKit {
             event.modify(CANNED_BEEF.get(),components->components.set(key,net.minecraft.world.item.component.CustomData.EMPTY));
         });
         ENTITIES.register(bus);
+        MOB_TYPES.register(bus);
         container.registerConfig(ModConfig.Type.SERVER, CarryRules.CONFIG);
         NeoForge.EVENT_BUS.addListener(CarryRules::tick);
         NeoForge.EVENT_BUS.addListener(SupplyLoot::onLootTableLoad);
