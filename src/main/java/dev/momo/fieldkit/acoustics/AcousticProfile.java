@@ -20,11 +20,11 @@ public record AcousticProfile(
     float frontRange,        // Max hearing range (meters/blocks) inside frontal pickup cone
     float rearRange,         // Max hearing range (meters/blocks) outside frontal cone (rear/sides)
     float coneHalfAngleDeg,  // Half-angle of Tarkov-style frontal pickup cone (e.g. 75 deg = 150 deg cone)
-    float rolloffPower,      // Distance attenuation curve exponent (lower = clearer at mid-far range)
+    float distanceFalloff,   // Inverse-distance decay factor k in 1/(1 + k*max(0, d-2)): lower = clearer at distance
     float tacticalGain,      // Multiplier for footsteps, reloads, doors, foliage, mobs, equipment
-    float ambientScale,      // Multiplier for wind, rain, weather, ambient noise
+    float ambientScale,      // Multiplier for water, lava, fire, wind, rain, weather, ambient noise
     float selfStepScale,     // Multiplier for wearer's own footsteps & nearby body movement
-    float blastCeiling,      // Max gain ceiling for loud gunshots/explosions (active hearing protection)
+    float blastCeiling,      // Active hearing protection gain ceiling for gunshots/explosions (0.26 = -11.7dB clip)
     float duckFloor,         // Min multiplier on surrounding audio during transient blast ducking
     float releaseSeconds,    // Smooth compressor release time after a blast (seconds)
     float spatialClarity,    // 0.0..1.0 fidelity of directional/diffraction cues
@@ -48,10 +48,10 @@ public record AcousticProfile(
         return Math.max(0, Math.min(99, Math.round((1.0f - ambientScale) * 100.0f)));
     }
 
-    /** Bare-ear baseline: replaces Minecraft's unnatural 16m deafness with realistic ~30m open-air hearing. */
+    /** Bare-ear baseline: realistic ~30m open-air hearing with natural inverse-distance decay and unclipped blasts. */
     public static final AcousticProfile NAKED = new AcousticProfile(
         "naked", "裸耳基准",
-        30.0f, 27.0f, 80.0f, 1.35f,
+        30.0f, 26.0f, 80.0f, 0.26f,
         1.00f, 1.00f, 1.00f,
         1.00f, 1.00f, 0.0f,
         0.92f, false,
@@ -60,54 +60,55 @@ public record AcousticProfile(
 
     /**
      * 3M Peltor ComTac VIII (Gold flagship, active ANC):
-     * Aggressive sub-100Hz wind cut, surgical 2.8-5.5kHz footstep/gear presence, smooth 10kHz treble roll-off,
-     * military-spec fast 0.18s blast recovery that never swallows flanking footsteps.
+     * Strong 82% ambient noise suppression (water/lava/wind/rain), aggressive sub-100Hz wind cut,
+     * surgical 2.8-5.5kHz footstep presence, real -11.7dB 82dB-class active gunshot clipping,
+     * ultra-fast 0.18s recovery so flanking footsteps stay audible mid-firefight.
      */
     public static final AcousticProfile COMTAC_VIII = new AcousticProfile(
         "comtac8", "3M Peltor ComTac VIII (旗舰主动降噪)",
-        72.0f, 46.0f, 75.0f, 0.92f,
-        1.38f, 0.24f, 0.78f,
-        0.58f, 0.64f, 0.18f,
+        72.0f, 46.0f, 75.0f, 0.13f,
+        1.22f, 0.18f, 0.72f,
+        0.26f, 0.62f, 0.18f,
         1.00f, true,
         List.of(
             new Band(FilterType.LOW_SHELF,   95.0f,  -9.5f, 0.71f),
             new Band(FilterType.PEAKING,    260.0f,  -2.5f, 1.10f),
             new Band(FilterType.PEAKING,   1050.0f,  +1.5f, 1.00f),
-            new Band(FilterType.PEAKING,   3100.0f,  +4.5f, 1.25f),
-            new Band(FilterType.PEAKING,   5200.0f,  +2.4f, 1.40f),
+            new Band(FilterType.PEAKING,   3100.0f,  +4.2f, 1.25f),
+            new Band(FilterType.PEAKING,   5200.0f,  +2.2f, 1.40f),
             new Band(FilterType.HIGH_SHELF, 10000.0f, -3.2f, 0.71f)
         )
     );
 
     /**
-     * Delta-style Open Long-Range Recon Listener (e.g. high-pickup transparent listening gear):
-     * Farthest hearing distance in-game with open, crystal-clear ambient transparency instead of harsh screeching.
+     * Delta-style Open Long-Range Recon Listener (farthest hearing, transparent & natural):
+     * Longest 82m pickup with natural open environment clarity (minimal ambient suppression) and gentle mild clipping.
      */
     public static final AcousticProfile DELTA_OPEN = new AcousticProfile(
         "delta_open", "广域通透拾音 (远距无压抑)",
-        82.0f, 56.0f, 80.0f, 0.84f,
-        1.45f, 0.92f, 1.04f,
-        0.84f, 0.56f, 0.34f,
+        82.0f, 56.0f, 80.0f, 0.105f,
+        1.28f, 0.88f, 1.02f,
+        0.62f, 0.54f, 0.34f,
         0.96f, true,
         List.of(
             new Band(FilterType.LOW_SHELF,   80.0f,  -3.0f, 0.71f),
             new Band(FilterType.PEAKING,    300.0f,  -0.8f, 1.00f),
             new Band(FilterType.PEAKING,   1100.0f,  +1.2f, 0.95f),
-            new Band(FilterType.PEAKING,   3000.0f,  +3.4f, 1.10f),
-            new Band(FilterType.PEAKING,   5600.0f,  +3.0f, 1.25f),
+            new Band(FilterType.PEAKING,   3000.0f,  +3.2f, 1.10f),
+            new Band(FilterType.PEAKING,   5600.0f,  +2.8f, 1.25f),
             new Band(FilterType.HIGH_SHELF, 10500.0f, +1.0f, 0.71f)
         )
     );
 
     /**
      * MSA Sordin Supreme PRO-X style (Warm, bass-rich, fatigue-free):
-     * Smooth rolled-off highs and warm low-mids for comfortable extended raids.
+     * Smooth rolled-off highs, warm body, solid -9.4dB blast protection.
      */
     public static final AcousticProfile SORDIN_WARM = new AcousticProfile(
         "sordin_warm", "Sordin 风格 (暖厚低音护耳)",
-        58.0f, 40.0f, 75.0f, 1.02f,
-        1.24f, 0.45f, 0.85f,
-        0.64f, 0.58f, 0.26f,
+        58.0f, 40.0f, 75.0f, 0.16f,
+        1.15f, 0.40f, 0.82f,
+        0.34f, 0.56f, 0.26f,
         0.95f, true,
         List.of(
             new Band(FilterType.LOW_SHELF,  110.0f,  +1.8f, 0.71f),
@@ -121,40 +122,40 @@ public record AcousticProfile(
 
     /**
      * Walker's Razor / XCEL style (Balanced all-rounder):
-     * Clean wind suppression with crisp footstep mid-high emphasis.
+     * Clean wind/water suppression, crisp footsteps, solid -8.9dB blast protection.
      */
     public static final AcousticProfile RAZOR_BALANCED = new AcousticProfile(
         "razor_balanced", "Razor/XCEL 风格 (均衡全能)",
-        64.0f, 43.0f, 75.0f, 0.98f,
-        1.30f, 0.36f, 0.88f,
-        0.66f, 0.56f, 0.24f,
+        64.0f, 43.0f, 75.0f, 0.145f,
+        1.18f, 0.32f, 0.84f,
+        0.36f, 0.54f, 0.24f,
         0.97f, true,
         List.of(
             new Band(FilterType.LOW_SHELF,  100.0f,  -7.0f, 0.71f),
             new Band(FilterType.PEAKING,    280.0f,  -1.5f, 1.00f),
             new Band(FilterType.PEAKING,   1100.0f,  +0.8f, 1.00f),
-            new Band(FilterType.PEAKING,   3200.0f,  +3.4f, 1.20f),
+            new Band(FilterType.PEAKING,   3200.0f,  +3.2f, 1.20f),
             new Band(FilterType.PEAKING,   5200.0f,  +1.8f, 1.30f),
             new Band(FilterType.HIGH_SHELF, 9500.0f, -2.5f, 0.71f)
         )
     );
 
     /**
-     * GSSh-01 style ("Full Pickup / Fear Amplifier" — tuned crisp & intense without ear-piercing clipping):
-     * Zero ambient noise cancellation (rain/wind/self footsteps all amplified), punchy upper-mid crunch, slower blast recovery.
+     * GSSh-01 style ("Full Pickup / Fear Amplifier" — punchy & hyper-alert without ear damage):
+     * Zero ambient noise cancellation (water/rain/wind/self footsteps all heightened), minimal blast clipping, slower recovery.
      */
     public static final AcousticProfile GSSH_RAW = new AcousticProfile(
         "gssh_raw", "GSSh-01 风格 (全拾音无降噪)",
-        56.0f, 41.0f, 78.0f, 0.96f,
-        1.42f, 1.16f, 1.20f,
-        0.88f, 0.44f, 0.46f,
+        56.0f, 41.0f, 78.0f, 0.15f,
+        1.28f, 1.18f, 1.18f,
+        0.80f, 0.42f, 0.46f,
         0.88f, true,
         List.of(
             new Band(FilterType.LOW_SHELF,  125.0f,  -6.5f, 0.71f),
             new Band(FilterType.PEAKING,    320.0f,  -2.2f, 1.10f),
             new Band(FilterType.PEAKING,   1600.0f,  +2.2f, 1.00f),
-            new Band(FilterType.PEAKING,   3800.0f,  +4.8f, 1.25f),
-            new Band(FilterType.PEAKING,   5800.0f,  +3.6f, 1.35f),
+            new Band(FilterType.PEAKING,   3800.0f,  +4.6f, 1.25f),
+            new Band(FilterType.PEAKING,   5800.0f,  +3.4f, 1.35f),
             new Band(FilterType.HIGH_SHELF, 9500.0f, +0.5f, 0.71f)
         )
     );

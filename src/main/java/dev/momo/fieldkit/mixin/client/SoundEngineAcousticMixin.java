@@ -62,6 +62,9 @@ public abstract class SoundEngineAcousticMixin {
     @Inject(method = "tickNonPaused", at = @At("TAIL"))
     private void fieldkit$tickAcoustics(CallbackInfo ci) {
         DynamicAcousticEngine.tickCompressorAndHrtf(this.library);
+        if ((this.tickCount % 5) == 0) {
+            DynamicAcousticEngine.updateRoomAcoustics();
+        }
         if (!DynamicAcousticEngine.isEnabled() || this.instanceToChannel.isEmpty()) return;
 
         float duck = DynamicAcousticEngine.liveDuckFactor();

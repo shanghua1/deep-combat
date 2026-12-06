@@ -43,16 +43,19 @@ public final class AcousticCommands {
 
     private static int showStatus(CommandSourceStack src) {
         AcousticProfile active = DynamicAcousticEngine.activeProfile();
+        VoxelSpatialSolver.RoomAcoustics room = DynamicAcousticEngine.currentRoom();
         String mode = DynamicAcousticEngine.presetOverride() != null ? "手动试听覆盖" : "自动跟随穿戴耳机";
         src.sendSuccess(() -> Component.literal(
             "§6[深度作战 · 战术声学]\n"
             + "§7当前配置：§f" + active.displayName() + " §8(" + active.id() + " / " + mode + ")\n"
             + "§7米制拾音：§a前向 " + Math.round(active.frontRange()) + "m §7/ 侧后 " + Math.round(active.rearRange()) + "m"
             + "  §7环境降噪：§b" + active.noiseReductionPercent() + "%"
-            + "  §7压枪恢复：§e" + String.format(java.util.Locale.ROOT, "%.2fs", active.releaseSeconds()) + "\n"
+            + "  §7压枪上限：§c" + Math.round(active.blastCeiling() * 100) + "% (" + String.format(java.util.Locale.ROOT, "%.2fs", active.releaseSeconds()) + ")\n"
+            + "§7环境空间：§e" + room.label() + " §7(封闭度 " + Math.round(room.enclosure() * 100) + "% / 混响衰减 "
+            + String.format(java.util.Locale.ROOT, "%.2fs", room.decayTime()) + " / 回音湿比 " + Math.round(room.wetLevel() * 100) + "%)\n"
             + "§7引擎状态：§fHRTF=" + (DynamicAcousticEngine.isHrtfActive() ? "§a开启" : "§c关闭")
             + " §f| EFX滤波=" + (DynamicAcousticEngine.isEfxAvailable() ? "§a开启" : "§c关闭")
-            + " §f| 空间模式=" + (DynamicAcousticEngine.isSprLoaded() ? "§bSPR兼容协同" : "§a内置彩六门洞绕射+材质遮挡") + "\n"
+            + " §f| 空间模式=" + (DynamicAcousticEngine.isSprLoaded() ? "§bSPR兼容协同" : "§a彩六门洞绕射+EFX矿洞混响") + "\n"
             + "§7最近声源：§f" + DynamicAcousticEngine.lastTelemetry()
         ), false);
         return 1;

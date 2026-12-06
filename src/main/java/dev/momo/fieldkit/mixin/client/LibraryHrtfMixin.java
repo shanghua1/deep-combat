@@ -1,16 +1,15 @@
 package dev.momo.fieldkit.mixin.client;
 
 import com.mojang.blaze3d.audio.Library;
+import com.mojang.logging.LogUtils;
 import dev.momo.fieldkit.client.acoustics.DynamicAcousticEngine;
 import java.nio.IntBuffer;
 import javax.annotation.Nullable;
-import org.lwjgl.openal.AL;
-import org.lwjgl.openal.ALC;
+import org.lwjgl.openal.AL10;
 import org.lwjgl.openal.ALC10;
-import org.lwjgl.openal.ALCCapabilities;
-import org.lwjgl.openal.ALCapabilities;
 import org.lwjgl.openal.SOFTHRTF;
 import org.lwjgl.system.MemoryStack;
+import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -19,11 +18,12 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Probes OpenAL Soft capabilities (HRTF, EFX, AL_SOFT_source_spatialize) on device initialization
+ * Probes OpenAL Soft capabilities directly via ALC10/AL10 extension queries (never relying on unbound ALC TLS)
  * and exposes safe runtime HRTF toggling via alcResetDeviceSOFT without destroying active buffers.
  */
 @Mixin(Library.class)
 public abstract class LibraryHrtfMixin implements DynamicAcousticEngine.HrtfLibrary {
+    @Unique private static final Logger FIELDKIT_LOG = LogUtils.getLogger();
     @Shadow private long currentDevice;
 
     @Unique private boolean fieldkit$hrtfSupported;
@@ -38,19 +38,18 @@ public abstract class LibraryHrtfMixin implements DynamicAcousticEngine.HrtfLibr
         if (this.currentDevice == 0L) return;
 
         try {
-            ALCCapabilities alcCaps = ALC.getCapabilities();
-            if (alcCaps != null) {
-                int numHrtf = ALC10.alcGetInteger(this.currentDevice, SOFTHRTF.ALC_NUM_HRTF_SPECIFIERS_SOFT);
-                this.fieldkit$hrtfSupported = alcCaps.ALC_SOFT_HRTF && numHrtf > 0;
-                this.fieldkit$efxSupported = alcCaps.ALC_EXT_EFX;
-            }
-            ALCapabilities alCaps = AL.getCapabilities();
-            if (alCaps != null) {
-                this.fieldkit$spatializeSupported = alCaps.AL_SOFT_source_spatialize;
-            }
-        } catch (Throwable ignored) {
-            // Gracefully fall back if a non-standard OpenAL driver is used
+            boolean hasHrtfExt = ALC10.alcIsExtensionPresent(this.currentDevice, "ALC_SOFT_HRTF");
+            int numHrtf = hasHrtfExt ? ALC10.alcGetInteger(this.currentDevice, SOFTHRTF.ALC_NUM_HRTF_SPECIFIERS_SOFT) : 0;
+            this.fieldkit$hrtfSupported = hasHrtfExt && numHrtf > 0;
+            this.fieldkit$efxSupported = ALC10.alcIsExtensionPresent(this.currentDevice, "ALC_EXT_EFX");
+            this.fieldkit$spatializeSupported = AL10.alIsExtensionPresent("AL_SOFT_source_spatialize");
+        } catch (Throwable t) {
+            FIELDKIT_LOG.warn("[DeepCombat/Acoustics] OpenAL capability probe failed", t);
         }
+        FIELDKIT_LOG.info(
+            "[DeepCombat/Acoustics] OpenAL capabilities: HRTF={}, EFX={}, Spatialize={}",
+            this.fieldkit$hrtfSupported, this.fieldkit$efxSupported, this.fieldkit$spatializeSupported
+        );
         DynamicAcousticEngine.onLibraryCapabilities(
             this.fieldkit$efxSupported,
             this.fieldkit$spatializeSupported,
