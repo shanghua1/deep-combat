@@ -82,6 +82,25 @@ def audit_consumable(item_id: str, category: str, bbmodel_rel: str, icon_dir_rel
     item_parent = load_json(item_model_path).get("parent") if item_model_path.exists() else None
     is_ration = category == "ration"
 
+    # 16. Medical-only: hover_outline bone + IFAK composite cube-count sync check
+    ifak_sync_ok = True
+    ifak_sync_detail = "N/A (non-medical)"
+    if not is_ration:
+        src_geo_matches = list((REPO / "assets_src" / "tarkov-medical-models").rglob(f"{item_id}.geo.json"))
+        has_hover = False
+        src_cubes = 0
+        if src_geo_matches:
+            sg = load_json(src_geo_matches[0])
+            sbones = sg["minecraft:geometry"][0]["bones"]
+            has_hover = any(b["name"] == "hover_outline" for b in sbones)
+            src_cubes = sum(len(b.get("cubes", [])) for b in sbones if b["name"] != "hover_outline")
+        ifak_geo = load_json(RES / "assets" / "fieldkit" / "geo_models" / "medical" / "ifak_medkit.json")
+        ifak_bones = ifak_geo["minecraft:geometry"][0]["bones"]
+        ifak_dose_cubes = sum(len(b.get("cubes", [])) for b in ifak_bones if b["name"].startswith(f"dose_{item_id}"))
+        ifak_s1_hover = any(b["name"] == f"s1_{item_id}_hover_outline" for b in ifak_bones)
+        ifak_sync_ok = has_hover and ifak_s1_hover and (src_cubes == ifak_dose_cubes and src_cubes > 0)
+        ifak_sync_detail = f"src_hover={has_hover}, ifak_s1_hover={ifak_s1_hover}, src_cubes={src_cubes}, ifak_dose_cubes={ifak_dose_cubes}"
+
     checks = [
         ("1. 规范名称 (zh_cn / en_us)", f"item.fieldkit.{item_id}" in zh and f"item.fieldkit.{item_id}" in en, f"{zh.get(f'item.fieldkit.{item_id}')} | {en.get(f'item.fieldkit.{item_id}')}"),
         ("2. 物品描述文案 (zh_cn / en_us)", f"description.fieldkit.{item_id}" in zh and f"description.fieldkit.{item_id}" in en, "OK" if f"description.fieldkit.{item_id}" in zh else "MISSING"),
@@ -98,6 +117,7 @@ def audit_consumable(item_id: str, category: str, bbmodel_rel: str, icon_dir_rel
         ("13. TaCZ 右下角 192x64 剪影 & MedicalHudMixin 接管", hud_ok and ("RationItem" in hud_mixin_src if is_ration else "MedicalItem" in hud_mixin_src), f"hud={hud_detail}"),
         ("14. 桌面/地面 3D 摆放与无损拾取 (DisplayProp)", ("RationItem" in prop_src if is_ration else "MedicalItem" in prop_src), "DisplayPropBlockEntity supported"),
         ("15. 图标 64/128/item + 展示图", all(p.exists() for p in [icon64, icon128, item_icon, showcase]), f"64={icon64.exists()}, 128={icon128.exists()}, item={item_icon.exists()}, showcase={showcase.exists()}"),
+        ("16. 医疗单品 hover_outline 描边 & IFAK 槽位合成同步", ifak_sync_ok, ifak_sync_detail),
     ]
 
     print(f"\n================ ASSET AUDIT: {item_id} ================")
@@ -107,7 +127,7 @@ def audit_consumable(item_id: str, category: str, bbmodel_rel: str, icon_dir_rel
         if not ok:
             all_pass = False
         print(f"  [{mark}] {label} -> {detail}")
-    print(f"RESULT: {'ALL PASSED (15/15)' if all_pass else 'FAILED - DO NOT DELIVER!'}")
+    print(f"RESULT: {'ALL PASSED (16/16)' if all_pass else 'FAILED - DO NOT DELIVER!'}")
     return all_pass
 
 

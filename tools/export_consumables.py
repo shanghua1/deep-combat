@@ -81,18 +81,26 @@ def export(source, assets, data, read, write):
         shape["bones"] = [b for b in shape["bones"] if b["name"]!="hover_outline"]
         for b in shape["bones"]:
             rename(b)
+        existing_views = {b["name"] for b in shape["bones"]}
         for view in ("idle_view","iron_view","refit_view"):
-            shape["bones"].append(dict(name=view,pivot=[0,7.6,-13.6],rotation=[17.1,180,0]))
+            if view not in existing_views:
+                shape["bones"].append(dict(name=view,pivot=[0,7.6,-13.6],rotation=[17.1,180,0]))
         write(mesh_dir/(ident+".json"),standalone)
-        shape["bones"] = [b for b in shape["bones"] if not arm_part(b["name"]) and "wrist" not in b["name"] and b["name"] not in ("wrap_ribbon","arm_wrap_1","arm_wrap_2","arm_wrap_3")]
+        shape["bones"] = [b for b in shape["bones"] if not arm_part(b["name"]) and "wrist" not in b["name"] and b["name"] not in ("wrap_ribbon","arm_wrap_1","arm_wrap_2","arm_wrap_3","idle_view","iron_view","refit_view")]
         write(mesh_dir/(ident+"_exterior.json"),standalone)
         for action in acts.values():
             action["bones"].pop("hover_outline",None)
         write(anim_dir/(ident+".animation.json"),dict(format_version=authored["format_version"],animations=acts))
+        src_tw = shape["description"].get("texture_width", 256)
+        src_th = shape["description"].get("texture_height", 256)
+        uv_sx = 256.0 / src_tw
+        uv_sy = 256.0 / src_th
         for suffix,atlas in atlases.items():
             tex = (folder/"skins" if base=="auto_injector" else folder)/(ident+suffix+".png")
             shutil.copyfile(tex,textures/tex.name)
-            atlas.paste(Image.open(tex).resize((512,512),Image.Resampling.NEAREST),(tile*512,512))
+            im = Image.open(tex).convert("RGBA")
+            resample = Image.Resampling.LANCZOS if (im.width > 512 and suffix == "") else Image.Resampling.NEAREST
+            atlas.paste(im.resize((512,512),resample),(tile*512,512))
         icon = folder/"icons"/(ident+"_64.png")
         shutil.copyfile(icon,assets/"textures/item"/(ident+".png"))
         hud=Image.new("RGBA",(192,64))
@@ -118,7 +126,7 @@ def export(source, assets, data, read, write):
                 return [round(p+(v-o)*scale,6) for p,v,o in zip(pivot,vec,[0,3.6,0])]
             for original_bone in original:
                 key=original_bone["name"]
-                if key in ("root","camera") or (held and key=="hover_outline") or (not held and (arm_part(key) or key=="wrap_ribbon")):
+                if key in ("root","camera","idle_view","iron_view","refit_view") or (held and key=="hover_outline") or (not held and (arm_part(key) or key=="wrap_ribbon")):
                     continue
                 b=copy.deepcopy(original_bone)
                 rename(b)
@@ -129,7 +137,9 @@ def export(source, assets, data, read, write):
                         cube["pivot"]=point(cube["pivot"])
                     for face in cube["uv"].values():
                         u,v=face["uv"]
-                        face["uv"]=[tile*256+u,256+v]
+                        us,vs=face["uv_size"]
+                        face["uv"]=[round(tile*256+u*uv_sx,4),round(256+v*uv_sy,4)]
+                        face["uv_size"]=[round(us*uv_sx,4),round(vs*uv_sy,4)]
                 bones.append(b)
             if held:
                 for clip in ("use_from_container_novice","use_from_container_veteran","discard_empty"):
