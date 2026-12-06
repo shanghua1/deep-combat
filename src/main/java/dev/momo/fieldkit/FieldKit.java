@@ -224,10 +224,12 @@ public final class FieldKit {
         // Offhand slot removed for pure FPS workflow
         if (event.getEntity() instanceof ServerPlayer) event.setCanceled(true);
     }
-    public record SyncRig(ItemStack rig) implements CustomPacketPayload {
+    public record SyncRig(ItemStack rig, ItemStack backpack) implements CustomPacketPayload {
         public static final Type<SyncRig> TYPE = new Type<>(id("sync_rig"));
         public static final StreamCodec<RegistryFriendlyByteBuf, SyncRig> CODEC = StreamCodec.composite(
-            ItemStack.OPTIONAL_STREAM_CODEC, SyncRig::rig, SyncRig::new);
+            ItemStack.OPTIONAL_STREAM_CODEC, SyncRig::rig,
+            ItemStack.OPTIONAL_STREAM_CODEC, SyncRig::backpack,
+            SyncRig::new);
         @Override public Type<SyncRig> type() { return TYPE; }
     }
     public record Open() implements CustomPacketPayload {
@@ -261,8 +263,11 @@ public final class FieldKit {
         event.registrar("3").playToServer(DisplayPropPlacement.PlacePacket.TYPE, DisplayPropPlacement.PlacePacket.CODEC, (message, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player) DisplayPropPlacement.handlePacket(player, message);
         });
+        event.registrar("3").playToServer(RefitInventoryPool.RefitGunPacket.TYPE, RefitInventoryPool.RefitGunPacket.CODEC, (message, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer player) RefitInventoryPool.handleRefitGun(player, message);
+        });
         event.registrar("3").playToClient(SyncRig.TYPE, SyncRig.CODEC, (msg, ctx) -> {
-            dev.momo.fieldkit.client.QuickMedicalClient.setSyncedRig(msg.rig());
+            dev.momo.fieldkit.client.QuickMedicalClient.setSyncedGear(msg.rig(), msg.backpack());
         });
         event.registrar("3").playToClient(dev.momo.fieldkit.menu.GearWindows.Update.TYPE, dev.momo.fieldkit.menu.GearWindows.Update.CODEC, (msg, ctx) -> {
             if (ctx.player().containerMenu instanceof dev.momo.fieldkit.menu.GearMenu menu && menu.containerId == msg.menu())

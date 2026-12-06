@@ -26,7 +26,7 @@ public final class ArmorRefitMenu extends AbstractContainerMenu {
     }
     public ItemStack equipment() { return getSlot(0).getItem(); }
     public ItemStack candidate(int index) { return getSlot(index + 1).getItem(); }
-    public int candidateCount() { return inventory.getContainerSize(); }
+    public int candidateCount() { return RefitInventoryPool.TOKEN_STRIDE; }
     @Override public boolean stillValid(Player player) {
         return player == inventory.player && player.isAlive() && !player.isSpectator()
             && inventory.selected == selected && equipment() == original
@@ -43,15 +43,22 @@ public final class ArmorRefitMenu extends AbstractContainerMenu {
         if (target >= slots.size()) return false;
         var slot = slots.get(target);
         ItemStack outgoing = ArmorRefit.part(original, slot);
-        int source = action % stride - 1;
-        if (source < 0) {
+        int sourceToken = action % stride - 1;
+        if (sourceToken < 0) {
             if (outgoing.isEmpty()) return false;
             ArmorRefit.setPart(original, slot, ItemStack.EMPTY);
         } else {
-            if (!slot.accepts(candidate(source))) return false;
-            ArmorRefit.setPart(original, slot, inventory.removeItem(source, 1));
+            ItemStack cand = RefitInventoryPool.peek(player, sourceToken);
+            if (!slot.accepts(cand)) return false;
+            if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+                ItemStack taken = RefitInventoryPool.takeOne(sp, sourceToken);
+                if (taken.isEmpty()) return false;
+                ArmorRefit.setPart(original, slot, taken);
+            }
         }
-        if (!outgoing.isEmpty()) inventory.placeItemBackInInventory(outgoing);
+        if (!outgoing.isEmpty() && player instanceof net.minecraft.server.level.ServerPlayer sp) {
+            RefitInventoryPool.returnItem(sp, outgoing);
+        }
         inventory.setChanged();
         return true;
     }

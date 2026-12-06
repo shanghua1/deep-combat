@@ -105,6 +105,7 @@ public final class CarryRules {
     private static final net.minecraft.resources.ResourceLocation GEAR_SPEED = FieldKit.id("rig_mobility");
     private static final net.minecraft.resources.ResourceLocation LOAD_SPEED = FieldKit.id("carry_burden");
     private static final java.util.Map<ServerPlayer, ItemStack> SYNCED_RIGS = new java.util.WeakHashMap<>();
+    private static final java.util.Map<ServerPlayer, ItemStack> SYNCED_BAGS = new java.util.WeakHashMap<>();
 
     public static void tick(PlayerTickEvent.Pre event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
@@ -128,9 +129,11 @@ public final class CarryRules {
         }
         ItemStack rig = equipment.getStackInSlot(0), bag = equipment.getStackInSlot(1);
         ItemStack prevRig = SYNCED_RIGS.get(player);
-        if (prevRig == null || !ItemStack.matches(prevRig, rig)) {
+        ItemStack prevBag = SYNCED_BAGS.get(player);
+        if (prevRig == null || prevBag == null || !ItemStack.matches(prevRig, rig) || !ItemStack.matches(prevBag, bag)) {
             SYNCED_RIGS.put(player, rig.copy());
-            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new FieldKit.SyncRig(rig.copy()));
+            SYNCED_BAGS.put(player, bag.copy());
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new FieldKit.SyncRig(rig.copy(), bag.copy()));
         }
         if (!rig.isEmpty() && dev.momo.fieldkit.armor.TacticalArmor.hasStorage(player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST))) {
             // Commands, dispensers and other mods can bypass the loadout's equip checks.

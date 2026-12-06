@@ -16,7 +16,7 @@ final class MedicalRefitScreen extends TacticalRefitScreen {
     @Override protected boolean accepts(int index, ItemStack stack) { return MedicalActions.doses(stack) > 0; }
     @Override protected void change(int target, int source) {
         if (source < 0) send(MedicalActions.REMOVE, target);
-        else send(MedicalActions.INSTALL, target * minecraft.player.getInventory().getContainerSize() + source);
+        else send(MedicalActions.INSTALL, target * dev.momo.fieldkit.armor.RefitInventoryPool.TOKEN_STRIDE + source);
     }
     private void send(int action, int slot) {
         PacketDistributor.sendToServer(new MedicalActions.Command(action, slot, session));

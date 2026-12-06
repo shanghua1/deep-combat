@@ -36,6 +36,7 @@ public final class QuickMedicalClient {
     private static final long HOLD_THRESHOLD_MS = 180L;
 
     private static ItemStack syncedRig = ItemStack.EMPTY;
+    private static ItemStack syncedBackpack = ItemStack.EMPTY;
     private static String lastSelectedKey = "";
     private static String lastSelectedCategory = "";
     private static boolean keyWasDown = false;
@@ -61,8 +62,17 @@ public final class QuickMedicalClient {
         syncedRig = rig == null ? ItemStack.EMPTY : rig.copy();
     }
 
+    public static void setSyncedGear(ItemStack rig, ItemStack backpack) {
+        syncedRig = rig == null ? ItemStack.EMPTY : rig.copy();
+        syncedBackpack = backpack == null ? ItemStack.EMPTY : backpack.copy();
+    }
+
+    public static ItemStack syncedRig() { return syncedRig; }
+    public static ItemStack syncedBackpack() { return syncedBackpack; }
+
     public static void reset() {
         syncedRig = ItemStack.EMPTY;
+        syncedBackpack = ItemStack.EMPTY;
         keyWasDown = false;
         wheelOpenedForHold = false;
         pressStartMs = 0L;

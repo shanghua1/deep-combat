@@ -19,7 +19,7 @@ import net.minecraft.world.item.ItemStack;
 public abstract class TacticalRefitScreen extends GunRefitScreen {
     private static final int TOP = 11, INSET = 12;
     private int selected, page;
-    private List<Integer> displayed = List.of();
+    private List<dev.momo.fieldkit.armor.RefitInventoryPool.Entry> displayed = List.of();
     private List<Boolean> filled = List.of();
     private float yaw = 162, targetYaw = 162;
 
@@ -35,10 +35,18 @@ public abstract class TacticalRefitScreen extends GunRefitScreen {
     private int rowSize() { return Math.max(1, Math.min(8, (height - 75) / SLOT_SIZE)); }
     private int lastPage() { return Math.max(0, (displayed.size() - 1) / rowSize()); }
 
-    private List<Integer> choices() {
-        var inv = minecraft.player.getInventory();
-        if (slotCount() == 0) return List.of();
-        return IntStream.range(0, inv.getContainerSize()).filter(i -> accepts(selected, inv.getItem(i))).boxed().toList();
+    private List<dev.momo.fieldkit.armor.RefitInventoryPool.Entry> choices() {
+        if (slotCount() == 0 || minecraft.player == null) return List.of();
+        return dev.momo.fieldkit.armor.RefitInventoryPool.listCandidates(
+            minecraft.player, stack -> accepts(selected, stack), true);
+    }
+    private boolean sameChoices(List<dev.momo.fieldkit.armor.RefitInventoryPool.Entry> a,
+                                List<dev.momo.fieldkit.armor.RefitInventoryPool.Entry> b) {
+        if (a.size() != b.size()) return false;
+        for (int i = 0; i < a.size(); i++) {
+            if (a.get(i).token() != b.get(i).token() || !ItemStack.matches(a.get(i).stack(), b.get(i).stack())) return false;
+        }
+        return true;
     }
     private List<Boolean> occupation() {
         return IntStream.range(0, slotCount()).mapToObj(i -> !part(i).isEmpty()).toList();
@@ -70,8 +78,9 @@ public abstract class TacticalRefitScreen extends GunRefitScreen {
         int first = page * rowSize();
         int end = Math.min(first + rowSize(), displayed.size());
         for (int i = first; i < end; i++) {
-            int source = displayed.get(i);
-            addRenderableWidget(new InventoryAttachmentSlot(x, start + (i - first) * SLOT_SIZE, source, inv,
+            var entry = displayed.get(i);
+            int source = entry.token();
+            addRenderableWidget(new InventoryAttachmentSlot(x, start + (i - first) * SLOT_SIZE, entry.stack(), inv,
                 button -> change(selected, source)));
         }
         if (page > 0) addRenderableWidget(new RefitTurnPageButton(x - 21, start, true, button -> turn(-1)));
@@ -79,7 +88,7 @@ public abstract class TacticalRefitScreen extends GunRefitScreen {
     }
     @Override public void tick() {
         super.tick();
-        if (!filled.equals(occupation()) || !displayed.equals(choices())) init();
+        if (!filled.equals(occupation()) || !sameChoices(displayed, choices())) init();
     }
 
     @Override public void render(GuiGraphics g, int mx, int my, float delta) {
@@ -129,14 +138,20 @@ public abstract class TacticalRefitScreen extends GunRefitScreen {
         for (var bone : model.getShouldRender())
             bone.render(poses, ItemDisplayContext.NONE, vertices, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
         g.flush();
-        if (!attached.isEmpty()) {
-            var headset = EquipmentModels.get("tactical_headset");
+        if (attached.getItem() instanceof dev.momo.fieldkit.armor.HeadsetItem attachedHeadset) {
+            var headset = EquipmentModels.get(attachedHeadset.modelId());
             var band = headset.getNode("headband_bare");
+            var rails = headset.getNode("rail_mounts");
+            boolean oldBand = band != null && band.visible;
+            boolean oldRails = rails != null && rails.visible;
             if (band != null) band.visible = false;
+            if (rails != null) rails.visible = true;
             var ears = g.bufferSource().getBuffer(EquipmentModels.layer(EquipmentModels.key(attached)));
             for (var bone : headset.getShouldRender())
                 bone.render(poses, ItemDisplayContext.NONE, ears, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
             g.flush();
+            if (band != null) band.visible = oldBand;
+            if (rails != null) rails.visible = oldRails;
         }
         poses.popPose();
     }

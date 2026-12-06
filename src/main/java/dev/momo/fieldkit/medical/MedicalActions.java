@@ -342,32 +342,39 @@ public final class MedicalActions {
         if(!m.kit || s==null || s.stack!=stack || s.id!=msg.session || s.phase!=LOAD || (s.bench!=null && !atBench(p,s)))return;
         var slots=contents(stack);
         if(msg.action==INSTALL || msg.action==REMOVE){
-            var inv=p.getInventory();
-            int target=msg.action==REMOVE ? msg.slot : msg.slot/ inv.getContainerSize();
+            int stride = dev.momo.fieldkit.armor.RefitInventoryPool.TOKEN_STRIDE;
+            int target=msg.action==REMOVE ? msg.slot : msg.slot / stride;
             if(msg.slot<0 || target>=slots.size())return;
             var old=slots.get(target);
             if(msg.action==REMOVE){
                 if(old.isEmpty())return;
-                slots.set(target,ItemStack.EMPTY);save(stack,slots);inv.placeItemBackInInventory(old);
+                slots.set(target,ItemStack.EMPTY);save(stack,slots);
+                dev.momo.fieldkit.armor.RefitInventoryPool.returnItem(p, old);
             }else{
-                int source=msg.slot % inv.getContainerSize();
-                if(doses(inv.getItem(source))<=0)return;
-                slots.set(target,inv.removeItem(source,1));save(stack,slots);
-                if(!old.isEmpty())inv.placeItemBackInInventory(old);
+                int sourceToken=msg.slot % stride;
+                if(doses(dev.momo.fieldkit.armor.RefitInventoryPool.peek(p, sourceToken))<=0)return;
+                ItemStack taken = dev.momo.fieldkit.armor.RefitInventoryPool.takeOne(p, sourceToken);
+                if(taken.isEmpty())return;
+                slots.set(target,taken);save(stack,slots);
+                if(!old.isEmpty()) dev.momo.fieldkit.armor.RefitInventoryPool.returnItem(p, old);
             }
             return;
         }
         int target=msg.action==REFILL ? slots.indexOf(ItemStack.EMPTY) : msg.slot;
         if(target<0 || target>=4 || (msg.action!=SWAP && msg.action!=REFILL))return;
-        var inv=p.getInventory();var old=slots.get(target);
+        var old=slots.get(target);
         if(!old.isEmpty()){
             if(msg.action!=SWAP)return;
             slots.set(target,ItemStack.EMPTY);save(stack,slots);
-            inv.placeItemBackInInventory(old);return;
+            dev.momo.fieldkit.armor.RefitInventoryPool.returnItem(p, old);return;
         }
-        for(int i=0;i<inv.getContainerSize();i++){
-            var medicine=inv.getItem(i);
-            if(doses(medicine)>0){slots.set(target,inv.removeItem(i,1));save(stack,slots);return;}
+        var pool = dev.momo.fieldkit.armor.RefitInventoryPool.listCandidates(p, item -> doses(item) > 0, true);
+        if (!pool.isEmpty()) {
+            ItemStack taken = dev.momo.fieldkit.armor.RefitInventoryPool.takeOne(p, pool.get(0).token());
+            if (!taken.isEmpty()) {
+                slots.set(target, taken);
+                save(stack, slots);
+            }
         }
     }
     public static void tick(ServerPlayer p){
