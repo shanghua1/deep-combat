@@ -1,6 +1,10 @@
 package dev.momo.fieldkit.ai;
 
+import com.tacz.guns.api.GunProperties;
+import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.event.common.GunFireEvent;
+import com.tacz.guns.resource.modifier.AttachmentCacheProperty;
+import it.unimi.dsi.fastutil.Pair;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
@@ -48,12 +52,24 @@ public final class AcousticStimulusBus {
         }
     }
 
-    /** Hooked directly into TaCZ GunFireEvent so every shot alerts Hunters/Rats/Squads cleanly. */
+    /**
+     * Hooked directly into TaCZ {@link GunFireEvent} so every player/mod gunshot alerts Hunters, Rats, and Squads.
+     * Automatically distinguishes suppressed vs unsuppressed fire via TaCZ's {@link GunProperties#SILENCE} cache.
+     */
     public static void onGunFire(GunFireEvent event) {
         if (event.getLogicalSide().isClient()) return;
         LivingEntity shooter = event.getShooter();
         if (shooter == null || !(shooter.level() instanceof ServerLevel level)) return;
-        emit(level, shooter, shooter.getEyePosition(), Kind.GUNSHOT_LOUD);
+        boolean suppressed = false;
+        IGunOperator op = IGunOperator.fromLivingEntity(shooter);
+        if (op != null) {
+            AttachmentCacheProperty cache = op.getCacheProperty();
+            if (cache != null) {
+                Pair<Integer, Boolean> silence = cache.getCache(GunProperties.SILENCE);
+                suppressed = silence != null && Boolean.TRUE.equals(silence.right());
+            }
+        }
+        emit(level, shooter, shooter.getEyePosition(), suppressed ? Kind.GUNSHOT_SUPPRESSED : Kind.GUNSHOT_LOUD);
     }
 
     /** Lightweight periodic movement sound check for players (sprinting & foliage rustling). */

@@ -37,7 +37,10 @@ public final class BallisticEngine {
 
         // Start from 100-HP calibrated flesh damage * zone multiplier (neutralize TaCZ's own headshot multiplier
         // because HitZone.HEAD already applies the calibrated 1.85x multiplier cleanly!)
-        float incomingDamage = ammo.fleshDamage() * zone.fleshMultiplier;
+        float baseFlesh = ammo.fleshDamage() > 0.0f
+            ? ammo.fleshDamage()
+            : Math.max(4.0f, event.getBaseAmount() * BallisticProfile.TACZ_PLACEHOLDER_DAMAGE_SCALE);
+        float incomingDamage = baseFlesh * zone.fleshMultiplier;
         event.setHeadshot(zone == HitZone.HEAD);
         event.setHeadshotMultiplier(1.0f);
 
@@ -141,6 +144,10 @@ public final class BallisticEngine {
         int maxDur = Math.max(1, armorPiece.getMaxDamage());
         int curDur = Math.max(0, maxDur - armorPiece.getDamageValue());
         float durPct = armorPiece.isDamageableItem() ? (float) curDur / (float) maxDur : 1.0f;
+        if (durPct <= 0.0f) {
+            // Broken 0-durability armor preserves the item for repair but offers zero ballistic protection
+            return new Result(true, rawDamage);
+        }
 
         // Open-source Tarkov-style effective armor resistance
         float effectiveResistance = (spec.armorClass() * 10.0f) * (0.45f + 0.55f * durPct);

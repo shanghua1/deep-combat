@@ -161,6 +161,8 @@ public final class FieldKit {
         });
         NeoForge.EVENT_BUS.addListener(dev.momo.fieldkit.ai.AcousticStimulusBus::onGunFire);
         NeoForge.EVENT_BUS.addListener(dev.momo.fieldkit.ai.AiCommands::register);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent e) ->
+            dev.momo.fieldkit.ai.SquadBlackboard.clearAll());
         bus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) ->
             e.put(TACTICAL_NPC.get(), dev.momo.fieldkit.ai.TacticalNpcEntity.createAttributes().build()));
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent e) -> {

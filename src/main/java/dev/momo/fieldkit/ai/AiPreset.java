@@ -40,7 +40,7 @@ public record AiPreset(
 
     static {
         // --- Zone Factions ---
-        reg(new AiPreset("refugee",      "难民",         AiFaction.REFUGEE,     AiTier.T1_REFUGEE,    List.of(AiPlayStyle.PANIC, AiPlayStyle.RAT), AiTeamSolo(), 1, 1, 0));
+        reg(new AiPreset("refugee",      "难民",         AiFaction.REFUGEE,     AiTier.T1_REFUGEE,    List.of(AiPlayStyle.PANIC, AiPlayStyle.RAT), TeamCohesion.SOLO, 1, 1, 0));
         reg(new AiPreset("militia",      "自卫队",       AiFaction.MILITIA,     AiTier.T2_MILITIA,    List.of(AiPlayStyle.TACTICAL), TeamCohesion.RANDOM_LOOSE, 2, 1, 1));
         reg(new AiPreset("fx_squad",     "FX 特勤小队",  AiFaction.FX_SQUAD,    AiTier.T3_REGULAR,    List.of(AiPlayStyle.TACTICAL), TeamCohesion.MILITARY_SQUAD, 3, 2, 2));
         reg(new AiPreset("sager_squad",  "赛格武装小队", AiFaction.SAGER_ARMED, AiTier.T3_REGULAR,    List.of(AiPlayStyle.TACTICAL, AiPlayStyle.HUNTER), TeamCohesion.MILITARY_SQUAD, 3, 2, 2));
@@ -58,7 +58,6 @@ public record AiPreset(
         reg(new AiPreset("player_random_quad", "四排野队",   AiFaction.AI_PLAYER, AiTier.T2_MILITIA, List.of(AiPlayStyle.HUNTER, AiPlayStyle.TACTICAL, AiPlayStyle.RAT, AiPlayStyle.PANIC), TeamCohesion.RANDOM_LOOSE, 4, 2, 2));
     }
 
-    private static TeamCohesion AiTeamSolo() { return TeamCohesion.SOLO; }
     private static void reg(AiPreset p) { REGISTRY.put(p.id, p); }
 
     public static AiPreset byId(String id) { return REGISTRY.get(id); }
