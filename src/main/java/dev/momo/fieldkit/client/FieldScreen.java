@@ -212,14 +212,9 @@ public final class FieldScreen extends GearScreen<FieldMenu> {
         g.pose().pushPose();
         g.pose().translate(0, -compact(), 0);
         divider(g, 9, 161, 126);
-        label(g, "hotbar", 10, 171);
-        Component offhand = Component.translatable("screen.fieldkit.offhand");
-        int textWidth = font.width(offhand);
-        int labelX = Math.min(125 - textWidth, 115 - textWidth / 2);
-        g.drawString(font, offhand, labelX, textWidth > 25 ? 171 : 188, TEXT, false);
-        GridPainter.draw(g, LoadoutLayout.HOTBAR);
-        GridPainter.goldSlots(g, LoadoutLayout.HOTBAR, minecraft.player);
-        GridPainter.draw(g, LoadoutLayout.OFFHAND);
+        label(g, "hotbar", 14, 171);
+        GridPainter.draw(g, LoadoutLayout.HOTBAR_GOLD_FRAME);
+        GridPainter.draw(g, LoadoutLayout.HOTBAR_GRID);
         g.pose().popPose();
         if (minecraft.player != null) stats.draw(g, font, minecraft.player, statusTop());
         clip(g);

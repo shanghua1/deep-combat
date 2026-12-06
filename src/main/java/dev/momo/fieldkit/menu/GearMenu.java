@@ -76,7 +76,7 @@ public abstract class GearMenu extends AbstractContainerMenu {
         if (!slot.isActive() || windows.bound(slot) || !slot.mayPickup(player) || !slot.hasItem()) return ItemStack.EMPTY;
         ItemStack stack = slot.getItem(), original = stack.copy();
         boolean moved = moveItemStackTo(stack,playerStart,playerEnd,false);
-        if (!moved && dev.momo.fieldkit.ItemProfile.large(stack)) moved = moveItemStackTo(stack,offhand,offhand+1,false);
+        if (!moved && offhand >= 0 && dev.momo.fieldkit.ItemProfile.large(stack)) moved = moveItemStackTo(stack,offhand,offhand+1,false);
         if (!moved) return ItemStack.EMPTY;
         if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY); else slot.setChanged();
         slot.onTake(player,stack);

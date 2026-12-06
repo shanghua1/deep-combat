@@ -20,16 +20,16 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Dynamically sizes the HUD hotbar to match the exact number of active (non-covered) hotbar slots (1..9),
- * cleanly collapsing shadow cells occupied by multi-cell items while keeping vanilla sprite fidelity & resource pack support.
+ * Dynamically sizes the HUD hotbar to match the exact number of active (non-covered) hotbar slots (1..10):
+ *  - Slots 0..1: 2 fixed golden universal weapon/tool slots
+ *  - Slots 2..9: aligned 4x2 grid (shadow cells covered by multi-cell weapons collapse cleanly)
+ *  - Vanilla offhand slot removed for pure FPS weapon switching
  */
 @Mixin(Gui.class)
 public abstract class DynamicHotbarHudMixin {
     @Shadow @Final private Minecraft minecraft;
     @Shadow @Final private static ResourceLocation HOTBAR_SPRITE;
     @Shadow @Final private static ResourceLocation HOTBAR_SELECTION_SPRITE;
-    @Shadow @Final private static ResourceLocation HOTBAR_OFFHAND_LEFT_SPRITE;
-    @Shadow @Final private static ResourceLocation HOTBAR_OFFHAND_RIGHT_SPRITE;
     @Shadow @Final private static ResourceLocation HOTBAR_ATTACK_INDICATOR_BACKGROUND_SPRITE;
     @Shadow @Final private static ResourceLocation HOTBAR_ATTACK_INDICATOR_PROGRESS_SPRITE;
 
@@ -45,7 +45,6 @@ public abstract class DynamicHotbarHudMixin {
         int count = slots.length;
         int visualSelected = GearGrid.visualHotbarIndex(player.getInventory(), slots);
 
-        ItemStack offhand = player.getOffhandItem();
         HumanoidArm offArm = player.getMainArm().getOpposite();
 
         int centerX = g.guiWidth() / 2;
@@ -60,21 +59,21 @@ public abstract class DynamicHotbarHudMixin {
 
         if (count == 9) {
             g.blitSprite(HOTBAR_SPRITE, left, top, 182, 22);
-        } else {
-            // Pixel-exact slice of vanilla 182x22 hotbar sprite: left cap + N slots + 1px right border
+        } else if (count < 9) {
+            // Pixel-exact slice of vanilla 182x22 hotbar sprite: left border + N slots + right border
             g.blitSprite(HOTBAR_SPRITE, 182, 22, 0, 0, left, top, count * 20 + 1, 22);
+            g.blitSprite(HOTBAR_SPRITE, 182, 22, 181, 0, left + count * 20 + 1, top, 1, 22);
+        } else {
+            // 10 slots (202px): left border + 9 slots (181px) + 1 extra 20px slot slice + 1px right border
+            g.blitSprite(HOTBAR_SPRITE, 182, 22, 0, 0, left, top, 181, 22);
+            int extra = count - 9;
+            for (int e = 0; e < extra; e++) {
+                g.blitSprite(HOTBAR_SPRITE, 182, 22, 161, 0, left + 181 + e * 20, top, 20, 22);
+            }
             g.blitSprite(HOTBAR_SPRITE, 182, 22, 181, 0, left + count * 20 + 1, top, 1, 22);
         }
 
         g.blitSprite(HOTBAR_SELECTION_SPRITE, left - 1 + visualSelected * 20, top - 1, 24, 23);
-
-        if (!offhand.isEmpty()) {
-            if (offArm == HumanoidArm.LEFT) {
-                g.blitSprite(HOTBAR_OFFHAND_LEFT_SPRITE, left - 29, g.guiHeight() - 23, 29, 24);
-            } else {
-                g.blitSprite(HOTBAR_OFFHAND_RIGHT_SPRITE, right, g.guiHeight() - 23, 29, 24);
-            }
-        }
 
         g.pose().popPose();
         RenderSystem.disableBlend();
@@ -84,14 +83,6 @@ public abstract class DynamicHotbarHudMixin {
         for (int v = 0; v < count; v++) {
             int itemX = left + 1 + v * 20 + 2;
             this.renderSlot(g, itemX, itemY, delta, player, player.getInventory().items.get(slots[v]), seed++);
-        }
-
-        if (!offhand.isEmpty()) {
-            if (offArm == HumanoidArm.LEFT) {
-                this.renderSlot(g, left - 26, itemY, delta, player, offhand, seed++);
-            } else {
-                this.renderSlot(g, right + 10, itemY, delta, player, offhand, seed++);
-            }
         }
 
         if (this.minecraft.options.attackIndicator().get() == AttackIndicatorStatus.HOTBAR) {

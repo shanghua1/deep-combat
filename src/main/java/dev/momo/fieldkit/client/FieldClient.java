@@ -86,7 +86,7 @@ public final class FieldClient {
         if (mc.player == null || mc.player.isSpectator() || mc.options.hideGui || !(mc.getCameraEntity() instanceof net.minecraft.world.entity.player.Player)) return;
         var g = event.getGuiGraphics();
         int[] slots = dev.momo.fieldkit.menu.GearGrid.activeHotbarSlots(mc.player.getInventory());
-        int golden = dev.momo.fieldkit.skill.Training.goldenSlots(mc.player);
+        int golden = dev.momo.fieldkit.menu.GearGrid.GOLDEN_SLOTS;
         int barLeft = g.guiWidth() / 2 - (slots.length * 20 + 2) / 2 + 1;
         int y = g.guiHeight() - 22;
         for (int v = 0; v < slots.length; v++) {

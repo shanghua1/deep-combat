@@ -31,7 +31,6 @@ public final class SkillScreen extends Screen {
             case TENACITY -> Items.SHIELD.getDefaultInstance();
             case STRENGTH -> Items.IRON_CHESTPLATE.getDefaultInstance();
             case METABOLISM -> Items.HONEY_BOTTLE.getDefaultInstance();
-            case PACK_MASTER -> Items.BUNDLE.getDefaultInstance();
             case CARE -> PotionContents.createItemStack(Items.POTION, Potions.HEALING);
         };
     }

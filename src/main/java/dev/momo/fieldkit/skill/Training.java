@@ -29,7 +29,7 @@ public final class Training {
     }
     public static int xp(Player p, Skill skill) { return skill == Skill.CARE ? medicalUses(p) : p.getData(FieldKit.SKILLS).getInt(skill.key()); }
     public static int level(Player p, Skill skill) { return skill.level(xp(p, skill)); }
-    public static int goldenSlots(Player p) { return level(p, Skill.PACK_MASTER); }
+    public static int goldenSlots(Player p) { return dev.momo.fieldkit.menu.GearGrid.GOLDEN_SLOTS; }
     public static boolean training(ServerPlayer p) { return p.isAlive() && !p.isSpectator() && !p.isCreative(); }
 
     private static void earn(ServerPlayer p, Skill skill, int amount) {
@@ -54,7 +54,6 @@ public final class Training {
         ACTIVE_UNTIL.put(p, p.level().getGameTime() + 40);
         if (load.tier() == CarryState.Tier.GREEN) accumulate(p, Skill.SPEED, delta, 500);
         else accumulate(p, Skill.LOAD, Math.min(Integer.MAX_VALUE / 2, delta) * (load.tier() == CarryState.Tier.RED ? 2 : 1), 400);
-        if (load.pack()) accumulate(p, Skill.PACK_MASTER, delta, 2000);
     }
     public static void tick(ServerPlayer p) {
         if (p.tickCount == 1 || p.tickCount % 20 == 0) applyAttributes(p);

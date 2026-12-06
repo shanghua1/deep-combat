@@ -119,7 +119,7 @@ public final class CarryRules {
             } else {
                 var inventory = player.getInventory();
                 int slot = dev.momo.fieldkit.menu.GearGrid.freeSlot(inventory, oldPack);
-                if (slot >= 0 && (slot < 15 || slot == 40)) {
+                if (slot >= 0 && slot < dev.momo.fieldkit.menu.GearGrid.PLAYER_SLOTS) {
                     inventory.setItem(slot, oldPack);
                     equipment.setStackInSlot(1, ItemStack.EMPTY);
                 }
@@ -145,6 +145,18 @@ public final class CarryRules {
         }
         long sum = (long)mass(rig) + mass(bag) + mass(player.containerMenu.getCarried());
         var inv = player.getInventory();
+        // Gracefully migrate any legacy offhand item (slot 40) from older saves into hotbar/pockets/gear
+        ItemStack legacyOff = inv.offhand.get(0);
+        if (!legacyOff.isEmpty()) {
+            inv.offhand.set(0, ItemStack.EMPTY);
+            ItemStack copy = legacyOff.copy();
+            int dest = dev.momo.fieldkit.menu.GearGrid.pickupSlot(inv, copy);
+            if (dest >= 0) {
+                inv.setItem(dest, copy);
+            } else if (!dev.momo.fieldkit.menu.GearGrid.storeInEquipped(inv, copy) && !copy.isEmpty()) {
+                player.drop(copy, false);
+            }
+        }
         for (int i = 0; i < inv.getContainerSize(); i++) sum += mass(inv.getItem(i));
         // Inputs on the player's own 2x2 crafting grid are still being carried.
         for (int i = 1; i <= 4; i++) sum += mass(player.inventoryMenu.getSlot(i).getItem());

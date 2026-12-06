@@ -64,7 +64,6 @@ public final class GroundGearScreen extends GearScreen<GroundGearMenu> {
         GridPainter.panel(g, leftPos, topPos, imageWidth, imageHeight);
         for (SlotGroup group : menu.compartments()) GridPainter.draw(g, group.moved(leftPos + menu.originX(), topPos + 20));
         for (SlotGroup group : menu.playerGroups()) GridPainter.draw(g, group.moved(leftPos, topPos));
-        GridPainter.goldSlots(g, menu.playerGroups().getFirst().moved(leftPos,topPos), minecraft.player);
         if (!menu.rigSlot().hasItem()) g.blit(RIG_GHOST, leftPos + menu.rigGroup().x() + 1, topPos + menu.rigGroup().y() + 1, 0, 0, 16, 16, 16, 16);
         if (!menu.packSlot().hasItem()) g.blit(PACK_GHOST, leftPos + menu.packGroup().x() + 1, topPos + menu.packGroup().y() + 1, 0, 0, 16, 16, 16, 16);
     }

@@ -9,9 +9,12 @@ public final class LoadoutLayout {
     public static final GridShape TALL = GridShape.register(FieldKit.id("vertical_pair"), "#", "#");
     public static final GridShape SQUARE = GridShape.register(FieldKit.id("two_by_two"), "##", "##");
     public static final GridShape MAIN = GridShape.register(FieldKit.id("five_by_four"), "#####","#####","#####","#####");
-    public static final GridShape BELT = GridShape.register(FieldKit.id("staggered_hotbar"), "#####","####.");
-    public static final SlotGroup HOTBAR = group(10, 186, BELT, SlotFrame.VANILLA);
-    public static final SlotGroup OFFHAND = group(106, 204, SINGLE, SlotFrame.OFFHAND);
+    public static final GridShape BELT_GRID = GridShape.register(FieldKit.id("aligned_hotbar"), "####", "####");
+    /** Two fixed stacked golden universal weapon/tool slots (inv 0 & 1) + aligned 4x2 regular hotbar grid (inv 2..9). */
+    public static final SlotGroup HOTBAR_GOLD_0 = group(14, 186, SINGLE, SlotFrame.OFFHAND);
+    public static final SlotGroup HOTBAR_GOLD_1 = group(14, 204, SINGLE, SlotFrame.OFFHAND);
+    public static final SlotGroup HOTBAR_GOLD_FRAME = group(14, 186, TALL, SlotFrame.OFFHAND);
+    public static final SlotGroup HOTBAR_GRID = group(46, 186, BELT_GRID, SlotFrame.VANILLA);
     public static final List<SlotGroup> CRAFT_INPUTS = List.of(
         group(-48,24,SINGLE,SlotFrame.VANILLA), group(-30,24,SINGLE,SlotFrame.VANILLA),
         group(-48,42,SINGLE,SlotFrame.VANILLA), group(-30,42,SINGLE,SlotFrame.VANILLA));

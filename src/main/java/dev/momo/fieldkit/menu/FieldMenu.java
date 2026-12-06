@@ -53,7 +53,7 @@ public final class FieldMenu extends GearMenu {
     private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     private static final ResourceLocation[] ICONS = {InventoryMenu.EMPTY_ARMOR_SLOT_HELMET, InventoryMenu.EMPTY_ARMOR_SLOT_CHESTPLATE,
         InventoryMenu.EMPTY_ARMOR_SLOT_LEGGINGS, InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS};
-    private static final int HOTBAR = 0, POCKET = 9, OFFHAND = 15, ARMOR_START = 16, MOUNTS = 20, STORAGE = 22;
+    private static final int HOTBAR = 0, POCKET = 10, PLAYER_END = 16, ARMOR_START = 16, MOUNTS = 20, STORAGE = 22;
     // Resolve after item registration, in a stable order shared by client and server.
     private static final class Formats {
         static final List<GearItem> ALL = BuiltInRegistries.ITEM.stream().filter(GearItem.class::isInstance)
@@ -87,20 +87,13 @@ public final class FieldMenu extends GearMenu {
         owner = inventory.player;
         equipment = owner.level().isClientSide ? new ItemStackHandler(2) : owner.getData(FieldKit.EQUIPMENT);
         int i = 0;
-        for (Cell cell : LoadoutLayout.HOTBAR.shape().cells()) addInventorySlot(inventory, i++, LoadoutLayout.HOTBAR, cell);
+        addInventorySlot(inventory, i++, LoadoutLayout.HOTBAR_GOLD_0, FIRST);
+        addInventorySlot(inventory, i++, LoadoutLayout.HOTBAR_GOLD_1, FIRST);
+        for (Cell cell : LoadoutLayout.HOTBAR_GRID.shape().cells()) addInventorySlot(inventory, i++, LoadoutLayout.HOTBAR_GRID, cell);
         for (SlotGroup group : LoadoutLayout.POCKETS) {
             SlotGroup reserved = group.moved(0, Formats.RIG_RESERVE);
             for (Cell cell : group.shape().cells()) addInventorySlot(inventory, i++, reserved, cell);
         }
-        SlotGroup off = LoadoutLayout.OFFHAND;
-        Slot offhand = new Slot(inventory, 40, off.iconX(FIRST), off.iconY(FIRST)) {
-            @Override public void setByPlayer(ItemStack after, ItemStack before) {
-                owner.onEquipItem(EquipmentSlot.OFFHAND, before, after);
-                super.setByPlayer(after, before);
-            }
-        };
-        offhand.setBackground(InventoryMenu.BLOCK_ATLAS, InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD);
-        add(offhand, off, FIRST);
         for (int row = 0; row < ARMOR.length; row++) {
             EquipmentSlot type = ARMOR[row];
             SlotGroup group = LoadoutLayout.armor(row);
@@ -236,13 +229,13 @@ public final class FieldMenu extends GearMenu {
     }
 
     @Override public ItemStack quickMoveStack(Player player, int index) {
-        if (index >= rootSlots()) return quickMoveFromWindow(player,index,HOTBAR,OFFHAND,OFFHAND);
+        if (index >= rootSlots()) return quickMoveFromWindow(player, index, HOTBAR, PLAYER_END, -1);
         Slot source = getSlot(index);
         if (!source.isActive() || !source.hasItem() || !source.mayPickup(player) || windows().bound(source)) return ItemStack.EMPTY;
         ItemStack stack = source.getItem();
         ItemStack original = stack.copy();
         if (index >= craftingStart) {
-            if (!moveItemStackTo(stack, HOTBAR, OFFHAND, false) && !moveItemStackTo(stack, STORAGE, craftingStart, false)) return ItemStack.EMPTY;
+            if (!moveItemStackTo(stack, HOTBAR, PLAYER_END, false) && !moveItemStackTo(stack, STORAGE, craftingStart, false)) return ItemStack.EMPTY;
             if (source.container == result) source.onQuickCraft(stack, original);
             if (stack.isEmpty()) source.setByPlayer(ItemStack.EMPTY); else source.setChanged();
             source.onTake(player, stack);
@@ -253,12 +246,10 @@ public final class FieldMenu extends GearMenu {
         if (index < ARMOR_START || index >= STORAGE) {
             moved = moveItemStackTo(stack, ARMOR_START, STORAGE, false);
         }
-        if (!moved && index < OFFHAND) moved = moveItemStackTo(stack, STORAGE, craftingStart, false);
-        if (!moved && index >= OFFHAND) moved = moveItemStackTo(stack, HOTBAR, OFFHAND, false);
-        if (!moved && dev.momo.fieldkit.ItemProfile.large(stack) && index != OFFHAND)
-            moved = moveItemStackTo(stack, OFFHAND, OFFHAND+1, false);
-        if (!moved && index < POCKET) moved = moveItemStackTo(stack, POCKET, OFFHAND, false);
-        if (!moved && index >= POCKET && index < OFFHAND) moved = moveItemStackTo(stack, HOTBAR, POCKET, false);
+        if (!moved && index < PLAYER_END) moved = moveItemStackTo(stack, STORAGE, craftingStart, false);
+        if (!moved && index >= PLAYER_END) moved = moveItemStackTo(stack, HOTBAR, PLAYER_END, false);
+        if (!moved && index < POCKET) moved = moveItemStackTo(stack, POCKET, PLAYER_END, false);
+        if (!moved && index >= POCKET && index < PLAYER_END) moved = moveItemStackTo(stack, HOTBAR, POCKET, false);
         if (!moved) return ItemStack.EMPTY;
         if (stack.isEmpty()) source.setByPlayer(ItemStack.EMPTY, original);
         else source.setChanged();
