@@ -48,8 +48,11 @@ public final class FieldClient {
     static final ModConfigSpec.BooleanValue ENABLE_ACOUSTICS = OPTIONS.comment("Enable Deep Combat tactical headset EQ, metric hearing range, blast compressor, and voxel spatial audio.").define("enableTacticalAcoustics", true);
     static final ModConfigSpec.BooleanValue AUTO_HRTF = OPTIONS.comment("Automatically enable OpenAL Soft binaural HRTF when wearing a tactical headset.").define("autoEnableHrtf", true);
     static final ModConfigSpec.BooleanValue PORTAL_DIFFRACTION = OPTIONS.comment("Enable Rainbow Six-style voxel doorway/corridor portal sound diffraction (auto-yields to Sound Physics Remastered if installed).").define("enablePortalDiffraction", true);
+    static final ModConfigSpec.BooleanValue MIGRATED_FPS_KEYBINDS = OPTIONS.comment("Internal one-time flag: migrates TaCZ Interact key from legacy default O to F and unbinds disabled vanilla offhand swap (F) once without overriding user rebinds.").define("migratedFpsKeybinds", false);
+    private static final ModConfigSpec CLIENT_SPEC = OPTIONS.build();
+    private static boolean keybindMigrationChecked = false;
     public FieldClient(IEventBus bus, ModContainer container) {
-        container.registerConfig(ModConfig.Type.CLIENT, OPTIONS.build());
+        container.registerConfig(ModConfig.Type.CLIENT, CLIENT_SPEC);
         bus.addListener((net.neoforged.fml.event.config.ModConfigEvent.Loading e) -> syncAcousticConfig());
         bus.addListener((net.neoforged.fml.event.config.ModConfigEvent.Reloading e) -> syncAcousticConfig());
         bus.addListener(EquipmentItemRenderer::register);
@@ -69,7 +72,11 @@ public final class FieldClient {
         NeoForge.EVENT_BUS.addListener(this::suppressTabList);
         NeoForge.EVENT_BUS.addListener(this::itemWeight);
         NeoForge.EVENT_BUS.addListener(this::openInventory);
-        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> QuickMedicalClient.tickInput(Minecraft.getInstance()));
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
+            Minecraft mc = Minecraft.getInstance();
+            applyOneTimeFpsKeybindMigration(mc);
+            QuickMedicalClient.tickInput(mc);
+        });
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> QuickMedicalClient.reset());
         NeoForge.EVENT_BUS.addListener(dev.momo.fieldkit.client.acoustics.AcousticCommands::register);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST,
@@ -81,6 +88,30 @@ public final class FieldClient {
         dev.momo.fieldkit.client.acoustics.DynamicAcousticEngine.configure(
             ENABLE_ACOUSTICS.get(), AUTO_HRTF.get(), PORTAL_DIFFRACTION.get()
         );
+    }
+
+    /** One-time upgrade for existing options.txt: moves TaCZ Interact from legacy O -> F and clears removed F offhand conflict. */
+    private static void applyOneTimeFpsKeybindMigration(Minecraft mc) {
+        if (keybindMigrationChecked || !CLIENT_SPEC.isLoaded() || mc.options == null) return;
+        keybindMigrationChecked = true;
+        if (MIGRATED_FPS_KEYBINDS.get()) return;
+        boolean changed = false;
+        var interact = com.tacz.guns.client.input.InteractKey.INTERACT_KEY;
+        if (interact.getKey().getType() == InputConstants.Type.KEYSYM && interact.getKey().getValue() == GLFW.GLFW_KEY_O) {
+            interact.setKey(InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_F));
+            changed = true;
+        }
+        var swap = mc.options.keySwapOffhand;
+        if (swap.getKey().getType() == InputConstants.Type.KEYSYM && swap.getKey().getValue() == GLFW.GLFW_KEY_F) {
+            swap.setKey(InputConstants.UNKNOWN);
+            changed = true;
+        }
+        if (changed) {
+            KeyMapping.resetMapping();
+            mc.options.save();
+        }
+        MIGRATED_FPS_KEYBINDS.set(true);
+        MIGRATED_FPS_KEYBINDS.save();
     }
 
     private void screens(RegisterMenuScreensEvent event) {

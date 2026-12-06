@@ -386,6 +386,7 @@ public final class DynamicAcousticEngine {
 
         SoundKind kind = classify(sound, src, path, isTaczGun, positioned, dist);
         if (kind == SoundKind.IGNORED) return null;
+        boolean isFoliage = isFoliageRustle(path);
 
         // 1) Dynamic Blast Compressor trigger (catches BOTH own TaCZ gunshots AND nearby explosions/shots!)
         if (kind == SoundKind.BLAST) {
@@ -433,7 +434,8 @@ public final class DynamicAcousticEngine {
                 effectiveMaxDist = Math.max(vanillaAttenuation, coneRange * 1.45f);
                 falloffK *= 0.65f;
             } else if (kind == SoundKind.TACTICAL) {
-                effectiveMaxDist = Math.max(vanillaAttenuation, coneRange);
+                effectiveMaxDist = Math.max(vanillaAttenuation, isFoliage ? coneRange * 1.08f : coneRange);
+                if (isFoliage) falloffK *= 0.82f;
             } else if (kind == SoundKind.AMBIENT) {
                 // Continuous cave water/lava/fire stays localized (~16m) instead of flooding the whole cavern!
                 effectiveMaxDist = Math.min(Math.max(vanillaAttenuation, 16.0f), 22.0f);
@@ -456,11 +458,11 @@ public final class DynamicAcousticEngine {
             }
         }
 
-        // 4) Category gain + real Active Hearing Protection (gunshot clipping) & ANC (ambient cut)
+        // 4) Category gain + prominent Tarkov-style foliage/bush rustle boost + Active Hearing Protection / ANC
         float categoryScale = switch (kind) {
-            case TACTICAL -> profile.tacticalGain();
+            case TACTICAL -> isFoliage ? profile.tacticalGain() * 2.45f : profile.tacticalGain();
             case AMBIENT -> profile.ambientScale();
-            case SELF_STEP -> profile.selfStepScale();
+            case SELF_STEP -> isFoliage ? Math.max(1.0f, profile.tacticalGain()) * 2.15f : profile.selfStepScale();
             case BLAST -> profile.blastCeiling();
             default -> 1.0f;
         };
@@ -491,7 +493,7 @@ public final class DynamicAcousticEngine {
             filterGainHF *= Mth.lerp(anc, 1.0f, 0.55f);
             applyDirectFilter = true;
         } else {
-            baseGain = Mth.clamp(baseGain, 0.0f, 1.35f);
+            baseGain = Mth.clamp(baseGain, 0.0f, isFoliage ? 1.55f : 1.35f);
         }
 
         if (applyDirectFilter && !efxAvailable) {
@@ -621,7 +623,20 @@ public final class DynamicAcousticEngine {
         if (plan.kind() == SoundKind.BLAST) {
             return Mth.clamp(plan.baseGain(), 0.0f, 1.5f);
         }
-        return Mth.clamp(plan.baseGain() * liveDuck, 0.0f, 1.35f);
+        return Mth.clamp(plan.baseGain() * liveDuck, 0.0f, 1.55f);
+    }
+
+    private static boolean isFoliageRustle(String path) {
+        return path.contains("brush_through")
+            || path.contains("leaves_through")
+            || path.contains("grass_wander")
+            || path.contains("sweet_berry_bush")
+            || path.contains("azalea_leaves")
+            || path.contains("cherry_leaves")
+            || path.contains("mangrove_roots")
+            || path.contains("block.vine.")
+            || path.contains("block.grass.step")
+            || path.contains("block.tall_grass");
     }
 
     private static String resolveSoundPath(SoundInstance sound) {
