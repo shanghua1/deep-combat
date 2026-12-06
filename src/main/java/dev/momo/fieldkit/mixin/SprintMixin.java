@@ -12,6 +12,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class SprintMixin {
     @Inject(method = "setSprinting", at = @At("HEAD"), cancellable = true)
     private void fieldkit$checkSprint(boolean sprinting, CallbackInfo callback) {
-        if (sprinting && (Object)this instanceof Player player && CarryState.movementTier(player) != CarryState.Tier.GREEN) callback.cancel();
+        if (sprinting && (Object)this instanceof Player player && CarryState.movementTier(player) == CarryState.Tier.RED) callback.cancel();
     }
 }

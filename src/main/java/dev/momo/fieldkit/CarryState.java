@@ -11,7 +11,7 @@ public record CarryState(int grams, int yellowAt, int redAt, int limit, net.mine
     private static final net.minecraft.resources.ResourceLocation AIR=net.minecraft.resources.ResourceLocation.withDefaultNamespace("air");
     public boolean rig(){return !rigId.equals(AIR);}
     public boolean pack(){return !packId.equals(AIR);}
-    public static final CarryState EMPTY = new CarryState(0, 20_000, 35_000, 45_000, AIR, AIR, 0);
+    public static final CarryState EMPTY = new CarryState(0, 40_000, 70_000, 90_000, AIR, AIR, 0);
     public static final StreamCodec<RegistryFriendlyByteBuf, CarryState> CODEC = StreamCodec.of(
         (buf, value) -> {
             buf.writeVarInt(value.grams); buf.writeVarInt(value.yellowAt); buf.writeVarInt(value.redAt); buf.writeVarInt(value.limit);

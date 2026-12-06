@@ -95,14 +95,15 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 public final class CarryRules {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
-    private static final ModConfigSpec.DoubleValue YELLOW = BUILDER.comment("Over this weight, sprinting is disabled.")
-        .defineInRange("yellowThresholdKg", 20.0, 0.0, 100_000.0);
-    private static final ModConfigSpec.DoubleValue RED = BUILDER.comment("Over this weight, jumping is also disabled. Must exceed yellowThresholdKg.")
-        .defineInRange("redThresholdKg", 35.0, 0.001, 100_001.0);
+    private static final ModConfigSpec.DoubleValue YELLOW = BUILDER.comment("Over this weight, player enters encumbered state (slower sprinting & movement).")
+        .defineInRange("yellowThresholdKg", 40.0, 0.0, 100_000.0);
+    private static final ModConfigSpec.DoubleValue RED = BUILDER.comment("Over this weight, sprinting and jumping are disabled. Must exceed yellowThresholdKg.")
+        .defineInRange("redThresholdKg", 70.0, 0.001, 100_001.0);
     private static final ModConfigSpec.DoubleValue LIMIT = BUILDER.comment("At this weight the player can no longer move voluntarily.")
-        .defineInRange("maximumKg", 45.0, 0.002, 100_002.0);
+        .defineInRange("maximumKg", 90.0, 0.002, 100_002.0);
     public static final ModConfigSpec CONFIG = BUILDER.build();
     private static final net.minecraft.resources.ResourceLocation GEAR_SPEED = FieldKit.id("rig_mobility");
+    private static final net.minecraft.resources.ResourceLocation LOAD_SPEED = FieldKit.id("carry_burden");
 
     public static void tick(PlayerTickEvent.Pre event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
@@ -154,8 +155,30 @@ public final class CarryRules {
         var registry=net.minecraft.core.registries.BuiltInRegistries.ITEM;
         var state = new CarryState((int)Math.min(Integer.MAX_VALUE, sum), yellow, red, limit, registry.getKey(rig.getItem()),registry.getKey(bag.getItem()), speedPercent);
         if (!state.equals(player.getData(FieldKit.CARRY))) player.setData(FieldKit.CARRY, state);
+        if (speed != null) {
+            double burden = loadSpeedPenalty(player, state);
+            var prevBurden = speed.getModifier(LOAD_SPEED);
+            if (prevBurden != null && Math.abs(prevBurden.amount() - burden) > 1e-4) speed.removeModifier(LOAD_SPEED);
+            if (burden < -1e-4 && (prevBurden == null || Math.abs(prevBurden.amount() - burden) > 1e-4))
+                speed.addTransientModifier(new AttributeModifier(LOAD_SPEED, burden, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        }
         dev.momo.fieldkit.skill.Training.immobilize(player, state.full() && !player.getAbilities().flying && !player.isSpectator());
-        if (player.isSprinting() && CarryState.movementTier(player) != CarryState.Tier.GREEN) player.setSprinting(false);
+        // Yellow zone (40-70kg) allows slower sprinting; only Red zone (>70kg) disables sprinting & jumping.
+        if (player.isSprinting() && CarryState.movementTier(player) == CarryState.Tier.RED) player.setSprinting(false);
+    }
+
+    private static double loadSpeedPenalty(ServerPlayer player, CarryState state) {
+        if (player.isSpectator() || player.getAbilities().flying) return 0.0;
+        int grams = state.grams();
+        if (grams <= state.yellowAt()) return 0.0;
+        if (grams <= state.redAt()) {
+            double t = (double) (grams - state.yellowAt()) / Math.max(1, state.redAt() - state.yellowAt());
+            // Smooth -8% -> -25% slowdown across Yellow zone (still able to sprint, just heavier/slower)
+            return -(0.08 + 0.17 * t);
+        }
+        double t = Math.min(1.0, (double) (grams - state.redAt()) / Math.max(1, state.limit() - state.redAt()));
+        // Heavy -28% -> -45% slowdown across Red zone (walk-only)
+        return -(0.28 + 0.17 * t);
     }
     public static int mass(ItemStack stack) {
         if (stack.isEmpty()) return 0;
