@@ -470,12 +470,12 @@ public final class VoxelSpatialSolver {
         float reflectivity = Mth.clamp(sumReflect / hits, 0.1f, 0.98f);
 
         // Compute realistic EAX Reverb parameters scaled by room size + surface reflectivity
-        float enclStrength = Mth.clamp((enclosure - 0.34f) / 0.58f, 0.0f, 1.0f);
-        float decay = Mth.clamp(0.28f + (meanRadius * 0.095f) * (0.45f + reflectivity * 0.95f), 0.25f, 2.35f);
-        float hfRatio = Mth.clamp(0.42f + reflectivity * 0.52f, 0.35f, 0.95f);
-        float earlyGain = Mth.clamp(enclStrength * (0.35f + reflectivity * 0.65f), 0.0f, 1.15f);
-        float lateGain = Mth.clamp(enclStrength * (0.28f + reflectivity * 0.85f) * Mth.clamp(meanRadius / 9.0f, 0.35f, 1.25f), 0.0f, 1.35f);
-        float wet = Mth.clamp(enclStrength * (0.22f + reflectivity * 0.52f), 0.0f, 0.78f);
+        float enclStrength = Mth.clamp((enclosure - 0.34f) / 0.56f, 0.0f, 1.0f);
+        float decay = Mth.clamp(0.45f + (meanRadius * 0.16f) * (0.55f + reflectivity * 1.10f), 0.35f, 3.20f);
+        float hfRatio = Mth.clamp(0.48f + reflectivity * 0.58f, 0.35f, 1.15f);
+        float earlyGain = Mth.clamp(enclStrength * (0.75f + reflectivity * 1.35f), 0.0f, 2.40f);
+        float lateGain = Mth.clamp(enclStrength * (0.85f + reflectivity * 1.65f) * Mth.clamp(meanRadius / 7.0f, 0.50f, 1.45f), 0.0f, 3.20f);
+        float wet = Mth.clamp(enclStrength * (0.38f + reflectivity * 0.56f), 0.0f, 0.96f);
 
         String label;
         if (reflectivity >= 0.70f && meanRadius >= 5.5f) label = "矿洞/石室强回响";

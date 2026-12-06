@@ -85,9 +85,13 @@ public final class DynamicAcousticEngine {
     private static boolean lastDesiredHrtf = false;
     private static boolean hrtfInitialized = false;
 
-    // Shared OpenAL EFX EAXREVERB slot (audio thread only)
-    private static int reverbEffectId = 0;
-    private static int reverbSlotId = 0;
+    // Dual OpenAL EFX EAXREVERB slots (audio thread only):
+    //  - roomSlotId: crisp room/cave reflections for footsteps, reloads, doors (never muddy)
+    //  - blastSlotId: thunderous long-tail cavern/valley rolling echo with slapback for gunshots & explosions!
+    private static int roomEffectId = 0;
+    private static int roomSlotId = 0;
+    private static int blastEffectId = 0;
+    private static int blastSlotId = 0;
     private static volatile VoxelSpatialSolver.RoomAcoustics currentRoom = VoxelSpatialSolver.RoomAcoustics.OUTDOORS;
     private static volatile boolean reverbDirty = true;
 
@@ -136,17 +140,21 @@ public final class DynamicAcousticEngine {
         spatializeAvailable = spatialize;
         hrtfActive = initialHrtf;
         hrtfInitialized = false;
-        reverbEffectId = 0;
-        reverbSlotId = 0;
         reverbDirty = true;
+        roomEffectId = 0;
+        roomSlotId = 0;
+        blastEffectId = 0;
+        blastSlotId = 0;
     }
 
     public static void onSoundEngineDestroy() {
         EqBufferCache.clearAll();
         currentDuckFactor = 1.0f;
         hrtfInitialized = false;
-        reverbEffectId = 0;
-        reverbSlotId = 0;
+        roomEffectId = 0;
+        roomSlotId = 0;
+        blastEffectId = 0;
+        blastSlotId = 0;
         reverbDirty = true;
     }
 
@@ -179,64 +187,142 @@ public final class DynamicAcousticEngine {
         reverbDirty = true;
     }
 
-    /** Called strictly on the OpenAL audio thread to allocate/update the shared EAXREVERB slot. */
-    public static int syncReverbSlotOnAudioThread() {
+    private static int[] allocReverbPair() {
+        AL10.alGetError();
+        int eff = EXTEfx.alGenEffects();
+        int slot = EXTEfx.alGenAuxiliaryEffectSlots();
+        if (AL10.alGetError() != AL10.AL_NO_ERROR || eff <= 0 || slot <= 0) {
+            if (eff > 0) EXTEfx.alDeleteEffects(eff);
+            if (slot > 0) EXTEfx.alDeleteAuxiliaryEffectSlots(slot);
+            AL10.alGetError();
+            return new int[]{0, 0};
+        }
+        EXTEfx.alEffecti(eff, EXTEfx.AL_EFFECT_TYPE, EXTEfx.AL_EFFECT_EAXREVERB);
+        if (AL10.alGetError() != AL10.AL_NO_ERROR) {
+            EXTEfx.alEffecti(eff, EXTEfx.AL_EFFECT_TYPE, EXTEfx.AL_EFFECT_REVERB);
+        }
+        EXTEfx.alAuxiliaryEffectSloti(slot, EXTEfx.AL_EFFECTSLOT_EFFECT, eff);
+        AL10.alGetError();
+        return new int[]{eff, slot};
+    }
+
+    /** Called strictly on the OpenAL audio thread to allocate/update the dual EAXREVERB slots. */
+    public static int syncReverbSlotOnAudioThread(boolean forBlast) {
         if (!efxAvailable || SPR_LOADED || !enabled) return 0;
-        if (reverbEffectId <= 0 || reverbSlotId <= 0) {
-            AL10.alGetError();
-            int eff = EXTEfx.alGenEffects();
-            int slot = EXTEfx.alGenAuxiliaryEffectSlots();
-            if (AL10.alGetError() != AL10.AL_NO_ERROR || eff <= 0 || slot <= 0) {
-                if (eff > 0) EXTEfx.alDeleteEffects(eff);
-                if (slot > 0) EXTEfx.alDeleteAuxiliaryEffectSlots(slot);
-                AL10.alGetError();
-                return 0;
-            }
-            EXTEfx.alEffecti(eff, EXTEfx.AL_EFFECT_TYPE, EXTEfx.AL_EFFECT_EAXREVERB);
-            if (AL10.alGetError() != AL10.AL_NO_ERROR) {
-                // Fallback to basic AL_EFFECT_REVERB if driver lacks EAXREVERB
-                EXTEfx.alEffecti(eff, EXTEfx.AL_EFFECT_TYPE, EXTEfx.AL_EFFECT_REVERB);
-            }
-            EXTEfx.alAuxiliaryEffectSloti(slot, EXTEfx.AL_EFFECTSLOT_EFFECT, eff);
-            AL10.alGetError();
-            reverbEffectId = eff;
-            reverbSlotId = slot;
+        if (roomEffectId <= 0 || roomSlotId <= 0) {
+            int[] pair = allocReverbPair();
+            roomEffectId = pair[0];
+            roomSlotId = pair[1];
             reverbDirty = true;
         }
+        if (blastEffectId <= 0 || blastSlotId <= 0) {
+            int[] pair = allocReverbPair();
+            blastEffectId = pair[0];
+            blastSlotId = pair[1];
+            reverbDirty = true;
+        }
+        if (roomSlotId <= 0) return 0;
 
         if (reverbDirty) {
             reverbDirty = false;
             VoxelSpatialSolver.RoomAcoustics r = currentRoom;
             AcousticProfile profile = activeProfile();
-            // Active ANC headsets slightly tighten muddy low-end cave tail for tactical clarity
-            float ancClean = profile.ambientScale() < 0.5f ? 0.82f : 1.0f;
-            float decay = Mth.clamp(r.decayTime() * ancClean, 0.15f, 2.5f);
-            float gain = Mth.clamp(r.wetLevel(), 0.0f, 0.85f);
+            boolean hasAnc = profile.ambientScale() < 0.55f;
 
-            int type = EXTEfx.alGetEffecti(reverbEffectId, EXTEfx.AL_EFFECT_TYPE);
-            if (type == EXTEfx.AL_EFFECT_EAXREVERB) {
-                EXTEfx.alEffectf(reverbEffectId, EXTEfx.AL_EAXREVERB_DENSITY, Mth.clamp(0.45f + r.reflectivity() * 0.50f, 0.1f, 1.0f));
-                EXTEfx.alEffectf(reverbEffectId, EXTEfx.AL_EAXREVERB_DIFFUSION, Mth.clamp(0.55f + r.enclosure() * 0.40f, 0.2f, 1.0f));
-                EXTEfx.alEffectf(reverbEffectId, EXTEfx.AL_EAXREVERB_GAIN, Mth.clamp(gain * 0.65f, 0.0f, 0.85f));
-                EXTEfx.alEffectf(reverbEffectId, EXTEfx.AL_EAXREVERB_GAINHF, Mth.clamp(0.35f + r.reflectivity() * 0.55f, 0.2f, 0.92f));
-                EXTEfx.alEffectf(reverbEffectId, EXTEfx.AL_EAXREVERB_GAINLF, profile.ambientScale() < 0.5f ? 0.52f : 0.82f);
-                EXTEfx.alEffectf(reverbEffectId, EXTEfx.AL_EAXREVERB_DECAY_TIME, decay);
-                EXTEfx.alEffectf(reverbEffectId, EXTEfx.AL_EAXREVERB_DECAY_HFRATIO, Mth.clamp(r.decayHfRatio(), 0.25f, 1.2f));
-                EXTEfx.alEffectf(reverbEffectId, EXTEfx.AL_EAXREVERB_REFLECTIONS_GAIN, Mth.clamp(r.reflectionsGain() * 0.85f, 0.0f, 1.5f));
-                EXTEfx.alEffectf(reverbEffectId, EXTEfx.AL_EAXREVERB_REFLECTIONS_DELAY, Mth.clamp(r.meanRadius() * 0.0045f, 0.004f, 0.09f));
-                EXTEfx.alEffectf(reverbEffectId, EXTEfx.AL_EAXREVERB_LATE_REVERB_GAIN, Mth.clamp(r.lateReverbGain() * 0.90f, 0.0f, 1.8f));
-                EXTEfx.alEffectf(reverbEffectId, EXTEfx.AL_EAXREVERB_LATE_REVERB_DELAY, Mth.clamp(r.meanRadius() * 0.007f, 0.01f, 0.095f));
-                EXTEfx.alEffectf(reverbEffectId, EXTEfx.AL_EAXREVERB_AIR_ABSORPTION_GAINHF, 0.985f);
-            } else {
-                EXTEfx.alEffectf(reverbEffectId, EXTEfx.AL_REVERB_GAIN, Mth.clamp(gain * 0.65f, 0.0f, 0.85f));
-                EXTEfx.alEffectf(reverbEffectId, EXTEfx.AL_REVERB_DECAY_TIME, decay);
-                EXTEfx.alEffectf(reverbEffectId, EXTEfx.AL_REVERB_DECAY_HFRATIO, Mth.clamp(r.decayHfRatio(), 0.25f, 1.2f));
+            // 1) Room slot (footsteps, reloads, doors, voices): punchy, distinct cave/room bounce without mud
+            float roomDecay = Mth.clamp(r.decayTime() * (hasAnc ? 0.78f : 1.0f), 0.20f, 3.0f);
+            configureReverbEffect(
+                roomEffectId, roomSlotId,
+                Mth.clamp(0.55f + r.reflectivity() * 0.42f, 0.2f, 1.0f),
+                Mth.clamp(0.65f + r.enclosure() * 0.32f, 0.2f, 1.0f),
+                0.96f, // Full bus headroom — per-sound send filter controls exact wet mix (no double attenuation!)
+                Mth.clamp(0.45f + r.reflectivity() * 0.48f, 0.25f, 0.94f),
+                hasAnc ? 0.55f : 0.90f,
+                roomDecay,
+                Mth.clamp(r.decayHfRatio(), 0.30f, 1.25f),
+                Mth.clamp(r.reflectionsGain(), 0.0f, 2.4f),
+                Mth.clamp(r.meanRadius() * 0.0055f, 0.005f, 0.12f),
+                Mth.clamp(r.lateReverbGain(), 0.0f, 3.2f),
+                Mth.clamp(r.meanRadius() * 0.0085f, 0.012f, 0.095f),
+                Mth.clamp(0.09f + r.meanRadius() * 0.007f, 0.075f, 0.24f),
+                r.enclosure() > 0.55f ? Mth.clamp(r.reflectivity() * 0.38f, 0.0f, 0.45f) : 0.0f
+            );
+
+            // 2) Heavy Blast Tail slot (AWM, rifles, TNT, explosions):
+            //    In stone caves -> massive 3.6-5.6s thunderous rolling echo + cavern slapback!
+            //    Outdoors -> crisp 1.45s open valley gunshot tail so rifles still feel powerful!
+            if (blastEffectId > 0 && blastSlotId > 0) {
+                boolean enclosed = r.enclosure() >= 0.34f;
+                float ancTailTrim = hasAnc ? 0.62f : 1.0f;
+                float blastDecay = enclosed
+                    ? Mth.clamp((1.95f + r.meanRadius() * 0.22f) * (0.65f + r.reflectivity() * 0.85f) * ancTailTrim, 1.2f, 5.8f)
+                    : Mth.clamp(1.45f * ancTailTrim, 0.7f, 1.6f);
+                float blastRefl = enclosed
+                    ? Mth.clamp((1.45f + r.reflectivity() * 1.45f) * (hasAnc ? 0.72f : 1.0f), 0.4f, 3.05f)
+                    : 0.45f;
+                float blastLate = enclosed
+                    ? Mth.clamp((2.20f + r.reflectivity() * 2.80f) * Mth.clamp(r.meanRadius() / 6.0f, 0.75f, 1.45f) * (hasAnc ? 0.60f : 1.0f), 0.8f, 6.2f)
+                    : (hasAnc ? 0.45f : 0.95f);
+                float echoTime = enclosed
+                    ? Mth.clamp(0.115f + r.meanRadius() * 0.0085f, 0.09f, 0.245f)
+                    : 0.19f;
+                float echoDepth = enclosed
+                    ? Mth.clamp(0.32f + r.reflectivity() * 0.46f * (hasAnc ? 0.65f : 1.0f), 0.0f, 0.82f)
+                    : 0.16f;
+
+                configureReverbEffect(
+                    blastEffectId, blastSlotId,
+                    enclosed ? 0.92f : 0.60f,
+                    enclosed ? 0.82f : 0.75f,
+                    1.00f,
+                    enclosed ? Mth.clamp(0.58f + r.reflectivity() * 0.38f, 0.40f, 0.96f) : 0.55f,
+                    hasAnc ? 0.52f : 1.00f, // Full chest-thumping bass resonance when bare-eared!
+                    blastDecay,
+                    enclosed ? Mth.clamp(0.65f + r.reflectivity() * 0.45f, 0.45f, 1.20f) : 0.42f,
+                    blastRefl,
+                    enclosed ? Mth.clamp(r.meanRadius() * 0.008f, 0.012f, 0.18f) : 0.06f,
+                    blastLate,
+                    enclosed ? Mth.clamp(0.025f + r.meanRadius() * 0.0045f, 0.02f, 0.095f) : 0.045f,
+                    echoTime,
+                    echoDepth
+                );
             }
-            // Re-bind effect to slot so OpenAL Soft commits updated DSP parameters immediately
-            EXTEfx.alAuxiliaryEffectSloti(reverbSlotId, EXTEfx.AL_EFFECTSLOT_EFFECT, reverbEffectId);
-            AL10.alGetError();
         }
-        return reverbSlotId;
+        return (forBlast && blastSlotId > 0) ? blastSlotId : roomSlotId;
+    }
+
+    private static void configureReverbEffect(
+        int eff, int slot,
+        float density, float diffusion, float gain, float gainHf, float gainLf,
+        float decay, float decayHfRatio, float reflGain, float reflDelay,
+        float lateGain, float lateDelay, float echoTime, float echoDepth
+    ) {
+        int type = EXTEfx.alGetEffecti(eff, EXTEfx.AL_EFFECT_TYPE);
+        if (type == EXTEfx.AL_EFFECT_EAXREVERB) {
+            EXTEfx.alEffectf(eff, EXTEfx.AL_EAXREVERB_DENSITY, density);
+            EXTEfx.alEffectf(eff, EXTEfx.AL_EAXREVERB_DIFFUSION, diffusion);
+            EXTEfx.alEffectf(eff, EXTEfx.AL_EAXREVERB_GAIN, gain);
+            EXTEfx.alEffectf(eff, EXTEfx.AL_EAXREVERB_GAINHF, gainHf);
+            EXTEfx.alEffectf(eff, EXTEfx.AL_EAXREVERB_GAINLF, gainLf);
+            EXTEfx.alEffectf(eff, EXTEfx.AL_EAXREVERB_DECAY_TIME, decay);
+            EXTEfx.alEffectf(eff, EXTEfx.AL_EAXREVERB_DECAY_HFRATIO, decayHfRatio);
+            EXTEfx.alEffectf(eff, EXTEfx.AL_EAXREVERB_DECAY_LFRATIO, 1.12f);
+            EXTEfx.alEffectf(eff, EXTEfx.AL_EAXREVERB_REFLECTIONS_GAIN, reflGain);
+            EXTEfx.alEffectf(eff, EXTEfx.AL_EAXREVERB_REFLECTIONS_DELAY, reflDelay);
+            EXTEfx.alEffectf(eff, EXTEfx.AL_EAXREVERB_LATE_REVERB_GAIN, lateGain);
+            EXTEfx.alEffectf(eff, EXTEfx.AL_EAXREVERB_LATE_REVERB_DELAY, lateDelay);
+            EXTEfx.alEffectf(eff, EXTEfx.AL_EAXREVERB_ECHO_TIME, echoTime);
+            EXTEfx.alEffectf(eff, EXTEfx.AL_EAXREVERB_ECHO_DEPTH, echoDepth);
+            EXTEfx.alEffectf(eff, EXTEfx.AL_EAXREVERB_AIR_ABSORPTION_GAINHF, 0.992f);
+        } else {
+            EXTEfx.alEffectf(eff, EXTEfx.AL_REVERB_GAIN, gain);
+            EXTEfx.alEffectf(eff, EXTEfx.AL_REVERB_DECAY_TIME, decay);
+            EXTEfx.alEffectf(eff, EXTEfx.AL_REVERB_DECAY_HFRATIO, decayHfRatio);
+            EXTEfx.alEffectf(eff, EXTEfx.AL_REVERB_REFLECTIONS_GAIN, Math.min(reflGain, 3.16f));
+            EXTEfx.alEffectf(eff, EXTEfx.AL_REVERB_LATE_REVERB_GAIN, Math.min(lateGain, 10.0f));
+        }
+        EXTEfx.alAuxiliaryEffectSloti(slot, EXTEfx.AL_EFFECTSLOT_EFFECT, eff);
+        AL10.alGetError();
     }
 
     /** Called every client audio tick (~20 Hz) to recover the dynamic blast compressor and sync HRTF. */
@@ -412,23 +498,34 @@ public final class DynamicAcousticEngine {
             baseGain *= filterGain;
         }
 
-        // 5) Cave / Room EAX Reverb Send (outdoors = 0.0 dry; stone cave = rich echo; gunshots echo dramatically!)
+        // 5) Cave / Room EAX Reverb Send (dual-slot: BLAST gets massive cavern tail + outdoor valley tail!)
         float reverbSend = 0.0f;
-        float reverbHF = 0.82f;
+        float reverbHF = 0.88f;
         if (!SPR_LOADED && efxAvailable) {
             VoxelSpatialSolver.RoomAcoustics room = currentRoom;
-            if (room.wetLevel() > 0.04f) {
+            if (kind == SoundKind.BLAST) {
+                // Bare ears in a cave -> FULL 100% booming cavern tail; ANC headset -> tighter controlled tail!
+                float ancScale = profile.blastCeiling() < 0.90f
+                    ? Mth.lerp(Mth.clamp((0.90f - profile.blastCeiling()) / 0.65f, 0.0f, 1.0f), 1.0f, 0.68f)
+                    : 1.0f;
+                if (room.enclosure() >= 0.34f) {
+                    reverbSend = Mth.clamp((0.58f + room.wetLevel() * 0.55f) * ancScale, 0.30f, 1.0f);
+                    reverbHF = Mth.clamp(0.55f + room.reflectivity() * 0.42f, 0.40f, 0.98f);
+                } else {
+                    // Subtle realistic outdoor valley crack tail for rifles & explosions
+                    reverbSend = Mth.clamp(0.32f * ancScale, 0.14f, 0.35f);
+                    reverbHF = 0.58f;
+                }
+            } else if (room.wetLevel() > 0.04f) {
                 float kindSend = switch (kind) {
-                    case BLAST -> 1.15f;     // Gunshots & explosions echo vividly down mine tunnels!
-                    case TACTICAL -> 0.72f;  // Footsteps & reloads get crisp cave spatial reflections
-                    case SELF_STEP -> 0.42f; // Own boots get subtle natural cave bounce
-                    case AMBIENT -> 0.30f;   // Water/lava gets gentle subdued room body
+                    case TACTICAL -> 0.56f;  // Crisp spatial reflections on footsteps & reloads
+                    case SELF_STEP -> 0.36f; // Audible natural cave boot echo
+                    case AMBIENT -> 0.24f;   // Gentle cave ambience body
                     default -> 0.0f;
                 };
-                // Distant sounds carry slightly more reverb relative to direct sound (natural depth cue!)
-                float distBoost = positioned ? Mth.clamp(0.85f + (float) (dist / 26.0), 0.85f, 1.45f) : 1.0f;
-                reverbSend = Mth.clamp(room.wetLevel() * kindSend * distBoost * Mth.clamp(baseGain * 1.4f, 0.15f, 1.0f), 0.0f, 0.92f);
-                reverbHF = Mth.clamp(filterGainHF * 0.9f + 0.12f, 0.20f, 0.95f);
+                float distBoost = positioned ? Mth.clamp(0.85f + (float) (dist / 24.0), 0.85f, 1.35f) : 1.0f;
+                reverbSend = Mth.clamp(room.wetLevel() * kindSend * distBoost, 0.0f, 0.88f);
+                reverbHF = Mth.clamp(filterGainHF * 0.85f + 0.15f, 0.22f, 0.95f);
             }
         }
 
@@ -505,8 +602,9 @@ public final class DynamicAcousticEngine {
                 AL10.alSourcei(sourceId, EXTEfx.AL_DIRECT_FILTER, EXTEfx.AL_FILTER_NULL);
             }
 
-            // 5) Hardware OpenAL EFX Cave/Room EAXREVERB Auxiliary Send (parallel to HRTF direct path!)
-            int slotId = plan.reverbSendGain() > 0.02f ? syncReverbSlotOnAudioThread() : 0;
+            // 5) Hardware OpenAL EFX Cave/Room EAXREVERB Auxiliary Send (dual-slot: BLAST uses heavy cavern tail!)
+            boolean isBlast = plan.kind() == SoundKind.BLAST;
+            int slotId = plan.reverbSendGain() > 0.02f ? syncReverbSlotOnAudioThread(isBlast) : 0;
             if (slotId > 0 && reverbFilterId > 0) {
                 EXTEfx.alFilteri(reverbFilterId, EXTEfx.AL_FILTER_TYPE, EXTEfx.AL_FILTER_LOWPASS);
                 EXTEfx.alFilterf(reverbFilterId, EXTEfx.AL_LOWPASS_GAIN, Mth.clamp(plan.reverbSendGain(), 0.0f, 1.0f));
