@@ -63,6 +63,12 @@ public final class HeadsetItem extends Item implements Equipable {
 
     @Override public EquipmentSlot getEquipmentSlot() { return EquipmentSlot.HEAD; }
 
+    @Override public EquipmentSlot getEquipmentSlot(ItemStack stack) { return EquipmentSlot.HEAD; }
+
+    @Override public boolean canEquip(ItemStack stack, EquipmentSlot armorType, net.minecraft.world.entity.LivingEntity entity) {
+        return armorType == EquipmentSlot.HEAD;
+    }
+
     @Override public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         return swapWithEquipmentSlot(this, level, player, hand);
     }

@@ -99,7 +99,10 @@ public final class FieldMenu extends GearMenu {
             SlotGroup group = LoadoutLayout.armor(row);
             Slot slot = new Slot(inventory, 39 - row, group.iconX(FIRST), group.iconY(FIRST)) {
                 @Override public int getMaxStackSize() { return 1; }
-                @Override public boolean mayPlace(ItemStack stack) { return (!TacticalArmor.hasStorage(stack) || mounted(0).isEmpty()) && stack.canEquip(type, owner); }
+                @Override public boolean mayPlace(ItemStack stack) {
+                    return (!TacticalArmor.hasStorage(stack) || mounted(0).isEmpty())
+                        && (stack.canEquip(type, owner) || (type == EquipmentSlot.HEAD && stack.getItem() instanceof dev.momo.fieldkit.armor.HeadsetItem));
+                }
                 @Override public boolean mayPickup(Player player) {
                     return player.isCreative() || !EnchantmentHelper.has(getItem(), EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE);
                 }
