@@ -88,6 +88,8 @@ public final class TacticalNpcEntity extends PathfinderMob {
 
     private static final EntityDataAccessor<String> DATA_DEBUG_LABEL =
         SynchedEntityData.defineId(TacticalNpcEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<String> DATA_FACTION_ID =
+        SynchedEntityData.defineId(TacticalNpcEntity.class, EntityDataSerializers.STRING);
 
     // --- Identity & Squad Configuration (persisted in NBT) ---
     private String presetId = "refugee";
@@ -139,6 +141,7 @@ public final class TacticalNpcEntity extends PathfinderMob {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_DEBUG_LABEL, "");
+        builder.define(DATA_FACTION_ID, AiFaction.REFUGEE.id);
     }
 
     @Override
@@ -155,6 +158,7 @@ public final class TacticalNpcEntity extends PathfinderMob {
         this.presetId = presetId != null ? presetId : "refugee";
         this.zhTitle = zhTitle != null ? zhTitle : "难民";
         this.faction = faction != null ? faction : AiFaction.REFUGEE;
+        this.entityData.set(DATA_FACTION_ID, this.faction.id);
         this.tier = tier != null ? tier : AiTier.T1_REFUGEE;
         this.playStyle = playStyle != null ? playStyle : AiPlayStyle.PANIC;
         this.cohesion = cohesion != null ? cohesion : TeamCohesion.SOLO;
@@ -197,7 +201,9 @@ public final class TacticalNpcEntity extends PathfinderMob {
         }
     }
 
-    public AiFaction faction() { return faction; }
+    public AiFaction faction() {
+        return this.level().isClientSide ? AiFaction.byId(this.entityData.get(DATA_FACTION_ID)) : faction;
+    }
     public AiTier tier() { return tier; }
     public AiPlayStyle playStyle() { return playStyle; }
     public TeamCohesion cohesion() { return cohesion; }
@@ -897,7 +903,10 @@ public final class TacticalNpcEntity extends PathfinderMob {
         super.readAdditionalSaveData(tag);
         if (tag.contains("dc_preset")) presetId = tag.getString("dc_preset");
         if (tag.contains("dc_title")) zhTitle = tag.getString("dc_title");
-        if (tag.contains("dc_faction")) faction = AiFaction.byId(tag.getString("dc_faction"));
+        if (tag.contains("dc_faction")) {
+            faction = AiFaction.byId(tag.getString("dc_faction"));
+            this.entityData.set(DATA_FACTION_ID, faction.id);
+        }
         if (tag.contains("dc_tier")) tier = AiTier.byId(tag.getString("dc_tier"));
         if (tag.contains("dc_style")) playStyle = AiPlayStyle.byId(tag.getString("dc_style"));
         if (tag.contains("dc_cohesion")) cohesion = TeamCohesion.byId(tag.getString("dc_cohesion"));
