@@ -17,11 +17,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * High-fidelity humanoid renderer for {@link TacticalNpcEntity}:
+ * Clean modern 64x64 Minecraft humanoid renderer for {@link TacticalNpcEntity}:
  * <ul>
- *   <li>256x256 (4x HD) faction-specific character skin per {@link AiFaction}</li>
- *   <li>3D volumetric clothing &amp; gear overlay via {@link TacticalNpcOutfitLayer}</li>
- *   <li>Live 3D Deep Combat helmets, dual-mode headsets (GSSh-01 / ComTac VIII), vests &amp; TaCZ firearms</li>
+ *   <li>Native 64x64 modern MC character skin per {@link AiFaction} (with floating Hat-layer hair)</li>
+ *   <li>All 3D clothing &amp; tactical gear rendered exclusively via real wearable {@link TacticalArmorLayer} equipment</li>
  *   <li>Optional {@code /dc_ai debug on} tactical state telemetry nameplate</li>
  * </ul>
  */
@@ -36,7 +35,6 @@ public final class TacticalNpcRenderer extends HumanoidMobRenderer<TacticalNpcEn
 
     public TacticalNpcRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new HumanoidModel<>(ctx.bakeLayer(ModelLayers.PLAYER)), 0.5f);
-        this.addLayer(new TacticalNpcOutfitLayer(this));
         this.addLayer(new HumanoidArmorLayer<>(
             this,
             new HumanoidArmorModel<>(ctx.bakeLayer(ModelLayers.PLAYER_INNER_ARMOR)),

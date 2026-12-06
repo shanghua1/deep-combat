@@ -166,9 +166,10 @@ final class DisplayPropRenderer implements BlockEntityRenderer<DisplayPropBlockE
         Entry entry, ItemStack stack, PoseStack poses, MultiBufferSource buffers, int light, int overlay
     ) {
         String key = EquipmentModels.key(stack);
-        RenderType layer = EquipmentModels.layer("as_snow_armor");
-        switch (key) {
-            case "as_exfil_helmet" -> {
+        TacticalArmor armor = (TacticalArmor) stack.getItem();
+        RenderType layer = EquipmentModels.layer(armor.textureKey());
+        switch (armor.getType()) {
+            case HELMET -> {
                 float scale = 0.88f;
                 float midY = 28.90f, halfH = 5.04f;
                 poses.translate(0.0, halfH * scale / 16f, 0.0);
@@ -188,17 +189,17 @@ final class DisplayPropRenderer implements BlockEntityRenderer<DisplayPropBlockE
                     renderHeadsetMesh(mounted.modelId(), false, EquipmentModels.key(attached), poses, buffers, light, overlay);
                 }
             }
-            case "as_iotv_armor" -> renderBedrock(
+            case CHESTPLATE -> renderBedrock(
                 key, layer, 17.935f, 8.185f, 3.95f, 0.80f, 0f,
                 entry.yaw(), DisplayPropBlockEntity.POSE_UPRIGHT, 0f,
                 poses, buffers, light, overlay
             );
-            case "as_crye_leggings" -> renderBedrock(
+            case LEGGINGS -> renderBedrock(
                 key, layer, 8.485f, 3.835f, 2.90f, 0.85f, 0f,
                 entry.yaw(), DisplayPropBlockEntity.POSE_LYING, 90f,
                 poses, buffers, light, overlay
             );
-            case "as_lowa_boots" -> renderBedrock(
+            case BOOTS -> renderBedrock(
                 key, layer, 2.83f, 2.83f, 3.17f, 0.90f, 0f,
                 entry.yaw(), DisplayPropBlockEntity.POSE_UPRIGHT, 0f,
                 poses, buffers, light, overlay

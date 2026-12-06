@@ -20,12 +20,12 @@ final class TacticalArmorLayer<T extends LivingEntity, M extends HumanoidModel<T
         var model = getParentModel();
         int overlay = LivingEntityRenderer.getOverlayCoords(entity, 0);
         var helmet = entity.getItemBySlot(EquipmentSlot.HEAD);
-        if (helmet.getItem() instanceof TacticalArmor) {
+        if (helmet.getItem() instanceof TacticalArmor armor) {
             String key = EquipmentModels.key(helmet);
             var headset = ArmorRefit.part(helmet, ArmorRefit.Slot.HEADSET);
             var defaultHeadset = EquipmentModels.get(key).getNode("default_headset");
             if (defaultHeadset != null) defaultHeadset.visible = false;
-            EquipmentModels.bodyPart(key, "as_snow_armor", "armorHead", model.head, poses, buffers, light, overlay);
+            EquipmentModels.bodyPart(key, armor.textureKey(), "armorHead", model.head, poses, buffers, light, overlay);
             if (headset.getItem() instanceof dev.momo.fieldkit.armor.HeadsetItem attached) {
                 renderHeadsetOnHead(attached, false, EquipmentModels.key(headset), model, poses, buffers, light, overlay);
             }
@@ -34,23 +34,26 @@ final class TacticalArmorLayer<T extends LivingEntity, M extends HumanoidModel<T
             renderHeadsetOnHead(bareHeadset, true, EquipmentModels.key(helmet), model, poses, buffers, light, overlay);
         }
         var chest = entity.getItemBySlot(EquipmentSlot.CHEST);
-        if (chest.getItem() instanceof TacticalArmor) {
+        if (chest.getItem() instanceof TacticalArmor armor) {
             String key = EquipmentModels.key(chest);
-            EquipmentModels.bodyPart(key, "as_snow_armor", "armorBody", model.body, poses, buffers, light, overlay);
-            EquipmentModels.bodyPart(key, "as_snow_armor", "armorRightArm", model.rightArm, poses, buffers, light, overlay);
-            EquipmentModels.bodyPart(key, "as_snow_armor", "armorLeftArm", model.leftArm, poses, buffers, light, overlay);
+            String tex = armor.textureKey();
+            EquipmentModels.bodyPart(key, tex, "armorBody", model.body, poses, buffers, light, overlay);
+            EquipmentModels.bodyPart(key, tex, "armorRightArm", model.rightArm, poses, buffers, light, overlay);
+            EquipmentModels.bodyPart(key, tex, "armorLeftArm", model.leftArm, poses, buffers, light, overlay);
         }
         var legs = entity.getItemBySlot(EquipmentSlot.LEGS);
-        if (legs.getItem() instanceof TacticalArmor) {
+        if (legs.getItem() instanceof TacticalArmor armor) {
             String key = EquipmentModels.key(legs);
-            EquipmentModels.bodyPart(key, "as_snow_armor", "armorRightLeg", model.rightLeg, poses, buffers, light, overlay);
-            EquipmentModels.bodyPart(key, "as_snow_armor", "armorLeftLeg", model.leftLeg, poses, buffers, light, overlay);
+            String tex = armor.textureKey();
+            EquipmentModels.bodyPart(key, tex, "armorRightLeg", model.rightLeg, poses, buffers, light, overlay);
+            EquipmentModels.bodyPart(key, tex, "armorLeftLeg", model.leftLeg, poses, buffers, light, overlay);
         }
         var feet = entity.getItemBySlot(EquipmentSlot.FEET);
-        if (feet.getItem() instanceof TacticalArmor) {
+        if (feet.getItem() instanceof TacticalArmor armor) {
             String key = EquipmentModels.key(feet);
-            EquipmentModels.bodyPart(key, "as_snow_armor", "armorRightBoot", model.rightLeg, poses, buffers, light, overlay);
-            EquipmentModels.bodyPart(key, "as_snow_armor", "armorLeftBoot", model.leftLeg, poses, buffers, light, overlay);
+            String tex = armor.textureKey();
+            EquipmentModels.bodyPart(key, tex, "armorRightBoot", model.rightLeg, poses, buffers, light, overlay);
+            EquipmentModels.bodyPart(key, tex, "armorLeftBoot", model.leftLeg, poses, buffers, light, overlay);
         }
     }
 

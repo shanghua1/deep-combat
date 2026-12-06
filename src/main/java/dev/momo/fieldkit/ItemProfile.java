@@ -174,7 +174,8 @@ public final class ItemProfile {
         if (stack.isEmpty()) return null;
         var item = stack.getItem();
         if (item instanceof GearItem gear) return gear.quality();
-        if (item instanceof TacticalArmor || item instanceof WorkbenchBlock.Item) return GearQuality.GOLD;
+        if (item instanceof TacticalArmor armor) return armor.quality();
+        if (item instanceof WorkbenchBlock.Item) return GearQuality.GOLD;
         if (item instanceof HeadsetItem headset) return headset.quality();
         if (item instanceof PlateItem plate) return plate.quality();
         if (item instanceof JunkBox.Item box) return box.quality();

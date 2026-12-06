@@ -116,7 +116,8 @@ public abstract class TacticalRefitScreen extends GunRefitScreen {
 
     private void renderPreview(GuiGraphics g, ItemStack gear, String key) {
         boolean medical = gear.getItem() instanceof dev.momo.fieldkit.medical.MedicalItem;
-        boolean helmet = key.equals("as_exfil_helmet");
+        var armor = gear.getItem() instanceof dev.momo.fieldkit.armor.TacticalArmor ta ? ta : null;
+        boolean helmet = armor != null && armor.getType() == net.minecraft.world.item.ArmorItem.Type.HELMET;
         String mesh = medical ? "medical/ifak_medkit_exterior" : key;
         var model = EquipmentModels.get(mesh);
         var poses = g.pose();
@@ -130,7 +131,8 @@ public abstract class TacticalRefitScreen extends GunRefitScreen {
         if (helmet) poses.translate(0, .29, 0);
         if (!helmet && !medical) poses.translate(0, -.34, 0);
         var texture = medical ? net.minecraft.client.renderer.RenderType.entityCutoutNoCull(
-            dev.momo.fieldkit.FieldKit.id("textures/medical/ifak_medkit.png")) : EquipmentModels.layer("as_snow_armor");
+            dev.momo.fieldkit.FieldKit.id("textures/medical/ifak_medkit.png"))
+            : EquipmentModels.layer(armor != null ? armor.textureKey() : "as_snow_armor");
         var attached = helmet && slotCount() > 0 ? part(0) : ItemStack.EMPTY;
         var defaultHeadset = helmet ? model.getNode("default_headset") : null;
         if (defaultHeadset != null) defaultHeadset.visible = false;

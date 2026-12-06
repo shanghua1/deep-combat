@@ -41,14 +41,18 @@ final class EquipmentItemRenderer extends BlockEntityWithoutLevelRenderer {
         boolean ears = stack.getItem() instanceof HeadsetItem;
         String mesh = box ? "junk_box" : ears ? ((HeadsetItem) stack.getItem()).modelId() : key;
         var model = EquipmentModels.get(mesh);
-        String texture = stack.getItem() instanceof TacticalArmor ? "as_snow_armor" : key;
+        TacticalArmor tacticalArmor = stack.getItem() instanceof TacticalArmor ta ? ta : null;
+        String texture = tacticalArmor != null ? tacticalArmor.textureKey() : key;
         // Bedrock authoring coordinates retain the 24 px player origin even for standalone equipment.
-        float centerY = switch (mesh) {
+        float centerY = tacticalArmor != null ? switch (tacticalArmor.getType()) {
+            case HELMET -> 28.6f;
+            case CHESTPLATE -> 18f;
+            case LEGGINGS -> 8.5f;
+            default -> 2.85f;
+        } : switch (mesh) {
             case "junk_box" -> 7.27f;
             case "deep_combat_workbench" -> 15.26f;
-            case "as_exfil_helmet", "tactical_headset", "gssh01_headset" -> 28.6f;
-            case "as_iotv_armor" -> 18;
-            case "as_crye_leggings" -> 8.5f;
+            case "tactical_headset", "gssh01_headset" -> 28.6f;
             default -> 2.85f;
         };
         float scale = box || mesh.equals(EquipmentModels.BENCH) ? .59f : 1;
@@ -66,7 +70,7 @@ final class EquipmentItemRenderer extends BlockEntityWithoutLevelRenderer {
         else {
             var vertices = buffers.getBuffer(EquipmentModels.layer(texture));
             for (var part : model.getShouldRender()) part.render(pose, context, vertices, light, overlay);
-            if (mesh.equals("as_exfil_helmet")) {
+            if (tacticalArmor != null && tacticalArmor.refitSlots().contains(ArmorRefit.Slot.HEADSET)) {
                 var attachment = ArmorRefit.part(stack, ArmorRefit.Slot.HEADSET);
                 if (attachment.getItem() instanceof HeadsetItem mounted)
                     headset(mounted.modelId(), false, EquipmentModels.key(attachment), pose, buffers, light, overlay, context);

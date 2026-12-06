@@ -59,6 +59,10 @@
 | `as_iotv_armor` | **AS-IOTV Gen4 重型防弹衣**<br/>（AS·第四代模块化重甲） | 金 | 3×4 | **4.20 kg** (`4200g`) | 移速 **`-6%`** | AS 防务旗舰级四代重型模块化防弹衣，内置凯夫拉软质内衬与前后双插板仓，穿戴沉重但防护固若金汤。 |
 | `as_crye_leggings` | **AS-Crye G3 战术作战护腿**<br/>（AS·三代防割作战裤） | 金 | 2×3 | **1.60 kg** (`1600g`) | 移速 **`-2%`** | AS 防务与极地作战部门联合改良的 G3 防割作战裤，集成高密度耐磨护膝与弹性裆部褶皱，兼顾下肢防护与战术蹲姿。 |
 | `as_lowa_boots` | **AS-Lowa Zephyr GTX 作战靴**<br/>（AS·防水高帮战术靴） | 金 | 2×2 | **1.15 kg** (`1150g`) | 无（`0%`） | 高帮防滑防水全地形战术靴，强化脚踝支撑与缓震鞋底，长时间重装行军亦不拖累步伐。 |
+| `as_police_helmet` | **AS-PASGT 警务防弹头盔**<br/>（AS·警务特勤防弹盔） | 紫 | 2×2 | **1.35 kg** (`1350g`) | 移速 **`-1%`** | AS 防务警务特勤制式防弹盔，配备额前防风护目镜、双侧 ARC 导轨与后脑配重包，可直装战术耳机。 |
+| `as_police_vest` | **AS-SPC 警务勤务防弹衣**<br/>（AS·警务快拆携行防弹衣） | 紫 | 3×4 | **3.10 kg** (`3100g`) | 移速 **`-4%`** | 藏青警务作训服搭配轻量化黑色快拆携行防弹背心，集成执法记录仪、肩麦、前后插板仓与勤务腰带。 |
+| `as_police_leggings` | **AS-BDU 警务战术作训裤**<br/>（AS·警务特勤护膝作训裤） | 紫 | 2×3 | **1.30 kg** (`1300g`) | 移速 **`-1%`** | 藏青高耐磨警务特勤裤，外置双绑带硬壳护膝与右侧腿挂手枪快拔套，兼顾城市突入机动与防护。 |
+| `as_police_boots` | **AS-TX 警务高帮战术靴**<br/>（AS·特警高帮作战靴） | 紫 | 2×2 | **1.05 kg** (`1050g`) | 无（`0%`） | 哑光全黑真皮拼接防弹尼龙特警靴，配备锯齿防滑厚底、加固防砸靴头与金属快系鞋带扣。 |
 | `sapi_plate_lv3_steel` | **AR500-III 三级钢制防弹插板**<br/>（AR500硬化钢·III级） | 蓝 | 2×2 | **3.60 kg** (`3600g`) | 插入增加 **`+3.60 kg`** 负重 | 覆有防崩裂聚脲涂层的硬化防弹钢板，结实耐打且维修成本低，缺点是分量沉重，对机动性负担较大。 |
 | `sapi_plate_lv4_ceramic` | **ESAPI-IV 四级碳化硼陶瓷插板**<br/>（军规陶瓷板·IV级） | 紫 | 2×2 | **2.50 kg** (`2500g`) | 插入增加 **`+2.50 kg`** 负重 | 军规四级复合陶瓷防弹插板，能可靠阻挡常见步枪穿甲弹，重量适中，是高烈度交火的性价比主力。 |
 | `sapi_plate_lv5_titanium` | **Ti64-V 五级钛复合防弹插板**<br/>（Ti-6Al-4V钛合金·V级） | 紫 | 2×2 | **2.15 kg** (`2150g`) | 插入增加 **`+2.15 kg`** 负重 | 航空级 Ti-6Al-4V 钛合金背板与特种陶瓷复合压制而成，结构耐久出众，可在多发连射下维持高等级防护。 |
@@ -129,6 +133,14 @@
   "description.fieldkit.as_crye_leggings": "AS 防务与极地作战部门联合改良的 G3 防割作战裤，集成高密度耐磨护膝与弹性裆部褶皱，兼顾下肢防护与战术蹲姿。",
   "item.fieldkit.as_lowa_boots": "AS-Lowa Zephyr GTX 作战靴",
   "description.fieldkit.as_lowa_boots": "高帮防滑防水全地形战术靴，强化脚踝支撑与缓震鞋底，长时间重装行军亦不拖累步伐。",
+  "item.fieldkit.as_police_helmet": "AS-PASGT 警务防弹头盔",
+  "description.fieldkit.as_police_helmet": "AS 防务警务特勤制式防弹盔，配备额前防风护目镜、双侧 ARC 导轨与后脑配重包，可直装战术耳机。",
+  "item.fieldkit.as_police_vest": "AS-SPC 警务勤务防弹衣",
+  "description.fieldkit.as_police_vest": "藏青警务作训服搭配轻量化黑色快拆携行防弹背心，集成执法记录仪、肩麦、前后插板仓与勤务腰带。",
+  "item.fieldkit.as_police_leggings": "AS-BDU 警务战术作训裤",
+  "description.fieldkit.as_police_leggings": "藏青高耐磨警务特勤裤，外置双绑带硬壳护膝与右侧腿挂手枪快拔套，兼顾城市突入机动与防护。",
+  "item.fieldkit.as_police_boots": "AS-TX 警务高帮战术靴",
+  "description.fieldkit.as_police_boots": "哑光全黑真皮拼接防弹尼龙特警靴，配备锯齿防滑厚底、加固防砸靴头与金属快系鞋带扣。",
   "item.fieldkit.sapi_plate_lv3_steel": "AR500-III 三级钢制防弹插板",
   "description.fieldkit.sapi_plate_lv3_steel": "覆有防崩裂聚脲涂层的硬化防弹钢板，结实耐打且维修成本低，缺点是分量沉重，对机动性负担较大。",
   "item.fieldkit.sapi_plate_lv4_ceramic": "ESAPI-IV 四级碳化硼陶瓷插板",

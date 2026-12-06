@@ -68,10 +68,12 @@ public final class BallisticProfile {
             String path = BuiltInRegistries.ITEM.getKey(item).getPath();
             if (armor.getEquipmentSlot() == EquipmentSlot.HEAD) {
                 if (path.contains("as_exfil")) return new ArmorSpec(5, 0.60f, false, false); // Lv.5 ballistic helmet
+                if (path.contains("as_police")) return new ArmorSpec(4, 0.62f, false, false); // Lv.4 police ballistic helmet
                 return new ArmorSpec(4, 0.65f, false, false);
             }
             if (armor.getEquipmentSlot() == EquipmentSlot.CHEST) {
                 if (path.contains("as_iotv")) return new ArmorSpec(3, 0.65f, true, true); // Lv.3 full soft liner + plate slots up to Lv.6
+                if (path.contains("as_police")) return new ArmorSpec(3, 0.65f, true, false); // Lv.3 police carrier + groin flap + front/back plate slots
                 return new ArmorSpec(2, 0.65f, false, false);
             }
             if (armor.getEquipmentSlot() == EquipmentSlot.LEGS || armor.getEquipmentSlot() == EquipmentSlot.FEET) {

@@ -22,23 +22,36 @@ public final class TacticalArmor extends ArmorItem implements GearStorage {
     private final Type piece;
     private final List<SlotGroup> storage;
     private final List<ArmorRefit.Slot> refitSlots;
+    private final String textureKey;
+    private final dev.momo.fieldkit.GearQuality quality;
+    private final int weightGrams;
+    private final int speedPenalty;
 
     public TacticalArmor(Type piece, int armor, int toughness, List<SlotGroup> storage, List<ArmorRefit.Slot> refitSlots) {
+        this(piece, armor, toughness, storage, refitSlots, "as_snow_armor", dev.momo.fieldkit.GearQuality.GOLD,
+            switch (piece) { case HELMET -> 1450; case CHESTPLATE -> 4200; case LEGGINGS -> 1600; case BOOTS -> 1150; default -> 0; },
+            switch (piece) { case HELMET -> -2; case CHESTPLATE -> -6; case LEGGINGS -> -2; default -> 0; });
+    }
+
+    public TacticalArmor(Type piece, int armor, int toughness, List<SlotGroup> storage, List<ArmorRefit.Slot> refitSlots,
+                         String textureKey, dev.momo.fieldkit.GearQuality quality, int weightGrams, int speedPenalty) {
         super(Holder.direct(new ArmorMaterial(java.util.Map.of(piece, armor), net.minecraft.world.item.ArmorMaterials.NETHERITE.value().enchantmentValue(),
             SoundEvents.ARMOR_EQUIP_IRON, () -> Ingredient.EMPTY, List.of(), toughness, 0)),
             piece, new Properties().durability(piece.getDurability(37)));
         this.piece = piece;
         this.storage = List.copyOf(storage);
         this.refitSlots = List.copyOf(refitSlots);
+        this.textureKey = textureKey;
+        this.quality = quality;
+        this.weightGrams = weightGrams;
+        this.speedPenalty = speedPenalty;
         if (piece != Type.CHESTPLATE && !storage.isEmpty()) throw new IllegalArgumentException("Chest storage requires chest armor");
     }
 
-    public int wornSpeed() {
-        return switch(piece) {case HELMET -> -2; case CHESTPLATE -> -6; case LEGGINGS -> -2; default -> 0;};
-    }
-    public int defaultGrams() {
-        return switch(piece) {case HELMET -> 1450; case CHESTPLATE -> 4200; case LEGGINGS -> 1600; case BOOTS -> 1150; default -> 0;};
-    }
+    public String textureKey() { return textureKey; }
+    public dev.momo.fieldkit.GearQuality quality() { return quality; }
+    public int wornSpeed() { return speedPenalty; }
+    public int defaultGrams() { return weightGrams; }
     public static boolean broken(ItemStack stack) {
         return stack.isDamageableItem() && stack.getDamageValue() >= stack.getMaxDamage();
     }
@@ -66,7 +79,7 @@ public final class TacticalArmor extends ArmorItem implements GearStorage {
         event.setCost(used * 2);
     }
     @Override public Component getName(ItemStack stack) {
-        return Component.translatable(getDescriptionId()).withColor(dev.momo.fieldkit.GearQuality.GOLD.text);
+        return Component.translatable(getDescriptionId()).withColor(quality.text);
     }
     public List<ArmorRefit.Slot> refitSlots() { return refitSlots; }
     public boolean hasStorage() { return !storage.isEmpty(); }

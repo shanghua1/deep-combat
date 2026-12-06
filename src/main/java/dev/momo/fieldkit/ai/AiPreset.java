@@ -110,13 +110,14 @@ public record AiPreset(
             }
         }
 
-        // 2. Real fieldkit armor / plates / headsets matching armorTier (0..4)
+        // 2. Real fieldkit armor / plates / headsets matching faction & armorTier (0..4)
         Item gssh = BuiltInRegistries.ITEM.get(FieldKit.id(rng.nextBoolean() ? "gssh01_olive_drab" : "gssh01_tactical_black"));
         Item comtac = BuiltInRegistries.ITEM.get(FieldKit.id(rng.nextBoolean() ? "comtac8_olive_drab" : "comtac8_wolf_gray"));
-        Item helmet = FieldKit.ARMORY.helmet().get();
-        Item vest = FieldKit.ARMORY.vest().get();
-        Item legs = FieldKit.ARMORY.leggings().get();
-        Item boots = FieldKit.ARMORY.boots().get();
+        boolean useAsPolice = (faction == AiFaction.AS_DEFENSE);
+        Item helmet = (useAsPolice ? FieldKit.ARMORY.policeHelmet() : FieldKit.ARMORY.helmet()).get();
+        Item vest = (useAsPolice ? FieldKit.ARMORY.policeVest() : FieldKit.ARMORY.vest()).get();
+        Item legs = (useAsPolice ? FieldKit.ARMORY.policeLeggings() : FieldKit.ARMORY.leggings()).get();
+        Item boots = (useAsPolice ? FieldKit.ARMORY.policeBoots() : FieldKit.ARMORY.boots()).get();
 
         switch (armorTier) {
             case 0 -> {
