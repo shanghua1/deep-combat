@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "fieldkit:block/as_cr16_riot_rig_desert_sand"
+    },
+    "facing=east": {
+      "model": "fieldkit:block/as_cr16_riot_rig_desert_sand",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "fieldkit:block/as_cr16_riot_rig_desert_sand",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "fieldkit:block/as_cr16_riot_rig_desert_sand",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "textures": {
+    "0": "fieldkit:block/as_cr16_riot_rig_arctic_cobalt",
+    "particle": "#0"
+  },
+  "parent": "fieldkit:block/as_cr16_riot_rig"
+}

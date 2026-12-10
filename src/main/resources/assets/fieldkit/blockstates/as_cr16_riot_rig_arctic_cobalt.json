@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "fieldkit:block/as_cr16_riot_rig_arctic_cobalt"
+    },
+    "facing=east": {
+      "model": "fieldkit:block/as_cr16_riot_rig_arctic_cobalt",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "fieldkit:block/as_cr16_riot_rig_arctic_cobalt",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "fieldkit:block/as_cr16_riot_rig_arctic_cobalt",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "parent": "minecraft:block/block",
+  "base": {
+    "parent": "fieldkit:block/as_bp24_backpack",
+    "display": {
+      "gui": {
+        "rotation": [
+          14,
+          158,
+          0
+        ],
+        "translation": [
+          0,
+          0.35,
+          0
+        ],
+        "scale": [
+          0.8,
+          0.8,
+          0.8
+        ]
+      }
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "fieldkit:item/as_bp24_backpack"
+      }
+    }
+  }
+}

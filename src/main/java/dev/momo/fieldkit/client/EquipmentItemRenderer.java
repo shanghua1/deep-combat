@@ -39,20 +39,21 @@ final class EquipmentItemRenderer extends BlockEntityWithoutLevelRenderer {
         String key = EquipmentModels.key(stack);
         boolean box = stack.getItem() instanceof JunkBox.Item;
         boolean ears = stack.getItem() instanceof HeadsetItem;
-        String mesh = box ? "junk_box" : ears ? ((HeadsetItem) stack.getItem()).modelId() : key;
-        var model = EquipmentModels.get(mesh);
         TacticalArmor tacticalArmor = stack.getItem() instanceof TacticalArmor ta ? ta : null;
+        String mesh = box ? "junk_box" : ears ? ((HeadsetItem) stack.getItem()).modelId()
+            : tacticalArmor != null ? tacticalArmor.modelKey() : key;
+        var model = EquipmentModels.get(mesh);
         String texture = tacticalArmor != null ? tacticalArmor.textureKey() : key;
+        boolean translucent = tacticalArmor != null && tacticalArmor.translucent();
         // Bedrock authoring coordinates retain the 24 px player origin even for standalone equipment.
         float centerY = tacticalArmor != null ? switch (tacticalArmor.getType()) {
             case HELMET -> 28.6f;
             case CHESTPLATE -> 18f;
             case LEGGINGS -> 8.5f;
             default -> 2.85f;
-        } : switch (mesh) {
+        } : ears ? 28.6f : switch (mesh) {
             case "junk_box" -> 7.27f;
             case "deep_combat_workbench" -> 15.26f;
-            case "tactical_headset", "gssh01_headset" -> 28.6f;
             default -> 2.85f;
         };
         float scale = box || mesh.equals(EquipmentModels.BENCH) ? .59f : 1;
@@ -68,7 +69,7 @@ final class EquipmentItemRenderer extends BlockEntityWithoutLevelRenderer {
         if (defaultEars != null) defaultEars.visible = false;
         if (ears) headset(((HeadsetItem) stack.getItem()).modelId(), true, key, pose, buffers, light, overlay, context);
         else {
-            var vertices = buffers.getBuffer(EquipmentModels.layer(texture));
+            var vertices = buffers.getBuffer(EquipmentModels.layer(texture, translucent));
             for (var part : model.getShouldRender()) part.render(pose, context, vertices, light, overlay);
             if (tacticalArmor != null && tacticalArmor.refitSlots().contains(ArmorRefit.Slot.HEADSET)) {
                 var attachment = ArmorRefit.part(stack, ArmorRefit.Slot.HEADSET);

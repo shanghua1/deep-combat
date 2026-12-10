@@ -1,0 +1,2811 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deep Combat AI 装备抽取模拟器</title>
+<style>
+  :root {
+    --bg-base: #0a0d11;
+    --bg-surface: #11161d;
+    --bg-elevated: #161d26;
+    --bg-slot: #0d1218;
+    --border-subtle: #222c38;
+    --border-strong: #324152;
+    --text-primary: #e7ecf2;
+    --text-secondary: #98a6b5;
+    --text-muted: #657485;
+
+    --accent-amber: #e6c86e;
+    --accent-amber-dim: rgba(230, 200, 110, 0.14);
+    --accent-cyan: #6ec4df;
+    --accent-cyan-dim: rgba(110, 196, 223, 0.14);
+    --accent-orange: #e08d58;
+    --accent-red: #e65c5c;
+    --accent-green: #89b86c;
+
+    /* Exact GearQuality colors from GearQuality.java */
+    --q-white-text: #f0f0ec;
+    --q-white-top: #a6aaa9;
+    --q-white-bot: #757978;
+    --q-white-bg: rgba(166, 170, 169, 0.10);
+
+    --q-green-text: #95d783;
+    --q-green-top: #759668;
+    --q-green-bot: #526c49;
+    --q-green-bg: rgba(117, 150, 104, 0.13);
+
+    --q-blue-text: #7fb6f5;
+    --q-blue-top: #688bb4;
+    --q-blue-bot: #465f82;
+    --q-blue-bg: rgba(104, 139, 180, 0.14);
+
+    --q-purple-text: #c49af3;
+    --q-purple-top: #906dad;
+    --q-purple-bot: #634876;
+    --q-purple-bg: rgba(144, 109, 173, 0.15);
+
+    --q-gold-text: #ffcf62;
+    --q-gold-top: #a28a50;
+    --q-gold-bot: #685431;
+    --q-gold-bg: rgba(162, 138, 80, 0.17);
+
+    --font-sans: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: "Cascadia Mono", "JetBrains Mono", "Consolas", "Courier New", monospace;
+    --radius-sm: 4px;
+    --radius-md: 7px;
+    --radius-lg: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg-base);
+    background-image:
+      radial-gradient(ellipse 80% 45% at 50% -10%, rgba(92, 166, 230, 0.08), transparent),
+      linear-gradient(180deg, rgba(255,255,255,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+    background-size: 100% 100%, 32px 32px, 32px 32px;
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.45;
+    min-height: 100vh;
+    padding-bottom: 48px;
+  }
+
+  .app-shell {
+    max-width: 1580px;
+    margin: 0 auto;
+    padding: 16px 20px;
+  }
+
+  /* ---- Header ---- */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 14px 18px;
+    background: linear-gradient(180deg, #141a23 0%, #10151c 100%);
+    border: 1px solid var(--border-subtle);
+    border-top: 2px solid var(--accent-amber);
+    border-radius: var(--radius-lg);
+    margin-bottom: 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 6px;
+    background: linear-gradient(135deg, rgba(230,200,110,0.22), rgba(110,196,223,0.12));
+    border: 1px solid rgba(230,200,110,0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--accent-amber);
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+  }
+
+  .brand h1 {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    color: #f3f6fa;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .brand-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 3px;
+    background: var(--accent-amber-dim);
+    color: var(--accent-amber);
+    border: 1px solid rgba(230,200,110,0.32);
+    letter-spacing: 0.6px;
+  }
+
+  .brand-sub {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  /* Session bar */
+  .session-box {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--bg-slot);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 8px 12px;
+    min-width: 320px;
+  }
+
+  .session-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .session-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .session-val {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .session-bar-wrap {
+    flex: 1;
+    min-width: 170px;
+  }
+
+  .session-bar-labels {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    margin-bottom: 4px;
+  }
+
+  .session-bar-labels .lbl-int { color: var(--accent-amber); }
+  .session-bar-labels .lbl-ext { color: var(--accent-cyan); }
+
+  .dual-bar {
+    height: 8px;
+    border-radius: 4px;
+    background: #1b2430;
+    overflow: hidden;
+    display: flex;
+    border: 1px solid #263342;
+  }
+
+  .dual-bar-int {
+    background: linear-gradient(90deg, #c99a3e, #e6c86e);
+    transition: width 0.25s ease;
+  }
+
+  .dual-bar-ext {
+    background: linear-gradient(90deg, #4b8ec7, #6ec4df);
+    transition: width 0.25s ease;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 5px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: inherit;
+  }
+
+  .btn-ghost:hover {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+    background: rgba(255,255,255,0.04);
+  }
+
+  /* ---- Control Deck ---- */
+  .control-deck {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .deck-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    justify-content: space-between;
+  }
+
+  .preset-selector-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+  }
+
+  .field-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    white-space: nowrap;
+  }
+
+  select.tactical-select {
+    background: var(--bg-slot);
+    color: var(--text-primary);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 7px 12px;
+    font-size: 13px;
+    font-family: inherit;
+    font-weight: 600;
+    min-width: 245px;
+    cursor: pointer;
+    outline: none;
+  }
+
+  select.tactical-select:focus {
+    border-color: var(--accent-amber);
+  }
+
+  .quick-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .pill-btn {
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .pill-btn:hover {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+    background: #1d2632;
+  }
+
+  .pill-btn.active {
+    background: var(--accent-amber-dim);
+    color: var(--accent-amber);
+    border-color: rgba(230, 200, 110, 0.55);
+    font-weight: 600;
+  }
+
+  .pill-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  /* Preset meta bar */
+  .preset-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    padding: 8px 12px;
+    background: var(--bg-slot);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .meta-item strong { color: var(--text-primary); font-weight: 600; }
+  .meta-mono { font-family: var(--font-mono); font-size: 11.5px; }
+
+  /* Roll Actions */
+  .roll-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .roll-btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    flex: 1;
+  }
+
+  .btn-roll {
+    flex: 1;
+    min-width: 125px;
+    max-width: 210px;
+    background: linear-gradient(180deg, #212c3a 0%, #17202b 100%);
+    color: #f0f4f8;
+    border: 1px solid #394b61;
+    border-bottom: 2px solid var(--accent-amber);
+    border-radius: var(--radius-md);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: inherit;
+    transition: all 0.14s ease;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+  }
+
+  .btn-roll:hover {
+    background: linear-gradient(180deg, #2a384a 0%, #1d2836 100%);
+    border-color: var(--accent-amber);
+    transform: translateY(-1px);
+    box-shadow: 0 5px 14px rgba(230, 200, 110, 0.14);
+  }
+
+  .btn-roll:active {
+    transform: translateY(0);
+  }
+
+  .btn-roll .kbd {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.08);
+    color: var(--accent-amber);
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+
+  .btn-stats {
+    background: linear-gradient(180deg, #172a36 0%, #11202a 100%);
+    color: var(--accent-cyan);
+    border: 1px solid rgba(110, 196, 223, 0.45);
+    border-radius: var(--radius-md);
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.14s ease;
+  }
+
+  .btn-stats:hover {
+    background: linear-gradient(180deg, #1d3646 0%, #152835 100%);
+    border-color: var(--accent-cyan);
+    box-shadow: 0 4px 14px rgba(110, 196, 223, 0.16);
+  }
+
+  /* ---- Map Curve Collapsible ---- */
+  .curve-accordion {
+    border-top: 1px solid var(--border-subtle);
+    padding-top: 10px;
+  }
+
+  .curve-toggle {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    padding: 2px 0;
+  }
+
+  .curve-toggle:hover { color: var(--text-primary); }
+
+  .curve-summary-chips {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+
+  .curve-chip {
+    padding: 1px 6px;
+    border-radius: 3px;
+    border: 1px solid transparent;
+  }
+
+  .curve-body {
+    display: none;
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: var(--bg-slot);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+  }
+
+  .curve-body.open { display: block; }
+
+  .curve-presets-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .curve-sliders {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(120px, 1fr));
+    gap: 12px;
+  }
+
+  .slider-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+  }
+
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .slider-card input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent-amber);
+    cursor: pointer;
+  }
+
+  .curve-shift-preview {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border-subtle);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 10px;
+    font-size: 11.5px;
+  }
+
+  .shift-mini-box {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 7px 10px;
+  }
+
+  .shift-mini-title {
+    color: var(--text-secondary);
+    margin-bottom: 5px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .stacked-bar {
+    height: 10px;
+    border-radius: 3px;
+    overflow: hidden;
+    display: flex;
+    background: #1a212b;
+  }
+
+  .seg-white { background: #a6aaa9; }
+  .seg-green { background: #759668; }
+  .seg-blue { background: #688bb4; }
+  .seg-purple { background: #906dad; }
+  .seg-gold { background: #d4ab48; }
+  .seg-none { background: #2c3440; }
+
+  /* ---- Monte Carlo Stats Panel ---- */
+  .stats-panel {
+    display: none;
+    background: var(--bg-surface);
+    border: 1px solid rgba(110, 196, 223, 0.35);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.35);
+  }
+
+  .stats-panel.open { display: block; }
+
+  .stats-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .stats-header h2 {
+    font-size: 15px;
+    color: var(--accent-cyan);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 12px;
+  }
+
+  .stat-card {
+    background: var(--bg-slot);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 12px;
+  }
+
+  .stat-card h3 {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .bar-row {
+    display: grid;
+    grid-template-columns: 140px 1fr 78px;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 12px;
+  }
+
+  .bar-row:last-child { margin-bottom: 0; }
+
+  .bar-name {
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .bar-track {
+    height: 10px;
+    background: #18202a;
+    border-radius: 3px;
+    overflow: hidden;
+    border: 1px solid #232f3d;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.25s ease;
+  }
+
+  .bar-val {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    text-align: right;
+  }
+
+  /* ---- Rolled Combatant Cards Grid ---- */
+  .cards-grid {
+    display: grid;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .cards-grid.cols-1 { grid-template-columns: minmax(340px, 560px); justify-content: center; }
+  .cards-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cards-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cards-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  @media (max-width: 1360px) {
+    .cards-grid.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 1020px) {
+    .cards-grid.cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .curve-sliders { grid-template-columns: repeat(2, minmax(120px, 1fr)); }
+  }
+  @media (max-width: 680px) {
+    .cards-grid.cols-2,
+    .cards-grid.cols-3,
+    .cards-grid.cols-4 { grid-template-columns: 1fr; }
+    .session-box { min-width: 100%; }
+  }
+
+  .combatant-card {
+    background: linear-gradient(180deg, #141b24 0%, #10151c 100%);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.34);
+    animation: cardIn 0.2s ease-out;
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-head {
+    padding: 12px 14px 10px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: rgba(255, 255, 255, 0.015);
+  }
+
+  .card-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 7px;
+  }
+
+  .card-title-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .member-idx {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    background: #0c1016;
+    border: 1px solid var(--border-subtle);
+    padding: 1px 6px;
+    border-radius: 3px;
+  }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #f3f7fb;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tier-badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: #1e2937;
+    color: #dce6f2;
+    border: 1px solid #3a4c63;
+    flex-shrink: 0;
+  }
+
+  .tier-badge.promoted {
+    background: rgba(230, 200, 110, 0.16);
+    color: var(--accent-amber);
+    border-color: rgba(230, 200, 110, 0.45);
+  }
+
+  .card-badges-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+  }
+
+  .badge-style-hunter { background: rgba(230, 92, 92, 0.14); color: #f08080; border-color: rgba(230, 92, 92, 0.35); }
+  .badge-style-tactical { background: rgba(92, 166, 230, 0.14); color: #80c0f5; border-color: rgba(92, 166, 230, 0.35); }
+  .badge-style-rat { background: rgba(217, 155, 82, 0.16); color: #e6b473; border-color: rgba(217, 155, 82, 0.40); }
+  .badge-style-panic { background: rgba(154, 162, 154, 0.14); color: #b5bdb5; border-color: rgba(154, 162, 154, 0.35); }
+
+  .badge-cohesion {
+    background: rgba(255,255,255,0.04);
+    color: var(--text-secondary);
+    border-color: var(--border-subtle);
+  }
+
+  /* Pool Source Strip */
+  .pool-strip {
+    padding: 7px 14px;
+    font-size: 11.5px;
+    font-weight: 600;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .pool-strip.pool-internal {
+    background: linear-gradient(90deg, rgba(230, 200, 110, 0.14) 0%, rgba(230, 200, 110, 0.03) 100%);
+    color: var(--accent-amber);
+    border-left: 3px solid var(--accent-amber);
+  }
+
+  .pool-strip.pool-internal-cross {
+    background: linear-gradient(90deg, rgba(196, 154, 243, 0.17) 0%, rgba(196, 154, 243, 0.04) 100%);
+    color: #d6b6ff;
+    border-left: 3px solid #c49af3;
+  }
+
+  .pool-strip.pool-external {
+    background: linear-gradient(90deg, rgba(110, 196, 223, 0.14) 0%, rgba(110, 196, 223, 0.03) 100%);
+    color: var(--accent-cyan);
+    border-left: 3px solid var(--accent-cyan);
+  }
+
+  .ext-sample-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--text-secondary);
+  }
+
+  .ext-chip {
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: rgba(0, 0, 0, 0.32);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  /* Equipment Slots Container */
+  .slots-list {
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+
+  .slot-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: var(--bg-slot);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 8px;
+    position: relative;
+  }
+
+  .slot-row.q-white { border-color: var(--q-white-bot); background: linear-gradient(135deg, var(--q-white-bg), var(--bg-slot) 65%); }
+  .slot-row.q-green { border-color: var(--q-green-bot); background: linear-gradient(135deg, var(--q-green-bg), var(--bg-slot) 65%); }
+  .slot-row.q-blue  { border-color: var(--q-blue-bot);  background: linear-gradient(135deg, var(--q-blue-bg), var(--bg-slot) 65%); }
+  .slot-row.q-purple { border-color: var(--q-purple-bot); background: linear-gradient(135deg, var(--q-purple-bg), var(--bg-slot) 65%); }
+  .slot-row.q-gold  { border-color: var(--q-gold-top);  background: linear-gradient(135deg, var(--q-gold-bg), var(--bg-slot) 65%); }
+
+  .slot-row.slot-empty {
+    border-style: dashed;
+    border-color: #24303e;
+    opacity: 0.72;
+  }
+
+  .slot-row.slot-mutex {
+    border-style: dashed;
+    border-color: rgba(110, 196, 223, 0.42);
+    background: rgba(110, 196, 223, 0.05);
+  }
+
+  .icon-frame {
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    background: #0a0e13;
+    border: 1px solid #283340;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .q-white .icon-frame { border-color: var(--q-white-top); box-shadow: inset 0 0 12px rgba(166,170,169,0.16); }
+  .q-green .icon-frame { border-color: var(--q-green-top); box-shadow: inset 0 0 12px rgba(117,150,104,0.22); }
+  .q-blue .icon-frame  { border-color: var(--q-blue-top);  box-shadow: inset 0 0 12px rgba(104,139,180,0.24); }
+  .q-purple .icon-frame { border-color: var(--q-purple-top); box-shadow: inset 0 0 14px rgba(144,109,173,0.28); }
+  .q-gold .icon-frame  { border-color: var(--q-gold-text); box-shadow: inset 0 0 16px rgba(255,207,98,0.25); }
+
+  .icon-frame img {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    display: block;
+  }
+
+  .icon-fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    text-align: center;
+    padding: 4px;
+    color: var(--text-muted);
+  }
+
+  .icon-fallback.vanilla-leather {
+    background: radial-gradient(circle at 50% 40%, rgba(160, 101, 64, 0.35), rgba(84, 52, 33, 0.25));
+    color: #d9a77e;
+  }
+
+  .icon-fallback.mutex-lock {
+    color: var(--accent-cyan);
+    font-size: 11px;
+  }
+
+  .slot-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .slot-top-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .slot-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-muted);
+  }
+
+  .cap-pill {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-primary);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .cap-pill.cap-big {
+    background: rgba(255, 207, 98, 0.18);
+    color: #ffcf62;
+    border-color: rgba(255, 207, 98, 0.45);
+  }
+
+  .cap-pill.cap-med {
+    background: rgba(196, 154, 243, 0.18);
+    color: #d7b8ff;
+    border-color: rgba(196, 154, 243, 0.42);
+  }
+
+  .cap-pill.cap-mid {
+    background: rgba(127, 182, 245, 0.16);
+    color: #8cc2ff;
+    border-color: rgba(127, 182, 245, 0.38);
+  }
+
+  .item-name {
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.25;
+    word-break: break-word;
+  }
+
+  .q-white .item-name { color: var(--q-white-text); }
+  .q-green .item-name { color: var(--q-green-text); }
+  .q-blue .item-name  { color: var(--q-blue-text); }
+  .q-purple .item-name { color: var(--q-purple-text); }
+  .q-gold .item-name  { color: var(--q-gold-text); }
+
+  .item-colorway {
+    font-size: 11px;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .item-id-hint {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  /* Sub-attachments & special tags */
+  .sub-tags {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 3px;
+  }
+
+  .sub-attach {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 7px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid #263342;
+    font-size: 11px;
+    line-height: 1.3;
+  }
+
+  .sub-attach img {
+    width: 18px;
+    height: 18px;
+    image-rendering: pixelated;
+    flex-shrink: 0;
+  }
+
+  .sub-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    width: fit-content;
+  }
+
+  .note-hearing-neg {
+    background: rgba(224, 141, 88, 0.16);
+    color: #f0a473;
+    border: 1px solid rgba(224, 141, 88, 0.38);
+  }
+
+  .note-hearing-pos {
+    background: rgba(110, 196, 223, 0.16);
+    color: #7fd4f0;
+    border: 1px solid rgba(110, 196, 223, 0.40);
+  }
+
+  .note-rig-armor {
+    background: rgba(110, 196, 223, 0.16);
+    color: #88d2ea;
+    border: 1px solid rgba(110, 196, 223, 0.42);
+  }
+
+  .note-bare-headset {
+    background: rgba(149, 215, 131, 0.14);
+    color: #a6e096;
+    border: 1px solid rgba(149, 215, 131, 0.35);
+  }
+
+  .card-foot {
+    padding: 8px 12px;
+    border-top: 1px solid var(--border-subtle);
+    background: rgba(0, 0, 0, 0.22);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  .foot-ok { color: #89b86c; }
+
+  /* ---- Roll History Log ---- */
+  .history-panel {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 12px 16px;
+  }
+
+  .history-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .history-head h3 {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+
+  .history-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: 110px;
+    overflow-y: auto;
+  }
+
+  .hist-chip {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: var(--bg-slot);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .hist-chip.h-int { border-left: 2px solid var(--accent-amber); }
+  .hist-chip.h-ext { border-left: 2px solid var(--accent-cyan); }
+
+  /* Text color helpers */
+  .tc-white { color: var(--q-white-text); }
+  .tc-green { color: var(--q-green-text); }
+  .tc-blue  { color: var(--q-blue-text); }
+  .tc-purple { color: var(--q-purple-text); }
+  .tc-gold  { color: var(--q-gold-text); }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- TOP COMMAND BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">DC</div>
+      <div>
+        <h1>
+          Deep Combat AI 装备抽取模拟器
+          <span class="brand-tag">Strict Two-Pool · Java 1:1</span>
+        </h1>
+        <div class="brand-sub">严格双池算法（内部阵营池 vs 外部通用地图曲线池 + PlayStyle 槽位偏置 + 硬件互斥守卫）</div>
+      </div>
+    </div>
+
+    <div class="session-box">
+      <div class="session-metric">
+        <span class="session-label">累计抽取</span>
+        <span class="session-val" id="sessTotal">0</span>
+      </div>
+      <div class="session-bar-wrap">
+        <div class="session-bar-labels">
+          <span class="lbl-int" id="sessIntLbl">内部 0% (0)</span>
+          <span class="lbl-ext" id="sessExtLbl">外部 0% (0)</span>
+        </div>
+        <div class="dual-bar">
+          <div class="dual-bar-int" id="sessIntBar" style="width:50%"></div>
+          <div class="dual-bar-ext" id="sessExtBar" style="width:50%"></div>
+        </div>
+      </div>
+      <button class="btn-ghost" id="btnResetSession" title="清空本次会话计数与历史">重置统计</button>
+    </div>
+  </header>
+
+  <!-- CONTROL DECK -->
+  <section class="control-deck">
+    <div class="deck-row">
+      <div class="preset-selector-group">
+        <span class="field-label">AI 预设</span>
+        <select id="presetSelect" class="tactical-select" aria-label="选择 AI 预设"></select>
+        <div class="quick-pills" id="quickPills"></div>
+      </div>
+    </div>
+
+    <div class="preset-meta" id="presetMeta"></div>
+
+    <div class="roll-actions">
+      <div class="roll-btn-group">
+        <button class="btn-roll" data-roll="1">抽取 1 人 <span class="kbd">1</span></button>
+        <button class="btn-roll" data-roll="2">抽取 2 人 <span class="kbd">2</span></button>
+        <button class="btn-roll" data-roll="3">抽取 3 人 <span class="kbd">3</span></button>
+        <button class="btn-roll" data-roll="4">抽取 4 人 <span class="kbd">4</span></button>
+      </div>
+      <button class="btn-stats" id="btnMonteCarlo">
+        <span>&#9636;</span> 千次抽样统计 <span style="opacity:.75;font-family:var(--font-mono);font-size:11px">(N=1000)</span>
+      </button>
+    </div>
+
+    <!-- COLLAPSIBLE MAP CURVE EDITOR -->
+    <div class="curve-accordion">
+      <button class="curve-toggle" id="curveToggle" type="button">
+        <span>
+          <strong style="color:var(--text-primary)">&#9656; 地图外部池曲线预览（可选）</strong>
+          <span style="margin-left:6px;color:var(--text-muted)">默认采用 RaidMapProfile.DEFAULT，不改动原预设</span>
+        </span>
+        <span class="curve-summary-chips" id="curveSummary"></span>
+      </button>
+
+      <div class="curve-body" id="curveBody">
+        <div class="curve-presets-row">
+          <div class="quick-pills">
+            <span class="field-label">快速曲线模板</span>
+            <button type="button" class="pill-btn" data-curve="default">基础预设 [24/30/26/15/5]</button>
+            <button type="button" class="pill-btn" data-curve="novice">新手区预览 [38/34/20/6/2]</button>
+            <button type="button" class="pill-btn" data-curve="highval">高价值地图预览 [10/18/30/28/14]</button>
+            <button type="button" class="pill-btn" data-curve="endgame">禁区重装预览 [4/10/22/36/28]</button>
+          </div>
+          <span class="meta-mono" style="color:var(--text-muted)">始终保留 0.5% 低阶底线 (Math.max(0.005, w * exp(shift*(i-2)*0.48)))</span>
+        </div>
+
+        <div class="curve-sliders" id="curveSliders"></div>
+        <div class="curve-shift-preview" id="curveShiftPreview"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MONTE CARLO STATS PANEL -->
+  <section class="stats-panel" id="statsPanel">
+    <div class="stats-header">
+      <h2 id="statsTitle">千次抽样统计</h2>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn-ghost" id="btnRun1k">重抽 1,000 次</button>
+        <button class="btn-ghost" id="btnRun10k">高精度 10,000 次</button>
+        <button class="btn-ghost" id="btnCloseStats">收起面板</button>
+      </div>
+    </div>
+    <div class="stats-grid" id="statsGrid"></div>
+  </section>
+
+  <!-- ROLLED COMBATANT CARDS -->
+  <main class="cards-grid cols-3" id="cardsGrid"></main>
+
+  <!-- RECENT ROLL HISTORY -->
+  <section class="history-panel">
+    <div class="history-head">
+      <h3>最近抽取记录（点击顶部重置可清空）</h3>
+      <span class="meta-mono" id="histCountLbl" style="color:var(--text-muted)">0 条记录</span>
+    </div>
+    <div class="history-list" id="historyList"></div>
+  </section>
+
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  // =========================================================================
+  // 1. EXACT DATA DEFINITIONS MIRRORED FROM LIVE JAVA SOURCES & zh_cn.json
+  // =========================================================================
+
+  const ICON_BASE = "../src/main/resources/assets/fieldkit/textures/item/";
+
+  const TIER_WHITE = 0;
+  const TIER_GREEN = 1;
+  const TIER_BLUE = 2;
+  const TIER_PURPLE = 3;
+  const TIER_GOLD = 4;
+
+  const QUALITY_META = [
+    { key: "white",  zh: "白色品质", short: "白", color: "#f0f0ec", bar: "#a6aaa9" },
+    { key: "green",  zh: "绿色品质", short: "绿", color: "#95d783", bar: "#759668" },
+    { key: "blue",   zh: "蓝色品质", short: "蓝", color: "#7fb6f5", bar: "#688bb4" },
+    { key: "purple", zh: "紫色品质", short: "紫", color: "#c49af3", bar: "#906dad" },
+    { key: "gold",   zh: "金色品质", short: "金", color: "#ffcf62", bar: "#d4ab48" }
+  ];
+
+  // Exact AiFaction.java
+  const FACTIONS = {
+    REFUGEE:     { id: "refugee",     zh: "难民",     color: "#9aa29a" },
+    MILITIA:     { id: "militia",     zh: "自卫队",   color: "#89b86c" },
+    FX_SQUAD:    { id: "fx_squad",    zh: "FX 特勤",  color: "#5ca6e6" },
+    SAGER_ARMED: { id: "sager_armed", zh: "赛格武装", color: "#d99b52" },
+    AS_DEFENSE:  { id: "as_defense",  zh: "AS 防务",  color: "#e6c86e" },
+    AI_PLAYER:   { id: "ai_player",   zh: "战区干员", color: "#c47de8" },
+    BOSS:        { id: "boss",        zh: "战区首领", color: "#e65c5c" }
+  };
+
+  // Exact AiTier.java
+  const TIERS = {
+    T1_REFUGEE:    { id: "t1_refugee",    badge: "Lv.1",  hp: 100, tierShift: -2.0 },
+    T2_MILITIA:    { id: "t2_militia",    badge: "Lv.2",  hp: 100, tierShift: -0.8 },
+    T3_REGULAR:    { id: "t3_regular",    badge: "Lv.3",  hp: 100, tierShift: 0.15 },
+    T4_ELITE:      { id: "t4_elite",      badge: "Lv.4",  hp: 100, tierShift: 1.05 },
+    T5_BOSS_GUARD: { id: "t5_boss_guard", badge: "Lv.5",  hp: 115, tierShift: 1.25 },
+    T6_BOSS:       { id: "t6_boss",       badge: "Lv.6",  hp: 145, tierShift: 1.65 },
+    T6_ELITE_BOSS: { id: "t6_elite_boss", badge: "Lv.6+", hp: 180, tierShift: 2.10 }
+  };
+
+  // Exact AiPlayStyle.java
+  const PLAY_STYLES = {
+    HUNTER:   { id: "hunter",   zh: "追声猛攻", css: "badge-style-hunter" },
+    TACTICAL: { id: "tactical", zh: "稳健推进", css: "badge-style-tactical" },
+    RAT:      { id: "rat",      zh: "听声避战", css: "badge-style-rat" },
+    PANIC:    { id: "panic",    zh: "慌乱散兵", css: "badge-style-panic" }
+  };
+
+  // Exact TeamCohesion.java
+  const COHESIONS = {
+    SOLO:           { id: "solo",           zh: "独狼" },
+    RANDOM_LOOSE:   { id: "random_loose",   zh: "野队" },
+    FRIENDS_TIGHT:  { id: "friends_tight",  zh: "开黑" },
+    MILITARY_SQUAD: { id: "military_squad", zh: "编制" }
+  };
+
+  // ALL 15 Presets — exact match to AiPreset.java lines 42-58
+  const PRESETS = [
+    // Zone Factions (9)
+    { id: "refugee",      zhTitle: "难民",           faction: "REFUGEE",     tier: "T1_REFUGEE",    stylePool: ["PANIC", "RAT"],                         cohesion: "SOLO",           defaultCount: 1, weaponTier: 1, armorTier: 0, group: "faction" },
+    { id: "militia",      zhTitle: "自卫队",         faction: "MILITIA",     tier: "T2_MILITIA",    stylePool: ["TACTICAL"],                             cohesion: "RANDOM_LOOSE",   defaultCount: 2, weaponTier: 1, armorTier: 1, group: "faction" },
+    { id: "fx_squad",     zhTitle: "FX 特勤小队",    faction: "FX_SQUAD",    tier: "T3_REGULAR",    stylePool: ["TACTICAL"],                             cohesion: "MILITARY_SQUAD", defaultCount: 3, weaponTier: 2, armorTier: 2, group: "faction" },
+    { id: "sager_squad",  zhTitle: "赛格武装小队",   faction: "SAGER_ARMED", tier: "T3_REGULAR",    stylePool: ["TACTICAL", "HUNTER"],                   cohesion: "MILITARY_SQUAD", defaultCount: 3, weaponTier: 2, armorTier: 2, group: "faction" },
+    { id: "as_police",    zhTitle: "AS 警务特勤小队", faction: "AS_DEFENSE",  tier: "T3_REGULAR",    stylePool: ["TACTICAL", "HUNTER"],                   cohesion: "MILITARY_SQUAD", defaultCount: 3, weaponTier: 2, armorTier: 3, group: "faction" },
+    { id: "as_elite",     zhTitle: "AS 精英小队",    faction: "AS_DEFENSE",  tier: "T4_ELITE",      stylePool: ["TACTICAL", "HUNTER"],                   cohesion: "MILITARY_SQUAD", defaultCount: 3, weaponTier: 3, armorTier: 4, group: "faction" },
+    { id: "boss_guard",   zhTitle: "Boss 护卫",      faction: "BOSS",        tier: "T5_BOSS_GUARD", stylePool: ["TACTICAL"],                             cohesion: "MILITARY_SQUAD", defaultCount: 2, weaponTier: 3, armorTier: 3, group: "faction" },
+    { id: "boss",         zhTitle: "战区首领",       faction: "BOSS",        tier: "T6_BOSS",       stylePool: ["HUNTER"],                               cohesion: "MILITARY_SQUAD", defaultCount: 1, weaponTier: 3, armorTier: 4, group: "faction" },
+    { id: "elite_boss",   zhTitle: "精英首领",       faction: "BOSS",        tier: "T6_ELITE_BOSS", stylePool: ["HUNTER"],                               cohesion: "MILITARY_SQUAD", defaultCount: 1, weaponTier: 3, armorTier: 4, group: "faction" },
+    // Human-Like AI Players (6)
+    { id: "player_streamer",    zhTitle: "独狼主播", faction: "AI_PLAYER", tier: "T4_ELITE",   stylePool: ["HUNTER"],                               cohesion: "SOLO",          defaultCount: 1, weaponTier: 3, armorTier: 4, group: "player" },
+    { id: "player_rat",         zhTitle: "独狼老鼠", faction: "AI_PLAYER", tier: "T2_MILITIA", stylePool: ["RAT"],                                  cohesion: "SOLO",          defaultCount: 1, weaponTier: 1, armorTier: 1, group: "player" },
+    { id: "player_duo_friends", zhTitle: "双排好友", faction: "AI_PLAYER", tier: "T3_REGULAR", stylePool: ["TACTICAL", "HUNTER"],                   cohesion: "FRIENDS_TIGHT", defaultCount: 2, weaponTier: 2, armorTier: 3, group: "player" },
+    { id: "player_random_duo",  zhTitle: "双排路人", faction: "AI_PLAYER", tier: "T2_MILITIA", stylePool: ["HUNTER", "TACTICAL", "RAT"],            cohesion: "RANDOM_LOOSE",  defaultCount: 2, weaponTier: 2, armorTier: 2, group: "player" },
+    { id: "player_random_trio", zhTitle: "三排路人", faction: "AI_PLAYER", tier: "T3_REGULAR", stylePool: ["HUNTER", "TACTICAL", "RAT"],            cohesion: "RANDOM_LOOSE",  defaultCount: 3, weaponTier: 2, armorTier: 2, group: "player" },
+    { id: "player_random_quad", zhTitle: "四排野队", faction: "AI_PLAYER", tier: "T2_MILITIA", stylePool: ["HUNTER", "TACTICAL", "RAT", "PANIC"],   cohesion: "RANDOM_LOOSE",  defaultCount: 4, weaponTier: 2, armorTier: 2, group: "player" }
+  ];
+
+  const PRESET_MAP = Object.fromEntries(PRESETS.map(p => [p.id, p]));
+  const QUICK_PICK_IDS = [
+    "as_police", "player_rat", "player_random_quad", "player_streamer",
+    "as_elite", "fx_squad", "sager_squad", "boss"
+  ];
+
+  // Exact constants from AiLoadoutEngine.java lines 34-57
+  const T4_SKINS = ["", "_night_crimson", "_desert_sand", "_arctic_cobalt"];
+  const T5_SKINS = ["", "_obsidian_gold", "_crimson_titan", "_cobalt_aegis"];
+  const AS_ELITE_SKINS = ["", "_urban_gray", "_night_black", "_police_blue", "_snow_camo", "_desert_camo"];
+  const SORDIN_IDS = ["as_sordin_night_black", "as_sordin_police_blue", "as_sordin_wolf_gray"];
+  const GSSH_IDS = ["gssh01_olive_drab", "gssh01_tactical_black", "gssh01_desert_sand"];
+  const COMTAC_IDS = ["comtac8_olive_drab", "comtac8_wolf_gray", "comtac8_snow_camo", "comtac8_desert_camo"];
+
+  const EXT_RIGS = [
+    ["simple_satchel", "simple_satchel_forest", "simple_satchel_snow", "simple_satchel_night"],
+    ["sport_sling", "sport_sling_flame_red", "sport_sling_volt_grape", "basic_rig"],
+    ["basic_rig", "sport_sling"],
+    ["as_cr16_riot_rig", "as_cr16_riot_rig_night_crimson", "as_cr16_riot_rig_desert_sand", "as_cr16_riot_rig_arctic_cobalt"],
+    [
+      "as_cr22_exo_rig", "as_cr22_exo_rig_obsidian_gold", "as_cr22_exo_rig_crimson_titan", "as_cr22_exo_rig_cobalt_aegis",
+      "as_medical_rig", "as_medical_rig_urban_gray", "as_medical_rig_night_black", "as_medical_rig_snow_camo"
+    ]
+  ];
+
+  const EXT_PACKS = [
+    ["canvas_sack", "canvas_sack_forest", "canvas_sack_snow", "canvas_sack_night"],
+    ["sport_backpack", "sport_backpack_crimson_street", "sport_backpack_cyber_mint"],
+    ["field_pack", "as_bp24_backpack"],
+    ["as_bp36_riot_pack", "as_bp36_riot_pack_night_crimson", "as_bp36_riot_pack_desert_sand", "as_bp36_riot_pack_arctic_cobalt"],
+    [
+      "as_bp48_exo_pack", "as_bp48_exo_pack_obsidian_gold", "as_bp48_exo_pack_crimson_titan", "as_bp48_exo_pack_cobalt_aegis",
+      "as_elite_backpack", "as_elite_backpack_urban_gray", "as_elite_backpack_night_black", "as_elite_backpack_snow_camo"
+    ]
+  ];
+
+  // Exact Item Registry (names, colorways, qualities, cell counts, refit slots, acoustics)
+  const T4_COLOR_ZH = { "": "风暴灰", "_night_crimson": "夜影红", "_desert_sand": "沙暴棕", "_arctic_cobalt": "极地蓝" };
+  const T5_COLOR_ZH = { "": "钛雾白", "_obsidian_gold": "黑曜金", "_crimson_titan": "猩红刃", "_cobalt_aegis": "苍穹青" };
+  const AS_COLOR_ZH = { "": "橄榄绿", "_urban_gray": "城市灰", "_night_black": "夜影黑", "_police_blue": "警务蓝", "_snow_camo": "雪地迷彩", "_desert_camo": "沙地迷彩" };
+  const CLOTH_COLOR_ZH = { "": "原色", "_forest": "森林", "_snow": "雪地", "_night": "夜色" };
+
+  const ITEMS = {};
+  function regItem(id, data) {
+    ITEMS[id] = { id, ...data };
+  }
+
+  // Vanilla fallback
+  regItem("leather_chestplate", {
+    name: "皮革外套（原版护甲）", color: "原版皮革", quality: TIER_WHITE,
+    slot: "CHEST", vanilla: true, hasStorage: false, refitSlots: []
+  });
+
+  // Gold Flagship Arctic Snow Set (ArmorCatalog.java lines 40-44, TacticalArmor default = GOLD)
+  regItem("as_exfil_helmet",  { name: "AS-EXFIL Ballistic SL 防弹头盔", color: "极地雪地", quality: TIER_GOLD, slot: "HEAD",  refitSlots: ["HEADSET"], hearing: 1.0 });
+  regItem("as_iotv_armor",    { name: "AS-IOTV Gen4 重型防弹衣",       color: "极地雪地", quality: TIER_GOLD, slot: "CHEST", refitSlots: ["FRONT", "BACK"], hasStorage: false });
+  regItem("as_crye_leggings", { name: "AS-Crye G3 战术作战护腿",       color: "极地雪地", quality: TIER_GOLD, slot: "LEGS",  refitSlots: [] });
+  regItem("as_lowa_boots",    { name: "AS-Lowa Zephyr GTX 作战靴",     color: "极地雪地", quality: TIER_GOLD, slot: "FEET",  refitSlots: [] });
+
+  // Blue Tier 3: AS Police Duty Set (ArmorCatalog.java lines 52-72)
+  regItem("as_pasgt_helmet",   { name: "AS-PASGT 警务防弹头盔", color: "警务藏青", quality: TIER_BLUE, slot: "HEAD",  refitSlots: ["HEADSET"], hearing: 1.0 });
+  regItem("as_ar12_rig_armor", { name: "AS-AR12 警务弹挂甲",    color: "警务藏青", quality: TIER_BLUE, slot: "CHEST", refitSlots: ["FRONT", "BACK"], hasStorage: true, cells: 12 });
+  regItem("as_bdu_leggings",   { name: "AS-BDU 警务作训裤",     color: "警务藏青", quality: TIER_BLUE, slot: "LEGS",  refitSlots: [] });
+  regItem("as_tx_boots",       { name: "AS-TX 警务高帮战术靴",  color: "哑光黑灰", quality: TIER_BLUE, slot: "FEET",  refitSlots: [] });
+  regItem("as_bp24_backpack",  { name: "AS-BP24 警务突击背包",  color: "警务藏青", quality: TIER_BLUE, slot: "PACK",  cells: 24 });
+
+  // Purple Tier 4: AS Urban Heavy Riot 6-Piece Set (4 skins)
+  for (const s of T4_SKINS) {
+    const c = T4_COLOR_ZH[s];
+    regItem("as_rsh4_helmet" + s,   { name: "AS-RSH4 重型防暴防弹头盔", color: c, quality: TIER_PURPLE, slot: "HEAD",  refitSlots: [], hearing: 0.90 });
+    regItem("as_rbav_armor" + s,    { name: "AS-RBAV 都市重型防暴护甲", color: c, quality: TIER_PURPLE, slot: "CHEST", refitSlots: ["FRONT", "BACK"], hasStorage: false });
+    regItem("as_rg4_leggings" + s,  { name: "AS-RG4 重型防暴护腿",      color: c, quality: TIER_PURPLE, slot: "LEGS",  refitSlots: [] });
+    regItem("as_rbx_boots" + s,     { name: "AS-RBX 防暴防砸重型战靴",  color: c, quality: TIER_PURPLE, slot: "FEET",  refitSlots: [] });
+    regItem("as_cr16_riot_rig" + s, { name: "AS-CR16 都市防暴重型胸挂", color: c, quality: TIER_PURPLE, slot: "RIG",   cells: 16 });
+    regItem("as_bp36_riot_pack" + s,{ name: "AS-BP36 都市防暴破门背包", color: c, quality: TIER_PURPLE, slot: "PACK",  cells: 36 });
+  }
+
+  // Gold Tier 5: AS Flagship Exoskeleton 6-Piece Set (4 skins)
+  for (const s of T5_SKINS) {
+    const c = T5_COLOR_ZH[s];
+    regItem("as_exo5_helmet" + s,  { name: "AS-EXO5 外骨骼全包防弹头盔", color: c, quality: TIER_GOLD, slot: "HEAD",  refitSlots: [], hearing: 1.10 });
+    regItem("as_exo5_armor" + s,   { name: "AS-EXO5 动力外骨骼重型护甲", color: c, quality: TIER_GOLD, slot: "CHEST", refitSlots: ["FRONT", "BACK"], hasStorage: false });
+    regItem("as_exo5_leggings" + s,{ name: "AS-EXO5 外骨骼动力护腿",     color: c, quality: TIER_GOLD, slot: "LEGS",  refitSlots: [] });
+    regItem("as_exo5_boots" + s,   { name: "AS-EXO5 外骨骼减震战靴",     color: c, quality: TIER_GOLD, slot: "FEET",  refitSlots: [] });
+    regItem("as_cr22_exo_rig" + s, { name: "AS-CR22 旗舰模块化外骨骼胸挂", color: c, quality: TIER_GOLD, slot: "RIG",  cells: 22 });
+    regItem("as_bp48_exo_pack" + s,{ name: "AS-BP48 旗舰外骨骼重装背囊", color: c, quality: TIER_GOLD, slot: "PACK",  cells: 48 });
+  }
+
+  // AS Elite Medical Rig (20 cells) & Elite Backpack (68 cells)
+  for (const s of AS_ELITE_SKINS) {
+    const c = AS_COLOR_ZH[s];
+    regItem("as_medical_rig" + s,    { name: "AS-MR20 重型医疗胸挂",     color: c, quality: TIER_GOLD, slot: "RIG",  cells: 20 });
+    regItem("as_elite_backpack" + s, { name: "AS-EBP68 精英单兵作战背包", color: c, quality: TIER_GOLD, slot: "PACK", cells: 68 });
+  }
+
+  // FX Basic Rig (6 cells) & Field Pack (28 cells)
+  regItem("basic_rig",  { name: "FX-CR6 便携式战术胸挂", color: "原色", quality: TIER_GREEN, slot: "RIG",  cells: 6 });
+  regItem("field_pack", { name: "FX-BP28 轻量突击背包",  color: "原色", quality: TIER_BLUE,  slot: "PACK", cells: 28 });
+
+  // Sport Sling (6 cells) & Sport Backpack (12 cells)
+  regItem("sport_sling",                 { name: "K-Runner 运动斜挎包", color: "电光青", quality: TIER_GREEN, slot: "RIG",  cells: 6 });
+  regItem("sport_sling_flame_red",       { name: "K-Runner 运动斜挎包", color: "活力红", quality: TIER_GREEN, slot: "RIG",  cells: 6 });
+  regItem("sport_sling_volt_grape",      { name: "K-Runner 运动斜挎包", color: "曼巴",   quality: TIER_GREEN, slot: "RIG",  cells: 6 });
+  regItem("sport_backpack",              { name: "K-Runner 运动双肩包", color: "经典",   quality: TIER_GREEN, slot: "PACK", cells: 12 });
+  regItem("sport_backpack_crimson_street",{ name: "K-Runner 运动双肩包", color: "活力红", quality: TIER_GREEN, slot: "PACK", cells: 12 });
+  regItem("sport_backpack_cyber_mint",   { name: "K-Runner 运动双肩包", color: "电光青", quality: TIER_GREEN, slot: "PACK", cells: 12 });
+
+  // Simple Satchel (4 cells) & Canvas Sack (6 cells)
+  for (const s of ["", "_forest", "_snow", "_night"]) {
+    const c = CLOTH_COLOR_ZH[s];
+    regItem("simple_satchel" + s, { name: "简易帆布挎包",   color: c, quality: TIER_WHITE, slot: "RIG",  cells: 4 });
+    regItem("canvas_sack" + s,    { name: "复古军用帆布包", color: c, quality: TIER_WHITE, slot: "PACK", cells: 6 });
+  }
+
+  // Headsets (HeadsetItem.java + zh_cn.json)
+  regItem("gssh01_olive_drab",     { name: "GSSh-01 (6M2) 俄军主动拾音耳机", color: "橄榄绿", quality: TIER_GREEN, slot: "HEADSET", isHeadset: true });
+  regItem("gssh01_tactical_black", { name: "GSSh-01 (6M2) 俄军主动拾音耳机", color: "黑色",   quality: TIER_GREEN, slot: "HEADSET", isHeadset: true });
+  regItem("gssh01_desert_sand",    { name: "GSSh-01 (6M2) 俄军主动拾音耳机", color: "沙黄",   quality: TIER_GREEN, slot: "HEADSET", isHeadset: true });
+
+  regItem("as_sordin_night_black", { name: "AS-Sordin 特警主动拾音耳机", color: "夜影黑", quality: TIER_BLUE, slot: "HEADSET", isHeadset: true });
+  regItem("as_sordin_police_blue", { name: "AS-Sordin 特警主动拾音耳机", color: "警务蓝", quality: TIER_BLUE, slot: "HEADSET", isHeadset: true });
+  regItem("as_sordin_wolf_gray",   { name: "AS-Sordin 特警主动拾音耳机", color: "狼灰",   quality: TIER_BLUE, slot: "HEADSET", isHeadset: true });
+
+  regItem("comtac8_olive_drab",  { name: "3M Peltor ComTac VIII 战术耳机", color: "橄榄绿",   quality: TIER_GOLD, slot: "HEADSET", isHeadset: true });
+  regItem("comtac8_wolf_gray",   { name: "3M Peltor ComTac VIII 战术耳机", color: "狼灰",     quality: TIER_GOLD, slot: "HEADSET", isHeadset: true });
+  regItem("comtac8_snow_camo",   { name: "3M Peltor ComTac VIII 战术耳机", color: "雪地迷彩", quality: TIER_GOLD, slot: "HEADSET", isHeadset: true });
+  regItem("comtac8_desert_camo", { name: "3M Peltor ComTac VIII 战术耳机", color: "沙地迷彩", quality: TIER_GOLD, slot: "HEADSET", isHeadset: true });
+
+  // Plates (ArmorCatalog.java lines 101-104)
+  regItem("sapi_plate_lv3_steel",    { name: "AR500-III 三级钢制防弹插板",    shortName: "Lv.3 钢制插板",   quality: TIER_BLUE,   slot: "PLATE" });
+  regItem("sapi_plate_lv4_ceramic",  { name: "ESAPI-IV 四级碳化硼陶瓷插板",   shortName: "Lv.4 陶瓷插板",   quality: TIER_PURPLE, slot: "PLATE" });
+  regItem("sapi_plate_lv5_titanium", { name: "Ti64-V 五级钛复合防弹插板",     shortName: "Lv.5 钛复合插板", quality: TIER_PURPLE, slot: "PLATE" });
+  regItem("sapi_plate_lv6_uhmwpe",   { name: "AS-XSAPI-VI 六级超轻聚乙烯插板", shortName: "Lv.6 聚乙烯插板", quality: TIER_GOLD,   slot: "PLATE" });
+
+  // =========================================================================
+  // 2. EXACT JAVA ENGINE PORT: RaidMapProfile + AiLoadoutEngine + AiPreset
+  // =========================================================================
+
+  const CURVE_TEMPLATES = {
+    default: [0.24, 0.30, 0.26, 0.15, 0.05],
+    novice:  [0.38, 0.34, 0.20, 0.06, 0.02],
+    highval: [0.10, 0.18, 0.30, 0.28, 0.14],
+    endgame: [0.04, 0.10, 0.22, 0.36, 0.28]
+  };
+
+  function createRng() {
+    return {
+      nextFloat: () => Math.random(),
+      nextBoolean: () => Math.random() < 0.5,
+      nextInt: (bound) => Math.floor(Math.random() * bound)
+    };
+  }
+
+  function pick(arr, rng) {
+    return arr[rng.nextInt(arr.length)];
+  }
+
+  function makeStack(id) {
+    if (!id || !ITEMS[id]) return null;
+    return { id, attachments: {} };
+  }
+
+  function installPlates(vest, plateId) {
+    if (!vest) return;
+    const def = ITEMS[vest.id];
+    if (def && def.refitSlots && def.refitSlots.includes("FRONT") && ITEMS[plateId]) {
+      vest.attachments.FRONT = plateId;
+      vest.attachments.BACK = plateId;
+    }
+  }
+
+  function setHeadsetPart(helmet, headsetId) {
+    if (!helmet) return;
+    if (!headsetId) {
+      delete helmet.attachments.HEADSET;
+    } else {
+      helmet.attachments.HEADSET = headsetId;
+    }
+  }
+
+  function hasChestStorage(chestStack) {
+    if (!chestStack) return false;
+    const def = ITEMS[chestStack.id];
+    return Boolean(def && def.hasStorage);
+  }
+
+  // Exact RaidMapProfile.shiftedWeights(curveShift)
+  function shiftedWeights(externalWeights, curveShift) {
+    const out = new Array(5);
+    let sum = 0.0;
+    for (let i = 0; i < 5; i++) {
+      const factor = Math.exp(curveShift * (i - 2) * 0.48);
+      out[i] = Math.max(0.005, externalWeights[i] * factor);
+      sum += out[i];
+    }
+    for (let i = 0; i < 5; i++) out[i] /= sum;
+    return out;
+  }
+
+  // Exact RaidMapProfile.sampleTier(rng, curveShift)
+  function sampleTier(externalWeights, rng, curveShift) {
+    const w = shiftedWeights(externalWeights, curveShift);
+    const roll = rng.nextFloat();
+    let acc = 0.0;
+    for (let i = 0; i < 5; i++) {
+      acc += w[i];
+      if (roll <= acc) return i;
+    }
+    return TIER_GOLD;
+  }
+
+  // Exact AiLoadoutEngine.internalPoolProbability(preset)
+  function internalPoolProbability(preset) {
+    switch (preset.id) {
+      case "as_police":
+      case "fx_squad":
+      case "sager_squad":
+        return 0.50;
+      case "militia":
+        return 0.85;
+      case "refugee":
+        return 0.90;
+      case "as_elite":
+      case "boss_guard":
+      case "boss":
+      case "elite_boss":
+        return 0.70;
+      default:
+        return 0.0;
+    }
+  }
+
+  // Exact AiLoadoutEngine.curveProfileFor(style, tier)
+  function curveProfileFor(styleKey, tierKey) {
+    const tierShift = TIERS[tierKey].tierShift;
+    switch (styleKey) {
+      case "RAT":
+        return {
+          armorShift: tierShift - 1.15,
+          headsetShift: tierShift - 0.15,
+          rigShift: tierShift - 0.85,
+          packShift: tierShift + 1.45,
+          bareHeadChance: 0.68
+        };
+      case "HUNTER":
+        return {
+          armorShift: tierShift + 0.85,
+          headsetShift: tierShift + 1.05,
+          rigShift: tierShift + 0.65,
+          packShift: tierShift + 0.15,
+          bareHeadChance: 0.15
+        };
+      case "TACTICAL":
+        return {
+          armorShift: tierShift + 0.20,
+          headsetShift: tierShift + 0.30,
+          rigShift: tierShift + 0.20,
+          packShift: tierShift + 0.25,
+          bareHeadChance: 0.28
+        };
+      case "PANIC":
+      default:
+        return {
+          armorShift: tierShift - 1.45,
+          headsetShift: tierShift - 1.55,
+          rigShift: tierShift - 1.25,
+          packShift: tierShift - 0.85,
+          bareHeadChance: 0.85
+        };
+    }
+  }
+
+  // Shared Helpers (exact match to AiLoadoutEngine.java lines 496-540)
+  function equipFullAsT3(npc, rng) {
+    const h = makeStack("as_pasgt_helmet");
+    setHeadsetPart(h, pick(SORDIN_IDS, rng));
+    npc.head = h;
+    const ar12 = makeStack("as_ar12_rig_armor");
+    installPlates(ar12, "sapi_plate_lv3_steel");
+    npc.chest = ar12;
+    npc.legs = makeStack("as_bdu_leggings");
+    npc.feet = makeStack("as_tx_boots");
+    npc.rig = null;
+    npc.pack = makeStack("as_bp24_backpack");
+  }
+
+  function equipFullAsT4(npc, skin, rng) {
+    npc.head = makeStack("as_rsh4_helmet" + skin);
+    const v = makeStack("as_rbav_armor" + skin);
+    installPlates(v, rng.nextBoolean() ? "sapi_plate_lv4_ceramic" : "sapi_plate_lv5_titanium");
+    npc.chest = v;
+    npc.legs = makeStack("as_rg4_leggings" + skin);
+    npc.feet = makeStack("as_rbx_boots" + skin);
+    npc.rig = makeStack("as_cr16_riot_rig" + skin);
+    npc.pack = makeStack("as_bp36_riot_pack" + skin);
+  }
+
+  function equipFullAsT5(npc, skin) {
+    npc.head = makeStack("as_exo5_helmet" + skin);
+    const v = makeStack("as_exo5_armor" + skin);
+    installPlates(v, "sapi_plate_lv6_uhmwpe");
+    npc.chest = v;
+    npc.legs = makeStack("as_exo5_leggings" + skin);
+    npc.feet = makeStack("as_exo5_boots" + skin);
+    npc.rig = makeStack("as_cr22_exo_rig" + skin);
+    npc.pack = makeStack("as_bp48_exo_pack" + skin);
+  }
+
+  // Internal Pool Implementations (exact match to lines 173-374)
+  function equipAsPolicePureInternal(npc, styleKey, rng) {
+    const t4Skin = pick(T4_SKINS, rng);
+    const t5Skin = pick(T5_SKINS, rng);
+    const roll = rng.nextFloat();
+
+    if (roll < 0.10) {
+      if (rng.nextFloat() < 0.78) {
+        if (rng.nextFloat() < 0.65) {
+          equipFullAsT5(npc, t5Skin);
+          npc.poolTag = "内部阵营池 · 金五套成套";
+        } else {
+          equipFullAsT5(npc, t5Skin);
+          npc.pack = makeStack("as_bp36_riot_pack" + t4Skin);
+          npc.poolTag = "内部阵营池 · 金五套成套(混紫包)";
+        }
+      } else {
+        equipFullAsT4(npc, t4Skin, rng);
+        if (rng.nextBoolean()) {
+          const armor = makeStack("as_exo5_armor" + t5Skin);
+          installPlates(armor, "sapi_plate_lv5_titanium");
+          npc.chest = armor;
+          npc.rig = makeStack("as_cr22_exo_rig" + t5Skin);
+        } else {
+          npc.head = makeStack("as_exo5_helmet" + t5Skin);
+          npc.pack = makeStack("as_bp48_exo_pack" + t5Skin);
+        }
+        npc.poolTag = "内部阵营池 · 金五套混搭";
+      }
+      npc.asSubBucket = "t5";
+      return;
+    }
+
+    if (roll < 0.35) {
+      equipFullAsT4(npc, t4Skin, rng);
+      npc.poolTag = "内部阵营池 · 紫四套成套";
+      npc.asSubBucket = "t4";
+      return;
+    }
+
+    if (roll < 0.40) {
+      equipFullAsT3(npc, rng);
+      npc.poolTag = "内部阵营池 · 蓝三套成套";
+      npc.asSubBucket = "t3";
+      return;
+    }
+
+    // 60%: Mix-and-Match!
+    if (rng.nextBoolean()) {
+      const mode = rng.nextInt(3);
+      if (mode === 0) {
+        equipFullAsT4(npc, t4Skin, rng);
+        npc.pack = makeStack("as_bp24_backpack");
+      } else if (mode === 1) {
+        npc.head = makeStack("as_rsh4_helmet" + t4Skin);
+        const ar12 = makeStack("as_ar12_rig_armor");
+        installPlates(ar12, "sapi_plate_lv4_ceramic");
+        npc.chest = ar12;
+        npc.legs = makeStack("as_rg4_leggings" + t4Skin);
+        npc.feet = makeStack("as_rbx_boots" + t4Skin);
+        npc.rig = null;
+        npc.pack = makeStack("as_bp36_riot_pack" + t4Skin);
+      } else {
+        equipFullAsT3(npc, rng);
+        npc.pack = makeStack("as_bp36_riot_pack" + t4Skin);
+      }
+      npc.poolTag = "内部阵营池 · 混搭(仅混包/弹挂甲)";
+      npc.asSubBucket = "mix_light";
+    } else {
+      const hRoll = rng.nextFloat();
+      if (hRoll < 0.52) {
+        const h = makeStack("as_pasgt_helmet");
+        if (rng.nextFloat() < 0.85) {
+          setHeadsetPart(h, pick(SORDIN_IDS, rng));
+        }
+        npc.head = h;
+      } else if (hRoll < 0.88) {
+        npc.head = makeStack("as_rsh4_helmet" + t4Skin);
+      } else {
+        npc.head = makeStack(pick(SORDIN_IDS, rng));
+      }
+
+      const useArmoredRig = styleKey === "HUNTER" ? rng.nextFloat() < 0.35 : rng.nextFloat() < 0.55;
+      if (useArmoredRig) {
+        const ar12 = makeStack("as_ar12_rig_armor");
+        installPlates(ar12, rng.nextBoolean() ? "sapi_plate_lv3_steel" : "sapi_plate_lv4_ceramic");
+        npc.chest = ar12;
+        npc.rig = null;
+      } else {
+        const rbav = makeStack("as_rbav_armor" + t4Skin);
+        installPlates(rbav, rng.nextBoolean() ? "sapi_plate_lv4_ceramic" : "sapi_plate_lv5_titanium");
+        npc.chest = rbav;
+        npc.rig = makeStack("as_cr16_riot_rig" + t4Skin);
+      }
+      npc.legs = makeStack(rng.nextBoolean() ? "as_bdu_leggings" : "as_rg4_leggings" + t4Skin);
+      npc.feet = makeStack(rng.nextBoolean() ? "as_tx_boots" : "as_rbx_boots" + t4Skin);
+      npc.pack = makeStack(rng.nextBoolean() ? "as_bp24_backpack" : "as_bp36_riot_pack" + t4Skin);
+      npc.poolTag = "内部阵营池 · 混搭(多件跨级)";
+      npc.asSubBucket = "mix_multi";
+    }
+  }
+
+  function equipAsPoliceCrossFaction(npc, styleKey, rng) {
+    npc.isCrossFaction = true;
+    if (rng.nextBoolean()) {
+      if (rng.nextBoolean()) {
+        equipFxInternal(npc, rng);
+        npc.poolTag = "内部阵营池 · 跨阵营乱入(FX 整套)";
+      } else {
+        equipAsEliteInternal(npc, rng);
+        npc.poolTag = "内部阵营池 · 跨阵营乱入(精英整套)";
+      }
+    } else {
+      equipAsPolicePureInternal(npc, styleKey, rng);
+      const swap = rng.nextInt(3);
+      if (swap === 0) {
+        npc.pack = makeStack("field_pack");
+      } else if (swap === 1) {
+        npc.pack = makeStack("as_elite_backpack_snow_camo");
+      } else if (npc.head && ITEMS[npc.head.id] && ITEMS[npc.head.id].refitSlots && ITEMS[npc.head.id].refitSlots.includes("HEADSET")) {
+        setHeadsetPart(npc.head, pick(GSSH_IDS, rng));
+      } else {
+        npc.head = makeStack(pick(GSSH_IDS, rng));
+      }
+      npc.poolTag = "内部阵营池 · 跨阵营乱入(混搭外件)";
+    }
+    npc.asSubBucket = "cross";
+  }
+
+  function equipAsPoliceInternal(npc, styleKey, rng) {
+    if (rng.nextFloat() < 0.04) {
+      equipAsPoliceCrossFaction(npc, styleKey, rng);
+      return;
+    }
+    equipAsPolicePureInternal(npc, styleKey, rng);
+  }
+
+  function equipAsEliteInternal(npc, rng) {
+    if (rng.nextFloat() < 0.45) {
+      equipFullAsT5(npc, pick(T5_SKINS, rng));
+      npc.poolTag = "内部阵营池 · 金五外骨骼成套";
+    } else {
+      const h = makeStack("as_exfil_helmet");
+      setHeadsetPart(h, pick(COMTAC_IDS, rng));
+      npc.head = h;
+      const v = makeStack("as_iotv_armor");
+      installPlates(v, rng.nextBoolean() ? "sapi_plate_lv6_uhmwpe" : "sapi_plate_lv5_titanium");
+      npc.chest = v;
+      npc.legs = makeStack("as_crye_leggings");
+      npc.feet = makeStack("as_lowa_boots");
+      const asSkin = rng.nextFloat() < 0.65 ? "_snow_camo" : pick(AS_ELITE_SKINS, rng);
+      npc.rig = makeStack("as_medical_rig" + asSkin);
+      npc.pack = makeStack("as_elite_backpack" + asSkin);
+      npc.poolTag = "内部阵营池 · 极地精英重甲套";
+    }
+  }
+
+  function equipFxInternal(npc, rng) {
+    if (rng.nextFloat() < 0.55) {
+      const h = makeStack("as_pasgt_helmet");
+      setHeadsetPart(h, rng.nextBoolean() ? pick(SORDIN_IDS, rng) : pick(GSSH_IDS, rng));
+      npc.head = h;
+    } else {
+      npc.head = makeStack(pick(SORDIN_IDS, rng));
+    }
+    const ar12 = makeStack("as_ar12_rig_armor");
+    installPlates(ar12, "sapi_plate_lv3_steel");
+    npc.chest = ar12;
+    npc.legs = makeStack("as_bdu_leggings");
+    npc.feet = makeStack("as_tx_boots");
+    npc.rig = null;
+    npc.pack = makeStack("field_pack");
+    npc.poolTag = "内部阵营池 · FX 制式装具";
+  }
+
+  function equipSagerInternal(npc, rng) {
+    if (rng.nextFloat() < 0.50) {
+      const h = makeStack("as_pasgt_helmet");
+      setHeadsetPart(h, pick(GSSH_IDS, rng));
+      npc.head = h;
+    } else {
+      npc.head = makeStack(pick(GSSH_IDS, rng));
+    }
+    if (rng.nextFloat() < 0.50) {
+      const v = makeStack("as_rbav_armor_desert_sand");
+      installPlates(v, "sapi_plate_lv4_ceramic");
+      npc.chest = v;
+      npc.rig = makeStack(rng.nextBoolean() ? "as_cr16_riot_rig_desert_sand" : "basic_rig");
+    } else {
+      const ar12 = makeStack("as_ar12_rig_armor");
+      installPlates(ar12, "sapi_plate_lv3_steel");
+      npc.chest = ar12;
+      npc.rig = null;
+    }
+    npc.legs = makeStack("as_rg4_leggings_desert_sand");
+    npc.feet = makeStack("as_tx_boots");
+    npc.pack = makeStack(rng.nextBoolean() ? "as_bp36_riot_pack_desert_sand" : "field_pack");
+    npc.poolTag = "内部阵营池 · 赛格武装沙暴套";
+  }
+
+  function equipBossInternal(npc, tierKey, rng) {
+    if (tierKey === "T5_BOSS_GUARD") {
+      equipFullAsT4(npc, pick(T4_SKINS, rng), rng);
+      npc.poolTag = "内部阵营池 · Boss 亲卫紫四套";
+      return;
+    }
+    if (rng.nextBoolean()) {
+      equipFullAsT5(npc, pick(T5_SKINS, rng));
+      npc.poolTag = "内部阵营池 · 首领金五外骨骼";
+    } else {
+      equipAsEliteInternal(npc, rng);
+      npc.poolTag = "内部阵营池 · 首领极地重甲";
+    }
+  }
+
+  function equipMilitiaInternal(npc, rng) {
+    if (rng.nextFloat() < 0.55) npc.head = makeStack(pick(GSSH_IDS, rng));
+    npc.chest = makeStack("leather_chestplate");
+    if (rng.nextFloat() < 0.60) npc.rig = makeStack(rng.nextBoolean() ? "simple_satchel" : "basic_rig");
+    if (rng.nextFloat() < 0.65) npc.pack = makeStack(rng.nextBoolean() ? "canvas_sack" : "sport_backpack");
+    npc.poolTag = "内部阵营池 · 自卫队制式";
+  }
+
+  function equipRefugeeInternal(npc, rng) {
+    if (rng.nextFloat() < 0.35) npc.rig = makeStack(pick(EXT_RIGS[0], rng));
+    if (rng.nextFloat() < 0.50) npc.pack = makeStack(pick(EXT_PACKS[0], rng));
+    npc.poolTag = "内部阵营池 · 难民简装";
+  }
+
+  function equipInternalPool(npc, preset, styleKey, rng) {
+    npc.poolKind = "internal";
+    switch (preset.id) {
+      case "as_police": equipAsPoliceInternal(npc, styleKey, rng); break;
+      case "as_elite": equipAsEliteInternal(npc, rng); break;
+      case "fx_squad": equipFxInternal(npc, rng); break;
+      case "sager_squad": equipSagerInternal(npc, rng); break;
+      case "boss_guard":
+      case "boss":
+      case "elite_boss": equipBossInternal(npc, preset.tier, rng); break;
+      case "militia": equipMilitiaInternal(npc, rng); break;
+      default: equipRefugeeInternal(npc, rng); break;
+    }
+  }
+
+  // External Universal Pool (exact match to AiLoadoutEngine.java lines 380-490)
+  function sampleHeadsetForTier(tier, styleKey, rng) {
+    if (tier === TIER_WHITE) {
+      return (styleKey === "RAT" && rng.nextFloat() < 0.65) ? makeStack(pick(GSSH_IDS, rng)) : null;
+    }
+    if (tier === TIER_GREEN) return makeStack(pick(GSSH_IDS, rng));
+    if (tier === TIER_BLUE) return makeStack(pick(SORDIN_IDS, rng));
+    if (tier === TIER_PURPLE) return makeStack(rng.nextFloat() < 0.65 ? pick(SORDIN_IDS, rng) : pick(COMTAC_IDS, rng));
+    return makeStack(pick(COMTAC_IDS, rng));
+  }
+
+  function equipExternalUniversalPool(npc, styleKey, curves, externalWeights, rng) {
+    npc.poolKind = "external";
+    npc.poolTag = "外部通用池";
+
+    const armorTier = sampleTier(externalWeights, rng, curves.armorShift);
+    const headsetTier = sampleTier(externalWeights, rng, curves.headsetShift);
+    const rigTier = sampleTier(externalWeights, rng, curves.rigShift);
+    let packTier = sampleTier(externalWeights, rng, curves.packShift);
+
+    const highTierPaired = armorTier >= TIER_PURPLE && rng.nextFloat() < 0.72;
+    const t4Skin = pick(T4_SKINS, rng);
+    const t5Skin = pick(T5_SKINS, rng);
+
+    // --- A. Chest & Legs & Boots ---
+    switch (armorTier) {
+      case TIER_WHITE:
+        if (rng.nextFloat() < 0.35) npc.chest = makeStack("leather_chestplate");
+        break;
+      case TIER_GREEN:
+        npc.chest = makeStack("leather_chestplate");
+        if (rng.nextFloat() < 0.45) npc.feet = makeStack("as_tx_boots");
+        break;
+      case TIER_BLUE: {
+        const ar12 = makeStack("as_ar12_rig_armor");
+        installPlates(ar12, "sapi_plate_lv3_steel");
+        npc.chest = ar12;
+        if (rng.nextFloat() < 0.70) npc.legs = makeStack("as_bdu_leggings");
+        npc.feet = makeStack("as_tx_boots");
+        break;
+      }
+      case TIER_PURPLE: {
+        const rbav = makeStack("as_rbav_armor" + t4Skin);
+        installPlates(rbav, rng.nextBoolean() ? "sapi_plate_lv4_ceramic" : "sapi_plate_lv5_titanium");
+        npc.chest = rbav;
+        npc.legs = makeStack(highTierPaired ? "as_rg4_leggings" + t4Skin : "as_bdu_leggings");
+        npc.feet = makeStack(highTierPaired ? "as_rbx_boots" + t4Skin : "as_tx_boots");
+        break;
+      }
+      default: { // TIER_GOLD
+        if (rng.nextBoolean()) {
+          const exo = makeStack("as_exo5_armor" + t5Skin);
+          installPlates(exo, rng.nextFloat() < 0.65 ? "sapi_plate_lv6_uhmwpe" : "sapi_plate_lv5_titanium");
+          npc.chest = exo;
+          npc.legs = makeStack(highTierPaired ? "as_exo5_leggings" + t5Skin : "as_rg4_leggings" + t4Skin);
+          npc.feet = makeStack(highTierPaired ? "as_exo5_boots" + t5Skin : "as_rbx_boots" + t4Skin);
+        } else {
+          const iotv = makeStack("as_iotv_armor");
+          installPlates(iotv, "sapi_plate_lv6_uhmwpe");
+          npc.chest = iotv;
+          npc.legs = makeStack("as_crye_leggings");
+          npc.feet = makeStack("as_lowa_boots");
+        }
+        break;
+      }
+    }
+
+    // --- B. Head (Helmet + Headset or Bare Headset) ---
+    const pickedHeadset = sampleHeadsetForTier(headsetTier, styleKey, rng);
+    const bareHead = rng.nextFloat() < curves.bareHeadChance || armorTier <= TIER_GREEN;
+    if (bareHead && !highTierPaired) {
+      if (pickedHeadset) npc.head = pickedHeadset;
+    } else {
+      const headTier = highTierPaired ? armorTier : Math.min(armorTier, sampleTier(externalWeights, rng, curves.armorShift));
+      if (headTier >= TIER_GOLD) {
+        if (rng.nextBoolean()) {
+          npc.head = makeStack("as_exo5_helmet" + t5Skin);
+        } else {
+          const exfil = makeStack("as_exfil_helmet");
+          if (pickedHeadset) setHeadsetPart(exfil, pickedHeadset.id);
+          npc.head = exfil;
+        }
+      } else if (headTier === TIER_PURPLE) {
+        npc.head = makeStack("as_rsh4_helmet" + t4Skin);
+      } else if (headTier === TIER_BLUE) {
+        const pasgt = makeStack("as_pasgt_helmet");
+        if (pickedHeadset) setHeadsetPart(pasgt, pickedHeadset.id);
+        npc.head = pasgt;
+      } else if (pickedHeadset) {
+        npc.head = pickedHeadset;
+      }
+    }
+
+    // --- C. Chest Rig (ONLY if chest isn't already an armored rig!) ---
+    if (!hasChestStorage(npc.chest)) {
+      const equipRig = rigTier >= TIER_GREEN || rng.nextFloat() < 0.65;
+      if (equipRig) {
+        if (highTierPaired && armorTier === TIER_PURPLE && rng.nextFloat() < 0.65) {
+          npc.rig = makeStack("as_cr16_riot_rig" + t4Skin);
+        } else if (highTierPaired && armorTier === TIER_GOLD && rng.nextFloat() < 0.65) {
+          npc.rig = makeStack("as_cr22_exo_rig" + t5Skin);
+        } else {
+          npc.rig = makeStack(pick(EXT_RIGS[rigTier], rng));
+        }
+      }
+    }
+
+    // --- D. Backpack (PlayStyle-driven: Rats love big loot packs!) ---
+    const equipPack = styleKey === "RAT" || packTier >= TIER_GREEN || rng.nextFloat() < 0.70;
+    if (equipPack) {
+      if (styleKey === "RAT" && packTier < TIER_BLUE && rng.nextFloat() < 0.65) {
+        packTier = TIER_BLUE;
+      }
+      npc.pack = makeStack(pick(EXT_PACKS[packTier], rng));
+    }
+
+    npc.extSample = { armorTier, headsetTier, rigTier, packTier, highTierPaired };
+  }
+
+  // Exact AiLoadoutEngine.enforceHardwareInvariants
+  function enforceHardwareInvariants(npc) {
+    if (hasChestStorage(npc.chest)) {
+      npc.rig = null;
+    }
+    if (npc.head) {
+      const def = ITEMS[npc.head.id];
+      if (def && !def.isHeadset && (!def.refitSlots || !def.refitSlots.includes("HEADSET"))) {
+        delete npc.head.attachments.HEADSET;
+      }
+    }
+  }
+
+  // Exact AiPreset.spawn(count) + AiLoadoutEngine.equip(...)
+  function rollSquad(presetId, count, externalWeights, rng = createRng()) {
+    const preset = PRESET_MAP[presetId];
+    const results = [];
+    for (let i = 0; i < count; i++) {
+      const styleKey = pick(preset.stylePool, rng);
+      let memberTier = preset.tier;
+      let promoted = false;
+      if (preset.cohesion === "RANDOM_LOOSE" && count > 1 && i === 0 && rng.nextFloat() < 0.45) {
+        if (memberTier !== "T3_REGULAR") promoted = true;
+        memberTier = "T3_REGULAR";
+      }
+
+      const npc = {
+        index: i + 1,
+        isLeader: count > 1 && i === 0,
+        preset,
+        faction: FACTIONS[preset.faction],
+        tierKey: memberTier,
+        tier: TIERS[memberTier],
+        promoted,
+        styleKey,
+        style: PLAY_STYLES[styleKey],
+        cohesion: COHESIONS[preset.cohesion],
+        poolKind: "external",
+        poolTag: "外部通用池",
+        isCrossFaction: false,
+        asSubBucket: null,
+        extSample: null,
+        head: null,
+        chest: null,
+        legs: null,
+        feet: null,
+        rig: null,
+        pack: null
+      };
+
+      const curves = curveProfileFor(styleKey, memberTier);
+      const internalProb = internalPoolProbability(preset);
+
+      if (internalProb > 0 && rng.nextFloat() < internalProb) {
+        equipInternalPool(npc, preset, styleKey, rng);
+      } else {
+        equipExternalUniversalPool(npc, styleKey, curves, externalWeights, rng);
+      }
+
+      enforceHardwareInvariants(npc);
+      results.push(npc);
+    }
+    return results;
+  }
+
+  // =========================================================================
+  // 3. UI STATE & DOM REFERENCES
+  // =========================================================================
+
+  const state = {
+    presetId: "as_police",
+    rawWeights: [24, 30, 26, 15, 5],
+    session: {
+      total: 0,
+      internal: 0,
+      external: 0,
+      history: []
+    },
+    lastRoll: [],
+    statsOpen: false
+  };
+
+  function normalizedWeights() {
+    const sum = state.rawWeights.reduce((a, b) => a + b, 0);
+    if (sum <= 0) return [0.24, 0.30, 0.26, 0.15, 0.05];
+    return state.rawWeights.map(v => v / sum);
+  }
+
+  const dom = {
+    presetSelect: document.getElementById("presetSelect"),
+    quickPills: document.getElementById("quickPills"),
+    presetMeta: document.getElementById("presetMeta"),
+    cardsGrid: document.getElementById("cardsGrid"),
+    curveToggle: document.getElementById("curveToggle"),
+    curveBody: document.getElementById("curveBody"),
+    curveSummary: document.getElementById("curveSummary"),
+    curveSliders: document.getElementById("curveSliders"),
+    curveShiftPreview: document.getElementById("curveShiftPreview"),
+    statsPanel: document.getElementById("statsPanel"),
+    statsTitle: document.getElementById("statsTitle"),
+    statsGrid: document.getElementById("statsGrid"),
+    sessTotal: document.getElementById("sessTotal"),
+    sessIntLbl: document.getElementById("sessIntLbl"),
+    sessExtLbl: document.getElementById("sessExtLbl"),
+    sessIntBar: document.getElementById("sessIntBar"),
+    sessExtBar: document.getElementById("sessExtBar"),
+    historyList: document.getElementById("historyList"),
+    histCountLbl: document.getElementById("histCountLbl")
+  };
+
+  // =========================================================================
+  // 4. RENDERING HELPERS
+  // =========================================================================
+
+  function esc(str) {
+    return String(str).replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  function qualityClass(q) {
+    return q != null ? "q-" + QUALITY_META[q].key : "";
+  }
+
+  function qualityTextClass(q) {
+    return q != null ? "tc-" + QUALITY_META[q].key : "";
+  }
+
+  function renderIconHtml(itemId, fallbackText = "空") {
+    if (!itemId) {
+      return `<div class="icon-frame"><div class="icon-fallback">${esc(fallbackText)}</div></div>`;
+    }
+    const def = ITEMS[itemId];
+    if (def && def.vanilla) {
+      return `<div class="icon-frame"><div class="icon-fallback vanilla-leather">原版<br>皮革甲</div></div>`;
+    }
+    const src = ICON_BASE + itemId + ".png";
+    return `<div class="icon-frame"><img src="${esc(src)}" alt="${esc(def ? def.name : itemId)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="icon-fallback" style="display:none">${esc(itemId)}</div></div>`;
+  }
+
+  function renderHeadSlot(npc) {
+    const h = npc.head;
+    if (!h) {
+      return `
+        <div class="slot-row slot-empty">
+          ${renderIconHtml(null, "无头盔")}
+          <div class="slot-body">
+            <div class="slot-top-meta"><span class="slot-label">头部 HEAD</span></div>
+            <div class="item-name" style="color:var(--text-muted)">未佩戴头盔 / 耳机</div>
+            <div class="item-colorway">裸头 · 无额外听力加成</div>
+          </div>
+        </div>`;
+    }
+
+    const def = ITEMS[h.id];
+    const qCls = qualityClass(def.quality);
+    const subTags = [];
+
+    if (def.isHeadset) {
+      subTags.push(`<span class="sub-note note-bare-headset">裸戴主动耳机 · 无防弹盔保护</span>`);
+    } else {
+      if (h.attachments.HEADSET) {
+        const hs = ITEMS[h.attachments.HEADSET];
+        subTags.push(`
+          <div class="sub-attach">
+            <img src="${esc(ICON_BASE + hs.id + ".png")}" alt="">
+            <span>挂载耳机：<strong class="${qualityTextClass(hs.quality)}">${esc(hs.name)}</strong> <span style="color:var(--text-secondary)">(${esc(hs.color)})</span></span>
+          </div>`);
+      } else if (def.refitSlots && def.refitSlots.includes("HEADSET")) {
+        subTags.push(`<div class="sub-attach" style="color:var(--text-muted)">导轨耳机槽：未挂载</div>`);
+      }
+
+      if (def.hearing && Math.abs(def.hearing - 1.0) > 0.005) {
+        const pct = Math.round((def.hearing - 1.0) * 100);
+        if (pct < 0) {
+          subTags.push(`<span class="sub-note note-hearing-neg">AS-RSH4 封闭盔 · 听力 ${pct}%（不可挂耳机）</span>`);
+        } else {
+          subTags.push(`<span class="sub-note note-hearing-pos">AS-EXO5 有源声学阵列 · 听力 +${pct}%（内置）</span>`);
+        }
+      }
+    }
+
+    return `
+      <div class="slot-row ${qCls}">
+        ${renderIconHtml(h.id)}
+        <div class="slot-body">
+          <div class="slot-top-meta">
+            <span class="slot-label">${def.isHeadset ? "头部 HEAD · 裸戴耳机" : "头部 HEAD"}</span>
+            <span class="item-id-hint">${esc(QUALITY_META[def.quality].short)}</span>
+          </div>
+          <div class="item-name">${esc(def.name)}</div>
+          <div class="item-colorway"><span>配色：${esc(def.color)}</span></div>
+          ${subTags.length ? `<div class="sub-tags">${subTags.join("")}</div>` : ""}
+        </div>
+      </div>`;
+  }
+
+  function renderChestSlot(npc) {
+    const c = npc.chest;
+    if (!c) {
+      return `
+        <div class="slot-row slot-empty">
+          ${renderIconHtml(null, "无护甲")}
+          <div class="slot-body">
+            <div class="slot-top-meta"><span class="slot-label">胸甲 CHEST</span></div>
+            <div class="item-name" style="color:var(--text-muted)">无防弹衣（裸甲）</div>
+            <div class="item-colorway">躯干无防弹插板防护</div>
+          </div>
+        </div>`;
+    }
+
+    const def = ITEMS[c.id];
+    const qCls = qualityClass(def.quality);
+    const subTags = [];
+
+    if (c.attachments.FRONT || c.attachments.BACK) {
+      const fPlate = ITEMS[c.attachments.FRONT];
+      const bPlate = ITEMS[c.attachments.BACK];
+      if (fPlate && bPlate && fPlate.id === bPlate.id) {
+        subTags.push(`
+          <div class="sub-attach">
+            <img src="${esc(ICON_BASE + fPlate.id + ".png")}" alt="">
+            <span>前后插板：<strong class="${qualityTextClass(fPlate.quality)}">${esc(fPlate.shortName)}</strong> <span style="color:var(--text-muted)">×2</span></span>
+          </div>`);
+      } else {
+        if (fPlate) subTags.push(`<div class="sub-attach"><img src="${esc(ICON_BASE + fPlate.id + ".png")}" alt=""><span>前插板：<strong class="${qualityTextClass(fPlate.quality)}">${esc(fPlate.shortName)}</strong></span></div>`);
+        if (bPlate) subTags.push(`<div class="sub-attach"><img src="${esc(ICON_BASE + bPlate.id + ".png")}" alt=""><span>后插板：<strong class="${qualityTextClass(bPlate.quality)}">${esc(bPlate.shortName)}</strong></span></div>`);
+      }
+    }
+
+    if (def.hasStorage) {
+      subTags.push(`<span class="sub-note note-rig-armor">内置${def.cells}格弹挂 · 接管胸挂位</span>`);
+    }
+
+    const capBadge = def.hasStorage ? `<span class="cap-pill cap-mid">${def.cells}格弹挂</span>` : `<span class="item-id-hint">${esc(QUALITY_META[def.quality].short)}</span>`;
+
+    return `
+      <div class="slot-row ${qCls}">
+        ${renderIconHtml(c.id)}
+        <div class="slot-body">
+          <div class="slot-top-meta">
+            <span class="slot-label">${def.hasStorage ? "胸甲 CHEST · 弹挂甲" : "胸甲 CHEST"}</span>
+            ${capBadge}
+          </div>
+          <div class="item-name">${esc(def.name)}</div>
+          <div class="item-colorway"><span>配色：${esc(def.color)}</span></div>
+          ${subTags.length ? `<div class="sub-tags">${subTags.join("")}</div>` : ""}
+        </div>
+      </div>`;
+  }
+
+  function renderSimpleArmorSlot(stack, label, emptyName) {
+    if (!stack) {
+      return `
+        <div class="slot-row slot-empty">
+          ${renderIconHtml(null, "无")}
+          <div class="slot-body">
+            <div class="slot-top-meta"><span class="slot-label">${esc(label)}</span></div>
+            <div class="item-name" style="color:var(--text-muted)">${esc(emptyName)}</div>
+          </div>
+        </div>`;
+    }
+    const def = ITEMS[stack.id];
+    return `
+      <div class="slot-row ${qualityClass(def.quality)}">
+        ${renderIconHtml(stack.id)}
+        <div class="slot-body">
+          <div class="slot-top-meta">
+            <span class="slot-label">${esc(label)}</span>
+            <span class="item-id-hint">${esc(QUALITY_META[def.quality].short)}</span>
+          </div>
+          <div class="item-name">${esc(def.name)}</div>
+          <div class="item-colorway"><span>配色：${esc(def.color)}</span></div>
+        </div>
+      </div>`;
+  }
+
+  function renderRigSlot(npc) {
+    if (hasChestStorage(npc.chest)) {
+      const chestDef = ITEMS[npc.chest.id];
+      return `
+        <div class="slot-row slot-mutex">
+          <div class="icon-frame"><div class="icon-fallback mutex-lock">互斥<br>接管</div></div>
+          <div class="slot-body">
+            <div class="slot-top-meta">
+              <span class="slot-label">独立胸挂 RIG</span>
+              <span class="cap-pill" style="color:var(--accent-cyan);border-color:rgba(110,196,223,0.4)">硬件互斥</span>
+            </div>
+            <div class="item-name" style="color:var(--accent-cyan)">由弹挂甲接管</div>
+            <div class="item-colorway">${esc(chestDef.name)} 已自带 ${chestDef.cells} 格弹挂，禁止叠穿胸挂</div>
+          </div>
+        </div>`;
+    }
+
+    const r = npc.rig;
+    if (!r) {
+      return `
+        <div class="slot-row slot-empty">
+          ${renderIconHtml(null, "无胸挂")}
+          <div class="slot-body">
+            <div class="slot-top-meta"><span class="slot-label">独立胸挂 RIG</span></div>
+            <div class="item-name" style="color:var(--text-muted)">未佩戴胸挂</div>
+          </div>
+        </div>`;
+    }
+
+    const def = ITEMS[r.id];
+    const capCls = def.cells >= 20 ? "cap-big" : def.cells >= 16 ? "cap-med" : "";
+    return `
+      <div class="slot-row ${qualityClass(def.quality)}">
+        ${renderIconHtml(r.id)}
+        <div class="slot-body">
+          <div class="slot-top-meta">
+            <span class="slot-label">独立胸挂 RIG</span>
+            <span class="cap-pill ${capCls}">${def.cells}格</span>
+          </div>
+          <div class="item-name">${esc(def.name)}</div>
+          <div class="item-colorway"><span>配色：${esc(def.color)}</span></div>
+        </div>
+      </div>`;
+  }
+
+  function renderPackSlot(npc) {
+    const p = npc.pack;
+    if (!p) {
+      return `
+        <div class="slot-row slot-empty">
+          ${renderIconHtml(null, "无背包")}
+          <div class="slot-body">
+            <div class="slot-top-meta"><span class="slot-label">背包 BACKPACK</span></div>
+            <div class="item-name" style="color:var(--text-muted)">未背负背包</div>
+          </div>
+        </div>`;
+    }
+
+    const def = ITEMS[p.id];
+    const capCls = def.cells >= 48 ? "cap-big" : def.cells >= 36 ? "cap-med" : def.cells >= 24 ? "cap-mid" : "";
+    return `
+      <div class="slot-row ${qualityClass(def.quality)}">
+        ${renderIconHtml(p.id)}
+        <div class="slot-body">
+          <div class="slot-top-meta">
+            <span class="slot-label">背包 BACKPACK</span>
+            <span class="cap-pill ${capCls}">${def.cells}格</span>
+          </div>
+          <div class="item-name">${esc(def.name)}</div>
+          <div class="item-colorway"><span>配色：${esc(def.color)}</span></div>
+        </div>
+      </div>`;
+  }
+
+  function renderCombatantCard(npc) {
+    const rigCells = hasChestStorage(npc.chest) ? ITEMS[npc.chest.id].cells : (npc.rig ? ITEMS[npc.rig.id].cells : 0);
+    const packCells = npc.pack ? ITEMS[npc.pack.id].cells : 0;
+    const totalCells = rigCells + packCells;
+
+    const poolStripCls = npc.poolKind === "external"
+      ? "pool-external"
+      : (npc.isCrossFaction ? "pool-internal-cross" : "pool-internal");
+
+    let extDetailHtml = "";
+    if (npc.extSample) {
+      const s = npc.extSample;
+      const dot = (lbl, t) => `<span class="ext-chip">${lbl}:<strong class="${qualityTextClass(t)}">${QUALITY_META[t].short}</strong></span>`;
+      extDetailHtml = `<span class="ext-sample-dots">${dot("甲", s.armorTier)}${dot("耳", s.headsetTier)}${dot("挂", s.rigTier)}${dot("包", s.packTier)}</span>`;
+    }
+
+    const memberTag = npc.isLeader ? `#${npc.index} 队长` : `#${npc.index}`;
+    const tierTitle = npc.promoted ? `野队队长加成：由 ${TIERS[npc.preset.tier].badge} 提升至 ${npc.tier.badge}` : `强度等级 ${npc.tier.badge} · HP ${npc.tier.hp}`;
+
+    return `
+      <article class="combatant-card">
+        <div class="card-head">
+          <div class="card-title-row">
+            <div class="card-title-left">
+              <span class="member-idx">${esc(memberTag)}</span>
+              <span class="card-title">${esc(npc.preset.zhTitle)}</span>
+            </div>
+            <span class="tier-badge ${npc.promoted ? "promoted" : ""}" title="${esc(tierTitle)}">
+              ${esc(npc.tier.badge)}${npc.promoted ? " &#9650;" : ""}
+            </span>
+          </div>
+          <div class="card-badges-row">
+            <span class="badge" style="background:${npc.faction.color}22;color:${npc.faction.color};border-color:${npc.faction.color}55">${esc(npc.faction.zh)}</span>
+            <span class="badge ${npc.style.css}">${esc(npc.style.zh)}</span>
+            <span class="badge badge-cohesion">${esc(npc.cohesion.zh)}</span>
+          </div>
+        </div>
+
+        <div class="pool-strip ${poolStripCls}">
+          <span>${esc(npc.poolTag)}</span>
+          ${extDetailHtml}
+        </div>
+
+        <div class="slots-list">
+          ${renderHeadSlot(npc)}
+          ${renderChestSlot(npc)}
+          ${renderSimpleArmorSlot(npc.legs, "腿部 LEGS", "未穿战术护腿")}
+          ${renderSimpleArmorSlot(npc.feet, "足部 FEET", "未穿战术战靴")}
+          ${renderRigSlot(npc)}
+          ${renderPackSlot(npc)}
+        </div>
+
+        <div class="card-foot">
+          <span>携行总容量 <strong style="color:var(--text-primary)">${totalCells}格</strong> (弹挂${rigCells} + 背包${packCells})</span>
+          <span class="foot-ok">硬件互斥 &#10003;</span>
+        </div>
+      </article>`;
+  }
+
+  // =========================================================================
+  // 5. PRESET CONTROLS, CURVE EDITOR, SESSION STATS, MONTE CARLO
+  // =========================================================================
+
+  function initPresetControls() {
+    const gFaction = document.createElement("optgroup");
+    gFaction.label = "战区阵营 (9)";
+    const gPlayer = document.createElement("optgroup");
+    gPlayer.label = "AI 玩家 (6)";
+
+    for (const p of PRESETS) {
+      const opt = document.createElement("option");
+      opt.value = p.id;
+      const intPct = Math.round(internalPoolProbability(p) * 100);
+      opt.textContent = `${p.zhTitle} [${TIERS[p.tier].badge} · 内${intPct}%/外${100 - intPct}%]`;
+      (p.group === "faction" ? gFaction : gPlayer).appendChild(opt);
+    }
+
+    dom.presetSelect.appendChild(gFaction);
+    dom.presetSelect.appendChild(gPlayer);
+    dom.presetSelect.value = state.presetId;
+
+    dom.quickPills.innerHTML = QUICK_PICK_IDS.map(id => {
+      const p = PRESET_MAP[id];
+      const f = FACTIONS[p.faction];
+      return `<button type="button" class="pill-btn ${id === state.presetId ? "active" : ""}" data-preset="${id}">
+        <span class="pill-dot" style="background:${f.color}"></span>${esc(p.zhTitle)}
+      </button>`;
+    }).join("");
+
+    dom.presetSelect.addEventListener("change", () => selectPreset(dom.presetSelect.value));
+    dom.quickPills.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-preset]");
+      if (btn) selectPreset(btn.dataset.preset);
+    });
+  }
+
+  function selectPreset(id) {
+    if (!PRESET_MAP[id]) return;
+    state.presetId = id;
+    dom.presetSelect.value = id;
+    for (const btn of dom.quickPills.querySelectorAll("[data-preset]")) {
+      btn.classList.toggle("active", btn.dataset.preset === id);
+    }
+    renderPresetMeta();
+    renderCurveShiftPreview();
+    if (state.statsOpen) runMonteCarlo(1000);
+  }
+
+  function renderPresetMeta() {
+    const p = PRESET_MAP[state.presetId];
+    const f = FACTIONS[p.faction];
+    const t = TIERS[p.tier];
+    const c = COHESIONS[p.cohesion];
+    const intPct = Math.round(internalPoolProbability(p) * 100);
+    const stylesStr = p.stylePool.map(k => PLAY_STYLES[k].zh).join(" / ");
+
+    dom.presetMeta.innerHTML = `
+      <span class="meta-item">阵营 <strong style="color:${f.color}">${esc(f.zh)}</strong></span>
+      <span class="meta-item">基础强度 <strong class="meta-mono">${esc(t.badge)} (HP ${t.hp})</strong></span>
+      <span class="meta-item">编制 <strong>${esc(c.zh)} (默认 ${p.defaultCount} 人)</strong></span>
+      <span class="meta-item">双池配比 <strong class="meta-mono" style="color:${intPct > 0 ? "var(--accent-amber)" : "var(--accent-cyan)"}">内部 ${intPct}% / 外部 ${100 - intPct}%</strong></span>
+      <span class="meta-item">行为池 <strong>${esc(stylesStr)}</strong></span>
+    `;
+  }
+
+  function initCurveEditor() {
+    dom.curveSliders.innerHTML = QUALITY_META.map((q, idx) => `
+      <div class="slider-card">
+        <div class="slider-head">
+          <span style="color:${q.color}">${q.short} · ${q.zh}</span>
+          <span class="meta-mono" id="curveVal${idx}" style="color:${q.color}">0%</span>
+        </div>
+        <input type="range" min="1" max="80" step="1" value="${state.rawWeights[idx]}" data-curve-idx="${idx}">
+      </div>
+    `).join("");
+
+    dom.curveSliders.addEventListener("input", (e) => {
+      const idx = Number(e.target.dataset.curveIdx);
+      if (Number.isInteger(idx)) {
+        state.rawWeights[idx] = Number(e.target.value);
+        updateCurveDisplay();
+      }
+    });
+
+    dom.curveToggle.addEventListener("click", () => {
+      const isOpen = dom.curveBody.classList.toggle("open");
+      dom.curveToggle.querySelector("strong").innerHTML = (isOpen ? "&#9662;" : "&#9656;") + " 地图外部池曲线预览（可选）";
+    });
+
+    dom.curveBody.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-curve]");
+      if (!btn) return;
+      const tpl = CURVE_TEMPLATES[btn.dataset.curve];
+      if (!tpl) return;
+      state.rawWeights = tpl.map(v => Math.round(v * 100));
+      dom.curveSliders.querySelectorAll("input[type='range']").forEach((inp, i) => {
+        inp.value = state.rawWeights[i];
+      });
+      updateCurveDisplay();
+    });
+
+    updateCurveDisplay();
+  }
+
+  function updateCurveDisplay() {
+    const w = normalizedWeights();
+    w.forEach((v, i) => {
+      const el = document.getElementById("curveVal" + i);
+      if (el) el.textContent = (v * 100).toFixed(1) + "%";
+    });
+    dom.curveSummary.innerHTML = w.map((v, i) => {
+      const q = QUALITY_META[i];
+      return `<span class="curve-chip" style="color:${q.color};background:${q.bar}22;border-color:${q.bar}55">${q.short}${(v * 100).toFixed(0)}%</span>`;
+    }).join("");
+    renderCurveShiftPreview();
+  }
+
+  function renderCurveShiftPreview() {
+    const p = PRESET_MAP[state.presetId];
+    const w = normalizedWeights();
+    const primaryStyle = p.stylePool[0];
+    const curves = curveProfileFor(primaryStyle, p.tier);
+
+    const previews = [
+      { title: `${p.zhTitle} (${PLAY_STYLES[primaryStyle].zh}) · 外部胸甲曲线`, shift: curves.armorShift },
+      { title: `${p.zhTitle} (${PLAY_STYLES[primaryStyle].zh}) · 外部耳机曲线`, shift: curves.headsetShift },
+      { title: `${p.zhTitle} (${PLAY_STYLES[primaryStyle].zh}) · 外部背包曲线`, shift: curves.packShift }
+    ];
+
+    dom.curveShiftPreview.innerHTML = previews.map(pr => {
+      const sw = shiftedWeights(w, pr.shift);
+      const segs = sw.map((v, i) => `<div class="seg-${QUALITY_META[i].key}" style="width:${(v * 100).toFixed(2)}%" title="${QUALITY_META[i].zh} ${(v * 100).toFixed(1)}%"></div>`).join("");
+      const txt = sw.map((v, i) => `<span class="${qualityTextClass(i)}">${QUALITY_META[i].short}${(v * 100).toFixed(0)}%</span>`).join(" ");
+      return `
+        <div class="shift-mini-box">
+          <div class="shift-mini-title">
+            <span>${esc(pr.title)}</span>
+            <span class="meta-mono">shift ${pr.shift >= 0 ? "+" : ""}${pr.shift.toFixed(2)}</span>
+          </div>
+          <div class="stacked-bar">${segs}</div>
+          <div class="meta-mono" style="margin-top:4px;display:flex;justify-content:space-between">${txt}</div>
+        </div>`;
+    }).join("");
+  }
+
+  function updateSessionUI() {
+    const s = state.session;
+    dom.sessTotal.textContent = String(s.total);
+    const intPct = s.total > 0 ? (s.internal / s.total * 100) : 0;
+    const extPct = s.total > 0 ? (s.external / s.total * 100) : 0;
+    dom.sessIntLbl.textContent = `内部 ${intPct.toFixed(1)}% (${s.internal})`;
+    dom.sessExtLbl.textContent = `外部 ${extPct.toFixed(1)}% (${s.external})`;
+    dom.sessIntBar.style.width = (s.total > 0 ? intPct : 50).toFixed(2) + "%";
+    dom.sessExtBar.style.width = (s.total > 0 ? extPct : 50).toFixed(2) + "%";
+
+    dom.histCountLbl.textContent = `${s.history.length} 条记录（展示最近 30 条）`;
+    dom.historyList.innerHTML = s.history.slice(0, 30).map(item => `
+      <span class="hist-chip ${item.poolKind === "internal" ? "h-int" : "h-ext"}">
+        <strong style="color:var(--text-primary)">${esc(item.title)}</strong>
+        <span>${esc(item.style)}</span>
+        <span style="color:${item.poolKind === "internal" ? "var(--accent-amber)" : "var(--accent-cyan)"}">${esc(item.tagShort)}</span>
+        <span>甲:${esc(item.chestShort)} 包:${esc(item.packShort)}</span>
+      </span>
+    `).join("");
+  }
+
+  function performRoll(count) {
+    const squad = rollSquad(state.presetId, count, normalizedWeights());
+    state.lastRoll = squad;
+
+    dom.cardsGrid.className = "cards-grid cols-" + count;
+    dom.cardsGrid.innerHTML = squad.map(renderCombatantCard).join("");
+
+    for (const npc of squad) {
+      state.session.total++;
+      if (npc.poolKind === "internal") state.session.internal++;
+      else state.session.external++;
+
+      const chestShort = npc.chest ? QUALITY_META[ITEMS[npc.chest.id].quality].short : "无";
+      const packShort = npc.pack ? `${ITEMS[npc.pack.id].cells}格` : "无";
+      state.session.history.unshift({
+        title: npc.preset.zhTitle,
+        style: npc.style.zh,
+        poolKind: npc.poolKind,
+        tagShort: npc.poolTag.replace("内部阵营池 · ", "内·").replace("外部通用池", "外·通用"),
+        chestShort,
+        packShort
+      });
+    }
+    if (state.session.history.length > 100) state.session.history.length = 100;
+    updateSessionUI();
+  }
+
+  // =========================================================================
+  // 6. MONTE CARLO DISTRIBUTION ANALYZER (N=1,000 / N=10,000)
+  // =========================================================================
+
+  function renderBarRow(name, count, total, color, extra = "") {
+    const pct = total > 0 ? (count / total * 100) : 0;
+    return `
+      <div class="bar-row">
+        <span class="bar-name" title="${esc(name)}">${esc(name)}</span>
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, pct).toFixed(2)}%;background:${color}"></div></div>
+        <span class="bar-val">${pct.toFixed(1)}%${extra ? " " + extra : ""}</span>
+      </div>`;
+  }
+
+  function runMonteCarlo(trials = 1000) {
+    const preset = PRESET_MAP[state.presetId];
+    const w = normalizedWeights();
+    const rng = createRng();
+
+    let nInternal = 0, nExternal = 0;
+    const asBuckets = { cross: 0, mix_light: 0, mix_multi: 0, t4: 0, t3: 0, t5: 0 };
+    const chestQ = { none: 0, 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 };
+    const packQ  = { none: 0, 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 };
+    const styles = { HUNTER: 0, TACTICAL: 0, RAT: 0, PANIC: 0 };
+    const headStats = { none: 0, bareHeadset: 0, helmetWithHs: 0, rsh4: 0, exo5: 0, helmetOnly: 0 };
+    let totalCellsSum = 0;
+    let pack24Plus = 0;
+    let ar12Count = 0;
+    let invariantViolations = 0;
+
+    for (let t = 0; t < trials; t++) {
+      const npc = rollSquad(state.presetId, 1, w, rng)[0];
+      if (npc.poolKind === "internal") nInternal++;
+      else nExternal++;
+
+      if (npc.asSubBucket && asBuckets[npc.asSubBucket] !== undefined) {
+        asBuckets[npc.asSubBucket]++;
+      }
+
+      styles[npc.styleKey]++;
+
+      if (!npc.chest) chestQ.none++;
+      else chestQ[ITEMS[npc.chest.id].quality]++;
+
+      if (!npc.pack) packQ.none++;
+      else {
+        const pd = ITEMS[npc.pack.id];
+        packQ[pd.quality]++;
+        if (pd.cells >= 24) pack24Plus++;
+      }
+
+      if (hasChestStorage(npc.chest)) {
+        ar12Count++;
+        if (npc.rig) invariantViolations++;
+      }
+
+      if (!npc.head) {
+        headStats.none++;
+      } else {
+        const hd = ITEMS[npc.head.id];
+        if (hd.isHeadset) headStats.bareHeadset++;
+        else if (hd.id.startsWith("as_rsh4_helmet")) headStats.rsh4++;
+        else if (hd.id.startsWith("as_exo5_helmet")) headStats.exo5++;
+        else if (npc.head.attachments.HEADSET) headStats.helmetWithHs++;
+        else headStats.helmetOnly++;
+        if (!hd.isHeadset && (!hd.refitSlots || !hd.refitSlots.includes("HEADSET")) && npc.head.attachments.HEADSET) {
+          invariantViolations++;
+        }
+      }
+
+      const rigC = hasChestStorage(npc.chest) ? ITEMS[npc.chest.id].cells : (npc.rig ? ITEMS[npc.rig.id].cells : 0);
+      const packC = npc.pack ? ITEMS[npc.pack.id].cells : 0;
+      totalCellsSum += rigC + packC;
+    }
+
+    const expectedInt = Math.round(internalPoolProbability(preset) * 100);
+    dom.statsTitle.textContent = `${preset.zhTitle} · ${trials.toLocaleString()} 次抽样分布统计`;
+
+    const cards = [];
+
+    // Card 1: Top-Level Pool Split
+    cards.push(`
+      <div class="stat-card">
+        <h3><span>双池分布 (理论 ${expectedInt}% / ${100 - expectedInt}%)</span><span class="meta-mono">N=${trials}</span></h3>
+        ${renderBarRow("内部阵营池", nInternal, trials, "#e6c86e")}
+        ${renderBarRow("外部通用池", nExternal, trials, "#6ec4df")}
+        <div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--border-subtle);font-size:11.5px;color:var(--text-secondary);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px">
+          <span>平均总容量：<strong class="meta-mono" style="color:var(--text-primary)">${(totalCellsSum / trials).toFixed(1)} 格</strong></span>
+          <span>24格+大包率：<strong class="meta-mono" style="color:var(--accent-amber)">${(pack24Plus / trials * 100).toFixed(1)}%</strong></span>
+          <span>弹挂甲互斥冲突：<strong class="meta-mono" style="color:${invariantViolations === 0 ? "#89b86c" : "#e65c5c"}">${invariantViolations}</strong></span>
+        </div>
+      </div>`);
+
+    // Card 2: AS Police Internal Sub-Buckets (when as_police selected)
+    if (preset.id === "as_police") {
+      const pureInt = nInternal - asBuckets.cross;
+      const mixTotal = asBuckets.mix_light + asBuckets.mix_multi;
+      cards.push(`
+        <div class="stat-card">
+          <h3><span>AS 警务内部池子桶</span><span class="meta-mono">内部样本=${nInternal}</span></h3>
+          ${renderBarRow("混搭总计 (纯内目标60%)", mixTotal, pureInt || 1, "#7fb6f5")}
+          ${renderBarRow("  ├ 仅混包/弹挂甲 (~30%)", asBuckets.mix_light, pureInt || 1, "#5c9ae0")}
+          ${renderBarRow("  └ 多件跨级混搭 (~30%)", asBuckets.mix_multi, pureInt || 1, "#4a7eb8")}
+          ${renderBarRow("紫四套成套 (纯内目标25%)", asBuckets.t4, pureInt || 1, "#c49af3")}
+          ${renderBarRow("金五套稀有 (纯内目标10%)", asBuckets.t5, pureInt || 1, "#ffcf62")}
+          ${renderBarRow("蓝三套成套 (纯内目标5%)", asBuckets.t3, pureInt || 1, "#6ec4df")}
+          ${renderBarRow("跨阵营乱入 (占内部~4%)", asBuckets.cross, nInternal || 1, "#e08d58")}
+        </div>`);
+    }
+
+    // Card 3: Chest Armor Tier Breakdown
+    cards.push(`
+      <div class="stat-card">
+        <h3><span>胸甲品质分布 (防弹衣/弹挂甲)</span><span class="meta-mono">AR12占 ${(ar12Count / trials * 100).toFixed(1)}%</span></h3>
+        ${renderBarRow("无甲 (裸胸)", chestQ.none, trials, "#3b4757")}
+        ${renderBarRow("白色 · 原版皮革甲", chestQ[0], trials, "#a6aaa9")}
+        ${renderBarRow("蓝色 · AS-AR12 弹挂甲", chestQ[2], trials, "#688bb4")}
+        ${renderBarRow("紫色 · AS-RBAV 防暴甲", chestQ[3], trials, "#906dad")}
+        ${renderBarRow("金色 · EXO5 / IOTV 重甲", chestQ[4], trials, "#d4ab48")}
+      </div>`);
+
+    // Card 4: Backpack Tier & Size Breakdown
+    cards.push(`
+      <div class="stat-card">
+        <h3><span>背包品质与容量分布</span><span class="meta-mono">≥24格: ${(pack24Plus / trials * 100).toFixed(1)}%</span></h3>
+        ${renderBarRow("无背包", packQ.none, trials, "#3b4757")}
+        ${renderBarRow("白 · 6格 (复古帆布包)", packQ[0], trials, "#a6aaa9")}
+        ${renderBarRow("绿 · 12格 (运动双肩包)", packQ[1], trials, "#759668")}
+        ${renderBarRow("蓝 · 24/28格 (警务/突击包)", packQ[2], trials, "#688bb4")}
+        ${renderBarRow("紫 · 36格 (防暴破门包)", packQ[3], trials, "#906dad")}
+        ${renderBarRow("金 · 48/68格 (外骨骼/精英包)", packQ[4], trials, "#d4ab48")}
+      </div>`);
+
+    // Card 5: Headgear & Acoustics + PlayStyle
+    cards.push(`
+      <div class="stat-card">
+        <h3><span>头部与声学形态分布</span><span class="meta-mono">行为风格</span></h3>
+        ${renderBarRow("无头盔/无耳机", headStats.none, trials, "#3b4757")}
+        ${renderBarRow("裸戴主动耳机", headStats.bareHeadset, trials, "#95d783")}
+        ${renderBarRow("头盔 + 挂载耳机", headStats.helmetWithHs, trials, "#7fb6f5")}
+        ${renderBarRow("AS-RSH4 封闭盔 (-10%听)", headStats.rsh4, trials, "#c49af3")}
+        ${renderBarRow("AS-EXO5 外骨骼盔 (+10%听)", headStats.exo5, trials, "#ffcf62")}
+        ${renderBarRow("仅头盔无耳机", headStats.helmetOnly, trials, "#657485")}
+      </div>`);
+
+    // Card 6: PlayStyle Breakdown
+    cards.push(`
+      <div class="stat-card">
+        <h3><span>AI 行为气质分布 (PlayStyle)</span><span class="meta-mono">抽样占比</span></h3>
+        ${renderBarRow("追声猛攻 (HUNTER)", styles.HUNTER, trials, "#e65c5c")}
+        ${renderBarRow("稳健推进 (TACTICAL)", styles.TACTICAL, trials, "#5ca6e6")}
+        ${renderBarRow("听声避战 (RAT)", styles.RAT, trials, "#d99b52")}
+        ${renderBarRow("慌乱散兵 (PANIC)", styles.PANIC, trials, "#9aa29a")}
+      </div>`);
+
+    dom.statsGrid.innerHTML = cards.join("");
+    state.statsOpen = true;
+    dom.statsPanel.classList.add("open");
+  }
+
+  // =========================================================================
+  // 7. EVENT WIRING & INITIAL BOOTSTRAP
+  // =========================================================================
+
+  document.querySelectorAll("[data-roll]").forEach(btn => {
+    btn.addEventListener("click", () => performRoll(Number(btn.dataset.roll)));
+  });
+
+  document.getElementById("btnMonteCarlo").addEventListener("click", () => runMonteCarlo(1000));
+  document.getElementById("btnRun1k").addEventListener("click", () => runMonteCarlo(1000));
+  document.getElementById("btnRun10k").addEventListener("click", () => runMonteCarlo(10000));
+  document.getElementById("btnCloseStats").addEventListener("click", () => {
+    state.statsOpen = false;
+    dom.statsPanel.classList.remove("open");
+  });
+
+  document.getElementById("btnResetSession").addEventListener("click", () => {
+    state.session = { total: 0, internal: 0, external: 0, history: [] };
+    updateSessionUI();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.tagName === "TEXTAREA")) return;
+    if (e.key === "1" || e.key === "2" || e.key === "3" || e.key === "4") {
+      performRoll(Number(e.key));
+    } else if (e.key === "s" || e.key === "S") {
+      runMonteCarlo(1000);
+    }
+  });
+
+  // Expose engine on window for automated CLI verification if desired
+  window.__DeepCombatSim = { PRESETS, ITEMS, CURVE_TEMPLATES, rollSquad, shiftedWeights, internalPoolProbability };
+
+  initPresetControls();
+  initCurveEditor();
+  renderPresetMeta();
+  // Initial demo roll: 3-person AS Police squad
+  performRoll(3);
+})();
+</script>
+</body>
+</html>

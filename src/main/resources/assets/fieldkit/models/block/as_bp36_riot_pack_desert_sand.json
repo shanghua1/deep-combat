@@ -1,0 +1,7 @@
+{
+  "textures": {
+    "0": "fieldkit:block/as_bp36_riot_pack_desert_sand",
+    "particle": "#0"
+  },
+  "parent": "fieldkit:block/as_bp36_riot_pack"
+}

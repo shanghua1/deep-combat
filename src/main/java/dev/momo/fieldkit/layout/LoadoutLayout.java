@@ -20,8 +20,10 @@ public final class LoadoutLayout {
         group(-48,42,SINGLE,SlotFrame.VANILLA), group(-30,42,SINGLE,SlotFrame.VANILLA));
     public static final SlotGroup CRAFT_RESULT = group(-39,72,SINGLE,SlotFrame.VANILLA);
     public static final List<SlotGroup> POCKETS = List.of(
-        group(195, 97, SINGLE, SlotFrame.POCKET), group(220, 97, TALL, SlotFrame.POCKET),
-        group(245, 97, TALL, SlotFrame.POCKET), group(270, 97, SINGLE, SlotFrame.POCKET));
+        group(182, 97, SINGLE, SlotFrame.POCKET), group(204, 97, TALL, SlotFrame.POCKET),
+        group(226, 97, TALL, SlotFrame.POCKET), group(248, 97, SINGLE, SlotFrame.POCKET));
+    /** Dedicated 1x1 operator Dog Tag slot placed at the far right of the Pockets row. */
+    public static final SlotGroup DOGTAG = group(274, 97, SINGLE, SlotFrame.OFFHAND);
     public static final int RIG_X = 207, RIG_Y = 18, BAG_X = 207, BAG_Y = 167;
     public static final List<SlotGroup> BASIC_RIG = List.of(
         group(0, 0, SINGLE, SlotFrame.VANILLA), group(30, 0, SINGLE, SlotFrame.VANILLA),

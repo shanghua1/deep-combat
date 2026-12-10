@@ -58,7 +58,12 @@ public final class GearItem extends BlockItem implements GearStorage {
             .mapToInt(cell -> group.top(cell) + group.pitch())).max().orElse(0);
     }
     public float wornModelScale() {
-        return family!=null && family.key().equals("as_medical_rig") ? 1.08F : 1F;
+        if (family == null) return 1F;
+        return switch (family.key()) {
+            case "as_medical_rig" -> 1.08F;
+            case "as_cr16_riot_rig", "as_cr22_exo_rig" -> 1.04F;
+            default -> 1F;
+        };
     }
     public int capacity() { return capacity; }
     public Footprint footprint() { return footprint; }

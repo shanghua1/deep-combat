@@ -1,0 +1,37 @@
+{
+  "type": "tacz:gun_smith_table_crafting",
+  "materials": [
+    {
+      "item": {
+        "item": "minecraft:iron_helmet"
+      },
+      "count": 1
+    },
+    {
+      "item": {
+        "item": "fieldkit:fx_supply_pack"
+      },
+      "count": 2
+    },
+    {
+      "item": {
+        "tag": "c:ingots/iron"
+      },
+      "count": 3
+    },
+    {
+      "item": {
+        "item": "minecraft:blue_dye"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "type": "custom",
+    "item": {
+      "id": "fieldkit:as_pasgt_helmet",
+      "count": 1
+    },
+    "group": "fieldkit:armor"
+  }
+}

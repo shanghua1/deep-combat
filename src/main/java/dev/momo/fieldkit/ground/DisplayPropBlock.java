@@ -87,6 +87,7 @@ public final class DisplayPropBlock extends BaseEntityBlock {
             case SMALL_MED -> SHAPE_SMALL_MED;
             case MEDKIT -> SHAPE_MEDKIT;
             case HEADSET -> SHAPE_HEADSET;
+            case DOGTAG -> Block.box(3, 0, 3, 13, 1.5, 13);
             case ARMOR -> {
                 ItemStack first = be.entries().get(0).stack();
                 if (first.getItem() instanceof TacticalArmor armor) {

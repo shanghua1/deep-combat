@@ -160,9 +160,51 @@ public record AcousticProfile(
         )
     );
 
+    /**
+     * Enclosed heavy riot helmet (AS-RSH4): blocks external headsets, applies -10% hearing attenuation
+     * and gentle high-frequency muffling through full-ear shell coverage.
+     */
+    public static final AcousticProfile HELMET_MUFFLED = new AcousticProfile(
+        "helmet_muffled", "重型防暴盔 (-10% 听力衰减)",
+        27.0f, 23.4f, 76.0f, 0.28f,
+        0.90f, 0.85f, 0.92f,
+        0.88f, 0.88f, 0.08f,
+        0.84f, false,
+        List.of(
+            new Band(FilterType.LOW_SHELF,   120.0f,  +0.8f, 0.71f),
+            new Band(FilterType.PEAKING,     450.0f,  +0.5f, 1.00f),
+            new Band(FilterType.PEAKING,    1200.0f,  -0.6f, 1.00f),
+            new Band(FilterType.PEAKING,    2800.0f,  -1.8f, 1.10f),
+            new Band(FilterType.PEAKING,    4800.0f,  -2.6f, 1.15f),
+            new Band(FilterType.HIGH_SHELF, 6500.0f,  -3.5f, 0.71f)
+        )
+    );
+
+    /**
+     * Enclosed powered exoskeleton helmet (AS-EXO5): blocks external headsets, built-in active acoustic
+     * sensor array grants +10% hearing enhancement and moderate impulse blast attenuation.
+     */
+    public static final AcousticProfile HELMET_EXO_ACTIVE = new AcousticProfile(
+        "helmet_exo_active", "外骨骼传感阵列 (+10% 听力增强)",
+        33.0f, 28.6f, 80.0f, 0.23f,
+        1.10f, 0.82f, 0.94f,
+        0.65f, 0.76f, 0.20f,
+        0.95f, false,
+        List.of(
+            new Band(FilterType.LOW_SHELF,   100.0f,  -2.5f, 0.71f),
+            new Band(FilterType.PEAKING,     320.0f,  -0.8f, 1.00f),
+            new Band(FilterType.PEAKING,    1100.0f,  +0.6f, 1.00f),
+            new Band(FilterType.PEAKING,    3200.0f,  +1.8f, 1.20f),
+            new Band(FilterType.PEAKING,    5400.0f,  +1.0f, 1.25f),
+            new Band(FilterType.HIGH_SHELF, 9500.0f,  -1.2f, 0.71f)
+        )
+    );
+
     private static final Map<String, AcousticProfile> REGISTRY = new LinkedHashMap<>();
     static {
         register(NAKED);
+        register(HELMET_MUFFLED);
+        register(HELMET_EXO_ACTIVE);
         register(COMTAC_VIII);
         register(DELTA_OPEN);
         register(SORDIN_WARM);
@@ -193,10 +235,17 @@ public record AcousticProfile(
         return mounted.getItem() instanceof HeadsetItem attached ? attached : null;
     }
 
-    /** Returns the player's active acoustic profile (or NAKED if no headset is equipped). */
+    /** Returns the player's active acoustic profile (external headset -> built-in helmet acoustics -> NAKED). */
     public static AcousticProfile forPlayer(@Nullable Player player) {
         HeadsetItem headset = equippedHeadset(player);
-        return headset != null ? headset.profile() : NAKED;
+        if (headset != null) return headset.profile();
+        if (player != null && !player.isSpectator()) {
+            ItemStack head = player.getItemBySlot(EquipmentSlot.HEAD);
+            if (head.getItem() instanceof dev.momo.fieldkit.armor.TacticalArmor armor && armor.builtInAcoustics() != null) {
+                return armor.builtInAcoustics();
+            }
+        }
+        return NAKED;
     }
 
     /** Highest possible hearing range across all registered profiles (used for safe server broadcast caps). */

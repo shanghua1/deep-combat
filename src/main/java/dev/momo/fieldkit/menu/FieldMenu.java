@@ -42,6 +42,7 @@ public final class FieldMenu extends GearMenu {
     private record Hit(Slot slot, HitBox bounds) {}
     private final Map<Long, List<Hit>> hitBoxes = new HashMap<>();
     private final ItemStackHandler equipment;
+    private final ItemStackHandler dogTag;
     private final Map<GearItem, GearContents> stores = new HashMap<>();
     private final Player owner;
     private final Map<TacticalArmor, GearContents> vestStores = new HashMap<>();
@@ -49,6 +50,7 @@ public final class FieldMenu extends GearMenu {
         new TransientCraftingContainer(this, 2, 2);
     private final ResultContainer result = new ResultContainer();
     private final int craftingStart;
+    private final int dogTagSlotIndex;
     private static final Cell FIRST = new Cell(0, 0);
     private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     private static final ResourceLocation[] ICONS = {InventoryMenu.EMPTY_ARMOR_SLOT_HELMET, InventoryMenu.EMPTY_ARMOR_SLOT_CHESTPLATE,
@@ -86,6 +88,7 @@ public final class FieldMenu extends GearMenu {
         super(FieldKit.MENU.get(), id, inventory);
         owner = inventory.player;
         equipment = owner.level().isClientSide ? new ItemStackHandler(2) : owner.getData(FieldKit.EQUIPMENT);
+        dogTag = owner.level().isClientSide ? new ItemStackHandler(1) : owner.getData(FieldKit.DOGTAG);
         int i = 0;
         addInventorySlot(inventory, i++, LoadoutLayout.HOTBAR_GOLD_0, FIRST);
         addInventorySlot(inventory, i++, LoadoutLayout.HOTBAR_GOLD_1, FIRST);
@@ -145,7 +148,18 @@ public final class FieldMenu extends GearMenu {
         }
         var out = LoadoutLayout.CRAFT_RESULT;
         add(new ResultSlot(owner, crafting, result, 0, out.iconX(FIRST), out.iconY(FIRST)), out, FIRST);
+        dogTagSlotIndex = slots.size();
+        SlotGroup tagGroup = LoadoutLayout.DOGTAG.moved(0, Formats.RIG_RESERVE);
+        add(new SlotItemHandler(dogTag, 0, tagGroup.iconX(FIRST), tagGroup.iconY(FIRST)) {
+            @Override public boolean mayPlace(ItemStack stack) {
+                return stack.getItem() instanceof dev.momo.fieldkit.dogtag.DogTagItem;
+            }
+            @Override public int getMaxStackSize() { return 1; }
+            @Override public int getMaxStackSize(ItemStack stack) { return 1; }
+        }, tagGroup, FIRST);
     }
+
+    public int dogTagSlotIndex() { return dogTagSlotIndex; }
 
     @Override public void slotsChanged(Container changed) {
         if (changed != crafting || !(owner instanceof ServerPlayer player)) return;
@@ -237,12 +251,18 @@ public final class FieldMenu extends GearMenu {
         if (!source.isActive() || !source.hasItem() || !source.mayPickup(player) || windows().bound(source)) return ItemStack.EMPTY;
         ItemStack stack = source.getItem();
         ItemStack original = stack.copy();
-        if (index >= craftingStart) {
+        if (index >= craftingStart && index < dogTagSlotIndex) {
             if (!moveItemStackTo(stack, HOTBAR, PLAYER_END, false) && !moveItemStackTo(stack, STORAGE, craftingStart, false)) return ItemStack.EMPTY;
             if (source.container == result) source.onQuickCraft(stack, original);
             if (stack.isEmpty()) source.setByPlayer(ItemStack.EMPTY); else source.setChanged();
             source.onTake(player, stack);
             if (source.container == result && !stack.isEmpty()) player.drop(stack, false);
+            return original;
+        }
+        if (index == dogTagSlotIndex) {
+            if (!moveItemStackTo(stack, HOTBAR, PLAYER_END, false) && !moveItemStackTo(stack, STORAGE, craftingStart, false)) return ItemStack.EMPTY;
+            if (stack.isEmpty()) source.setByPlayer(ItemStack.EMPTY, original); else source.setChanged();
+            source.onTake(player, stack);
             return original;
         }
         boolean moved = false;

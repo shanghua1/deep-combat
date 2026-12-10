@@ -90,6 +90,10 @@ public final class TacticalNpcEntity extends PathfinderMob {
         SynchedEntityData.defineId(TacticalNpcEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> DATA_FACTION_ID =
         SynchedEntityData.defineId(TacticalNpcEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<String> DATA_RIG_ID =
+        SynchedEntityData.defineId(TacticalNpcEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<String> DATA_PACK_ID =
+        SynchedEntityData.defineId(TacticalNpcEntity.class, EntityDataSerializers.STRING);
 
     // --- Identity & Squad Configuration (persisted in NBT) ---
     private String presetId = "refugee";
@@ -101,6 +105,11 @@ public final class TacticalNpcEntity extends PathfinderMob {
     private String teamId = "";
     private UUID squadLeaderId = null;
     private ResourceLocation equippedGunId = null;
+    private ItemStack wornRig = ItemStack.EMPTY;
+    private ItemStack wornPack = ItemStack.EMPTY;
+    private String callsign = "";
+    private String dogTagFaction = "";
+    private int operatorLevel = 1;
 
     // --- Runtime Tactical State ---
     private State state = State.PATROL;
@@ -142,6 +151,8 @@ public final class TacticalNpcEntity extends PathfinderMob {
         super.defineSynchedData(builder);
         builder.define(DATA_DEBUG_LABEL, "");
         builder.define(DATA_FACTION_ID, AiFaction.REFUGEE.id);
+        builder.define(DATA_RIG_ID, "");
+        builder.define(DATA_PACK_ID, "");
     }
 
     @Override
@@ -176,6 +187,48 @@ public final class TacticalNpcEntity extends PathfinderMob {
 
     public void setSquadLeader(UUID leader) {
         this.squadLeaderId = leader;
+    }
+
+    public void setOperatorIdentity(String callsign, String dogTagFaction, int operatorLevel) {
+        this.callsign = callsign == null ? "" : callsign;
+        this.dogTagFaction = dogTagFaction == null ? "" : dogTagFaction;
+        this.operatorLevel = Math.max(1, operatorLevel);
+    }
+
+    public String callsign() { return callsign; }
+    public String dogTagFaction() { return dogTagFaction; }
+    public int operatorLevel() { return operatorLevel; }
+
+    public void setWornRig(ItemStack stack) {
+        this.wornRig = stack == null ? ItemStack.EMPTY : stack.copy();
+        String id = this.wornRig.isEmpty() ? ""
+            : net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(this.wornRig.getItem()).toString();
+        this.entityData.set(DATA_RIG_ID, id);
+    }
+
+    public void setWornPack(ItemStack stack) {
+        this.wornPack = stack == null ? ItemStack.EMPTY : stack.copy();
+        String id = this.wornPack.isEmpty() ? ""
+            : net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(this.wornPack.getItem()).toString();
+        this.entityData.set(DATA_PACK_ID, id);
+    }
+
+    public String wornRigId() { return this.entityData.get(DATA_RIG_ID); }
+    public String wornPackId() { return this.entityData.get(DATA_PACK_ID); }
+
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
+        super.dropCustomDeathLoot(level, source, recentlyHit);
+        if (!wornRig.isEmpty()) {
+            this.spawnAtLocation(wornRig.copy());
+            wornRig = ItemStack.EMPTY;
+            this.entityData.set(DATA_RIG_ID, "");
+        }
+        if (!wornPack.isEmpty()) {
+            this.spawnAtLocation(wornPack.copy());
+            wornPack = ItemStack.EMPTY;
+            this.entityData.set(DATA_PACK_ID, "");
+        }
     }
 
     public void setEquippedGunId(ResourceLocation gunId) {
@@ -232,6 +285,8 @@ public final class TacticalNpcEntity extends PathfinderMob {
         if (worn != null) {
             AcousticProfile p = worn.profile();
             gearMult = p.frontRange() >= 68.0f ? 1.95f : p.frontRange() >= 52.0f ? 1.55f : 1.25f;
+        } else if (head.getItem() instanceof dev.momo.fieldkit.armor.TacticalArmor armor) {
+            gearMult = armor.hearingMultiplier();
         }
         return tier.baseHearingMult * gearMult;
     }
@@ -894,6 +949,11 @@ public final class TacticalNpcEntity extends PathfinderMob {
             tag.putDouble("dc_home_z", homePos.z);
         }
         if (equippedGunId != null) tag.putString("dc_gun", equippedGunId.toString());
+        if (!wornRig.isEmpty()) tag.put("dc_rig", wornRig.save(this.registryAccess()));
+        if (!wornPack.isEmpty()) tag.put("dc_pack", wornPack.save(this.registryAccess()));
+        if (!callsign.isEmpty()) tag.putString("dc_callsign", callsign);
+        if (!dogTagFaction.isEmpty()) tag.putString("dc_tag_faction", dogTagFaction);
+        tag.putInt("dc_op_lv", operatorLevel);
         tag.putInt("dc_mag", magAmmo);
         tag.putInt("dc_heals", healCharges);
     }
@@ -916,6 +976,11 @@ public final class TacticalNpcEntity extends PathfinderMob {
             homePos = new Vec3(tag.getDouble("dc_home_x"), tag.getDouble("dc_home_y"), tag.getDouble("dc_home_z"));
         }
         if (tag.contains("dc_gun")) setEquippedGunId(ResourceLocation.tryParse(tag.getString("dc_gun")));
+        if (tag.contains("dc_rig")) setWornRig(ItemStack.parseOptional(this.registryAccess(), tag.getCompound("dc_rig")));
+        if (tag.contains("dc_pack")) setWornPack(ItemStack.parseOptional(this.registryAccess(), tag.getCompound("dc_pack")));
+        if (tag.contains("dc_callsign")) callsign = tag.getString("dc_callsign");
+        if (tag.contains("dc_tag_faction")) dogTagFaction = tag.getString("dc_tag_faction");
+        if (tag.contains("dc_op_lv")) operatorLevel = Math.max(1, tag.getInt("dc_op_lv"));
         if (tag.contains("dc_mag")) magAmmo = tag.getInt("dc_mag");
         if (tag.contains("dc_heals")) healCharges = tag.getInt("dc_heals");
         this.gunCacheEvaluated = false;

@@ -319,6 +319,7 @@ public final class CarryRules {
         if (item instanceof JunkBox.Item box) return box.defaultGrams();
         if (item instanceof SupplyItem supply) return supply.defaultGrams();
         if (item instanceof RationItem ration) return ration.defaultGrams();
+        if (item instanceof dev.momo.fieldkit.dogtag.DogTagItem) return 30;
         if (item instanceof WorkbenchBlock.Item) return 12_000;
         if (item instanceof ArmorItem armor) return vanillaArmorGrams(armor);
         if (item instanceof TieredItem tiered) return tieredToolGrams(tiered);

@@ -62,7 +62,7 @@ public abstract class MedicalHudMixin {
             countText = installed + "/" + max;
             countColor = alertRed ? 0xffff5555 : installed < max ? 0xffe6c86e : 0xffffffff;
             refitHint = Component.translatable("medical.fieldkit.hud_armor_refit");
-            iconName = BuiltInRegistries.ITEM.getKey(armor).getPath();
+            iconName = armor.modelKey();
         } else {
             return;
         }

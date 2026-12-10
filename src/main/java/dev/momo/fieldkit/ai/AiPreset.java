@@ -4,7 +4,6 @@ import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.resource.index.CommonGunIndex;
 import dev.momo.fieldkit.FieldKit;
-import dev.momo.fieldkit.armor.ArmorRefit;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -21,33 +20,34 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Ready-to-spawn tactical AI presets covering:
- *  - Zone factions (Refugees, Militia, FX Squad, Sager Armed, AS Elite, Boss Guard, Boss, Elite Boss)
+ *  - Zone factions (Refugees, Militia, FX Squad, Sager Armed, AS Police Tactical Squad, AS Elite, Boss Guard, Boss, Elite Boss)
  *  - Human-like AI Players (Solo Streamer, Solo Rat, Duo Friends, Matchmade Random Duo/Trio/Quad)
- * Note: ZERO hardcoded world spawn counts here; maps will configure spawn densities independently!
+ * Note: ZERO hardcoded world spawn counts here; maps configure spawn densities and {@link RaidMapProfile} independently!
  */
 public record AiPreset(
     String id,
     String zhTitle,
     AiFaction faction,
     AiTier tier,
-    List<AiPlayStyle> stylePool,     // random-queue squads sample mixed styles so teammates behave differently!
+    List<AiPlayStyle> stylePool,     // random-queue squads sample mixed styles so teammates behave & dress differently!
     TeamCohesion cohesion,
     int defaultCount,
     int weaponTier,                  // 1=pistol/smg, 2=rifle, 3=heavy rifle/marksman
-    int armorTier                    // 0=none, 1=light/bare headset, 2=gssh+lv3, 3=exfil+lv4/5, 4=exfil+comtac8+lv6
+    int armorTier                    // baseline threat hint (0..4)
 ) {
     private static final Map<String, AiPreset> REGISTRY = new LinkedHashMap<>();
 
     static {
         // --- Zone Factions ---
-        reg(new AiPreset("refugee",      "难民",         AiFaction.REFUGEE,     AiTier.T1_REFUGEE,    List.of(AiPlayStyle.PANIC, AiPlayStyle.RAT), TeamCohesion.SOLO, 1, 1, 0));
-        reg(new AiPreset("militia",      "自卫队",       AiFaction.MILITIA,     AiTier.T2_MILITIA,    List.of(AiPlayStyle.TACTICAL), TeamCohesion.RANDOM_LOOSE, 2, 1, 1));
-        reg(new AiPreset("fx_squad",     "FX 特勤小队",  AiFaction.FX_SQUAD,    AiTier.T3_REGULAR,    List.of(AiPlayStyle.TACTICAL), TeamCohesion.MILITARY_SQUAD, 3, 2, 2));
-        reg(new AiPreset("sager_squad",  "赛格武装小队", AiFaction.SAGER_ARMED, AiTier.T3_REGULAR,    List.of(AiPlayStyle.TACTICAL, AiPlayStyle.HUNTER), TeamCohesion.MILITARY_SQUAD, 3, 2, 2));
-        reg(new AiPreset("as_elite",     "AS 精英小队",  AiFaction.AS_DEFENSE,  AiTier.T4_ELITE,      List.of(AiPlayStyle.TACTICAL, AiPlayStyle.HUNTER), TeamCohesion.MILITARY_SQUAD, 3, 3, 4));
-        reg(new AiPreset("boss_guard",   "Boss 护卫",    AiFaction.BOSS,        AiTier.T5_BOSS_GUARD, List.of(AiPlayStyle.TACTICAL), TeamCohesion.MILITARY_SQUAD, 2, 3, 3));
-        reg(new AiPreset("boss",         "战区首领",     AiFaction.BOSS,        AiTier.T6_BOSS,       List.of(AiPlayStyle.HUNTER), TeamCohesion.MILITARY_SQUAD, 1, 3, 4));
-        reg(new AiPreset("elite_boss",   "精英首领",     AiFaction.BOSS,        AiTier.T6_ELITE_BOSS, List.of(AiPlayStyle.HUNTER), TeamCohesion.MILITARY_SQUAD, 1, 3, 4));
+        reg(new AiPreset("refugee",      "难民",           AiFaction.REFUGEE,     AiTier.T1_REFUGEE,    List.of(AiPlayStyle.PANIC, AiPlayStyle.RAT), TeamCohesion.SOLO, 1, 1, 0));
+        reg(new AiPreset("militia",      "自卫队",         AiFaction.MILITIA,     AiTier.T2_MILITIA,    List.of(AiPlayStyle.TACTICAL), TeamCohesion.RANDOM_LOOSE, 2, 1, 1));
+        reg(new AiPreset("fx_squad",     "FX 特勤小队",    AiFaction.FX_SQUAD,    AiTier.T3_REGULAR,    List.of(AiPlayStyle.TACTICAL), TeamCohesion.MILITARY_SQUAD, 3, 2, 2));
+        reg(new AiPreset("sager_squad",  "赛格武装小队",   AiFaction.SAGER_ARMED, AiTier.T3_REGULAR,    List.of(AiPlayStyle.TACTICAL, AiPlayStyle.HUNTER), TeamCohesion.MILITARY_SQUAD, 3, 2, 2));
+        reg(new AiPreset("as_police",    "AS 警务特勤小队", AiFaction.AS_DEFENSE,  AiTier.T3_REGULAR,    List.of(AiPlayStyle.TACTICAL, AiPlayStyle.HUNTER), TeamCohesion.MILITARY_SQUAD, 3, 2, 3));
+        reg(new AiPreset("as_elite",     "AS 精英小队",    AiFaction.AS_DEFENSE,  AiTier.T4_ELITE,      List.of(AiPlayStyle.TACTICAL, AiPlayStyle.HUNTER), TeamCohesion.MILITARY_SQUAD, 3, 3, 4));
+        reg(new AiPreset("boss_guard",   "Boss 护卫",      AiFaction.BOSS,        AiTier.T5_BOSS_GUARD, List.of(AiPlayStyle.TACTICAL), TeamCohesion.MILITARY_SQUAD, 2, 3, 3));
+        reg(new AiPreset("boss",         "战区首领",       AiFaction.BOSS,        AiTier.T6_BOSS,       List.of(AiPlayStyle.HUNTER), TeamCohesion.MILITARY_SQUAD, 1, 3, 4));
+        reg(new AiPreset("elite_boss",   "精英首领",       AiFaction.BOSS,        AiTier.T6_ELITE_BOSS, List.of(AiPlayStyle.HUNTER), TeamCohesion.MILITARY_SQUAD, 1, 3, 4));
 
         // --- Human-Like AI Players (Solo / Friends / Matchmade Randoms) ---
         reg(new AiPreset("player_streamer",    "独狼主播",   AiFaction.AI_PLAYER, AiTier.T4_ELITE,   List.of(AiPlayStyle.HUNTER), TeamCohesion.SOLO, 1, 3, 4));
@@ -63,8 +63,14 @@ public record AiPreset(
     public static AiPreset byId(String id) { return REGISTRY.get(id); }
     public static List<String> allIds() { return List.copyOf(REGISTRY.keySet()); }
 
-    /** Spawns a squad or solo entity using this preset (with automatic unique teamId for AI players & bosses). */
+    /** Spawns a squad or solo entity using the current active {@link RaidMapProfile}. */
     public List<TacticalNpcEntity> spawn(ServerLevel level, Vec3 origin, int countOverride) {
+        return spawn(level, origin, countOverride, RaidMapProfile.active());
+    }
+
+    /** Spawns a squad or solo entity under a specific {@link RaidMapProfile}. */
+    public List<TacticalNpcEntity> spawn(ServerLevel level, Vec3 origin, int countOverride, RaidMapProfile map) {
+        RaidMapProfile effectiveMap = map != null ? map : RaidMapProfile.active();
         int count = countOverride > 0 ? countOverride : defaultCount;
         RandomSource rng = level.random;
         String teamId = (cohesion == TeamCohesion.SOLO && count == 1)
@@ -87,119 +93,74 @@ public record AiPreset(
                 memberTier = AiTier.T3_REGULAR;
             }
             npc.configure(this.id, this.zhTitle, faction, memberTier, style, cohesion, teamId);
+            if (faction == AiFaction.AI_PLAYER) {
+                npc.setOperatorIdentity(
+                    dev.momo.fieldkit.dogtag.DogTagEvents.randomAiPlayerCallsign(rng),
+                    dev.momo.fieldkit.dogtag.DogTagEvents.randomPlayableFaction(rng),
+                    dev.momo.fieldkit.dogtag.DogTagEvents.randomAiPlayerLevel(memberTier, rng)
+                );
+            }
             if (i == 0) {
                 leader = npc;
             } else if (leader != null) {
                 npc.setSquadLeader(leader.getUUID());
             }
-            equipPlaceholderLoadout(npc, rng);
+
+            // 1. Live TaCZ firearm matching weaponTier & individual playstyle (Rats prefer cheap SMGs/pistols)
+            int gunTier = (style == AiPlayStyle.RAT && weaponTier > 1 && rng.nextFloat() < 0.65f) ? 1 : weaponTier;
+            ItemStack gun = pickTaczGun(gunTier, rng);
+            if (!gun.isEmpty()) {
+                npc.setItemSlot(EquipmentSlot.MAINHAND, gun);
+                if (gun.getItem() instanceof IGun ig) {
+                    npc.setEquippedGunId(ig.getGunId(gun));
+                }
+            }
+
+            // 2. Dual-pool gear generation (50/50 Internal Faction Pool vs. External Map-Curve Universal Pool)
+            AiLoadoutEngine.equip(npc, this, style, memberTier, effectiveMap, rng);
+
             level.addFreshEntity(npc);
             spawned.add(npc);
         }
         return spawned;
     }
 
-    /** Equips real fieldkit armor, headsets, plates & a live installed TaCZ gun (placeholder until custom guns arrive). */
-    public void equipPlaceholderLoadout(TacticalNpcEntity npc, RandomSource rng) {
-        // 1. Real TaCZ firearm selected from installed gunpacks matching weaponTier
-        ItemStack gun = pickTaczGun(weaponTier, rng);
-        if (!gun.isEmpty()) {
-            npc.setItemSlot(EquipmentSlot.MAINHAND, gun);
-            if (gun.getItem() instanceof IGun ig) {
-                npc.setEquippedGunId(ig.getGunId(gun));
-            }
-        }
+    private static volatile List<List<ResourceLocation>> cachedGunBuckets = null;
+    private static volatile List<ResourceLocation> cachedAllGuns = null;
 
-        // 2. Real fieldkit armor / plates / headsets matching faction & armorTier (0..4)
-        Item gssh = BuiltInRegistries.ITEM.get(FieldKit.id(rng.nextBoolean() ? "gssh01_olive_drab" : "gssh01_tactical_black"));
-        Item comtac = BuiltInRegistries.ITEM.get(FieldKit.id(rng.nextBoolean() ? "comtac8_olive_drab" : "comtac8_wolf_gray"));
-        boolean useAsPolice = (faction == AiFaction.AS_DEFENSE);
-        Item helmet = (useAsPolice ? FieldKit.ARMORY.policeHelmet() : FieldKit.ARMORY.helmet()).get();
-        Item vest = (useAsPolice ? FieldKit.ARMORY.policeVest() : FieldKit.ARMORY.vest()).get();
-        Item legs = (useAsPolice ? FieldKit.ARMORY.policeLeggings() : FieldKit.ARMORY.leggings()).get();
-        Item boots = (useAsPolice ? FieldKit.ARMORY.policeBoots() : FieldKit.ARMORY.boots()).get();
-
-        switch (armorTier) {
-            case 0 -> {
-                // Refugee: civilian / unarmored
-            }
-            case 1 -> {
-                // Militia / Rat: bare GSSh-01 headset (50%) + light vanilla leather vest placeholder
-                if (rng.nextFloat() < 0.55f && gssh != Items.AIR) {
-                    npc.setItemSlot(EquipmentSlot.HEAD, new ItemStack(gssh));
-                }
-                npc.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.LEATHER_CHESTPLATE));
-            }
-            case 2 -> {
-                // Organized squad (FX / Sager) / Randoms: bare GSSh-01 + Lv.3/4 plated vest
-                if (gssh != Items.AIR) npc.setItemSlot(EquipmentSlot.HEAD, new ItemStack(gssh));
-                ItemStack v = new ItemStack(vest);
-                Item p3 = BuiltInRegistries.ITEM.get(FieldKit.id(rng.nextBoolean() ? "sapi_plate_lv3_steel" : "sapi_plate_lv4_ceramic"));
-                if (p3 != Items.AIR) {
-                    ArmorRefit.setPart(v, ArmorRefit.Slot.FRONT, new ItemStack(p3));
-                    ArmorRefit.setPart(v, ArmorRefit.Slot.BACK, new ItemStack(p3));
-                }
-                npc.setItemSlot(EquipmentSlot.CHEST, v);
-                npc.setItemSlot(EquipmentSlot.FEET, new ItemStack(boots));
-            }
-            case 3 -> {
-                // Duo Friends / Boss Guard: AS-EXFIL helmet mounted with GSSh-01 + Lv.5 plated IOTV
-                ItemStack h = new ItemStack(helmet);
-                if (gssh != Items.AIR) ArmorRefit.setPart(h, ArmorRefit.Slot.HEADSET, new ItemStack(gssh));
-                npc.setItemSlot(EquipmentSlot.HEAD, h);
-                ItemStack v = new ItemStack(vest);
-                Item p5 = BuiltInRegistries.ITEM.get(FieldKit.id("sapi_plate_lv5_titanium"));
-                if (p5 != Items.AIR) {
-                    ArmorRefit.setPart(v, ArmorRefit.Slot.FRONT, new ItemStack(p5));
-                    ArmorRefit.setPart(v, ArmorRefit.Slot.BACK, new ItemStack(p5));
-                }
-                npc.setItemSlot(EquipmentSlot.CHEST, v);
-                npc.setItemSlot(EquipmentSlot.LEGS, new ItemStack(legs));
-                npc.setItemSlot(EquipmentSlot.FEET, new ItemStack(boots));
-            }
-            default -> {
-                // AS Elite / Streamer / Boss: AS-EXFIL + ComTac VIII + Lv.6 XSAPI IOTV full kit!
-                ItemStack h = new ItemStack(helmet);
-                if (comtac != Items.AIR) ArmorRefit.setPart(h, ArmorRefit.Slot.HEADSET, new ItemStack(comtac));
-                npc.setItemSlot(EquipmentSlot.HEAD, h);
-                ItemStack v = new ItemStack(vest);
-                Item p6 = BuiltInRegistries.ITEM.get(FieldKit.id("sapi_plate_lv6_uhmwpe"));
-                if (p6 != Items.AIR) {
-                    ArmorRefit.setPart(v, ArmorRefit.Slot.FRONT, new ItemStack(p6));
-                    ArmorRefit.setPart(v, ArmorRefit.Slot.BACK, new ItemStack(p6));
-                }
-                npc.setItemSlot(EquipmentSlot.CHEST, v);
-                npc.setItemSlot(EquipmentSlot.LEGS, new ItemStack(legs));
-                npc.setItemSlot(EquipmentSlot.FEET, new ItemStack(boots));
-            }
-        }
-
-        // Prevent vanilla random drop obliteration; AI drops realistic worn gear cleanly when defeated
-        for (EquipmentSlot slot : EquipmentSlot.values()) {
-            npc.setDropChance(slot, slot == EquipmentSlot.MAINHAND ? 0.35f : 0.25f);
-        }
+    /** Clears cached gun buckets on server/datapack reload if needed. */
+    public static void clearGunCache() {
+        cachedGunBuckets = null;
+        cachedAllGuns = null;
     }
 
-    /** Picks a genuine TaCZ firearm from installed gunpacks (skipping fieldkit medical/ration IGun items!). */
+    /** Picks a genuine TaCZ firearm in O(1) time using lazy tier buckets (skipping fieldkit medical/ration IGun items!). */
     private static ItemStack pickTaczGun(int weaponTier, RandomSource rng) {
-        List<ResourceLocation> preferred = new ArrayList<>();
-        List<ResourceLocation> fallback = new ArrayList<>();
-        for (var entry : TimelessAPI.getAllCommonGunIndex()) {
-            ResourceLocation gid = entry.getKey();
-            if (FieldKit.ID.equals(gid.getNamespace())) continue; // skip our own medical/ration items!
-            CommonGunIndex idx = entry.getValue();
-            if (idx == null || idx.getGunData() == null || idx.getBulletData() == null) continue;
-            String type = idx.getType() == null ? "" : idx.getType().toLowerCase();
-            fallback.add(gid);
-            boolean match = switch (weaponTier) {
-                case 1 -> type.equals("pistol") || type.equals("smg") || type.equals("shotgun");
-                case 2 -> type.equals("rifle") || type.equals("smg");
-                default -> type.equals("rifle") || type.equals("mg") || type.equals("sniper");
-            };
-            if (match) preferred.add(gid);
+        if (cachedGunBuckets == null) {
+            List<ResourceLocation> t1 = new ArrayList<>();
+            List<ResourceLocation> t2 = new ArrayList<>();
+            List<ResourceLocation> t3 = new ArrayList<>();
+            List<ResourceLocation> all = new ArrayList<>();
+            for (var entry : TimelessAPI.getAllCommonGunIndex()) {
+                ResourceLocation gid = entry.getKey();
+                if (FieldKit.ID.equals(gid.getNamespace())) continue; // skip our own medical/ration items!
+                CommonGunIndex idx = entry.getValue();
+                if (idx == null || idx.getGunData() == null || idx.getBulletData() == null) continue;
+                String type = idx.getType() == null ? "" : idx.getType().toLowerCase();
+                all.add(gid);
+                if (type.equals("pistol") || type.equals("smg") || type.equals("shotgun")) t1.add(gid);
+                if (type.equals("rifle") || type.equals("smg")) t2.add(gid);
+                if (type.equals("rifle") || type.equals("mg") || type.equals("sniper")) t3.add(gid);
+            }
+            if (!all.isEmpty()) {
+                cachedGunBuckets = List.of(List.copyOf(t1), List.copyOf(t2), List.copyOf(t3));
+                cachedAllGuns = List.copyOf(all);
+            }
         }
-        List<ResourceLocation> pool = !preferred.isEmpty() ? preferred : fallback;
-        if (pool.isEmpty()) return ItemStack.EMPTY;
+        if (cachedAllGuns == null || cachedAllGuns.isEmpty()) return ItemStack.EMPTY;
+        int idxBucket = Math.clamp(weaponTier - 1, 0, 2);
+        List<ResourceLocation> preferred = cachedGunBuckets.get(idxBucket);
+        List<ResourceLocation> pool = !preferred.isEmpty() ? preferred : cachedAllGuns;
 
         ResourceLocation chosen = pool.get(rng.nextInt(pool.size()));
         Item modernGun = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("tacz", "modern_kinetic_gun"));

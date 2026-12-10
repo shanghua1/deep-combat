@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "fieldkit:block/as_cr22_exo_rig_crimson_titan"
+    },
+    "facing=east": {
+      "model": "fieldkit:block/as_cr22_exo_rig_crimson_titan",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "fieldkit:block/as_cr22_exo_rig_crimson_titan",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "fieldkit:block/as_cr22_exo_rig_crimson_titan",
+      "y": 270
+    }
+  }
+}

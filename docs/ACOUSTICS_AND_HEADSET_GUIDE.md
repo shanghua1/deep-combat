@@ -97,3 +97,15 @@
 3. **`EquipmentItemRenderer.java`**：将新 `modelId` 加入 `centerY` 的 `28.6f` 分支；
 4. **资源文件**：放置 `models/equipment/<modelId>.geo.json`、`textures/equipment/<item_id>{,_n,_s}.png`、`textures/item/<item_id>.png`、`models/item/<item_id>.json`（`neoforge:separate_transforms`）、`data/fieldkit/recipe/station/armor/<item_id>.json`、双语 `zh_cn.json` / `en_us.json`；
 5. **总表与门禁**：登记至 `docs/ITEM_SPECS_AND_LORE.md`，接入 `tools/audit_asset.py` 并运行全项 `PASS` + Gradle 编译通过！
+
+---
+
+## 五、已实装头盔与耳机声学配置清单
+
+- **`3M Peltor ComTac VIII`（金 · 4 色）**：`COMTAC_VIII`（`72m / 46m`, `82% ANC`, `0.18s` 压枪恢复），支持裸戴与头盔 ARC 导轨双形态。
+- **`AS-Sordin 特警主动拾音耳机`（蓝 · 夜影黑/警务蓝/狼灰）**：`SORDIN_WARM`（`58m / 40m`, `60% ANC`, `0.26s` 压枪恢复，暖厚低音久戴不累），支持裸戴与 `AS-PASGT` / `AS-EXFIL` ARC 导轨双形态。
+- **`GSSh-01 (6M2)`（绿 · 3 色）**：`GSSH_RAW`（`56m / 41m`, `0% ANC`, `0.46s`），双形态全拾音“恐惧放大器”。
+- **封闭式/外骨骼头盔被动与内置声学（禁止佩戴外部耳机）**：
+  - `AS-RSH4 重型防暴防弹头盔`（紫 · 4 色）：绑定 `HELMET_MUFFLED`（`27.0m / 23.4m`，**`-10%` 听力衰减** + 柔和高频闷听感）。
+  - `AS-EXO5 外骨骼全包防弹头盔`（金 · 4 色）：绑定 `HELMET_EXO_ACTIVE`（`33.0m / 28.6m`，**`+10%` 内置传感听力增强** + 中度枪爆压限）。
+  - 后续规划预留独立「战术耳塞」槽位供此类封闭头盔扩展（当前暂未实装）。

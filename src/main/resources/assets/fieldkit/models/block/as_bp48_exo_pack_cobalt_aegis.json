@@ -1,0 +1,7 @@
+{
+  "textures": {
+    "0": "fieldkit:block/as_bp48_exo_pack_cobalt_aegis",
+    "particle": "#0"
+  },
+  "parent": "fieldkit:block/as_bp48_exo_pack"
+}

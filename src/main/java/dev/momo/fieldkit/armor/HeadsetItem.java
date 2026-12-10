@@ -39,6 +39,11 @@ public final class HeadsetItem extends Item implements Equipable {
             "description.fieldkit.gssh01", 420, AcousticProfile.GSSH_RAW, GearQuality.GREEN);
     }
 
+    public static HeadsetItem asSordin(String finish) {
+        return new HeadsetItem("as_sordin_headset", "item.fieldkit.as_sordin", "color.fieldkit.as_sordin_" + finish,
+            "description.fieldkit.as_sordin", 360, AcousticProfile.SORDIN_WARM, GearQuality.BLUE);
+    }
+
     public HeadsetItem(String modelId, String nameKey, String colorKey, String descriptionKey,
                        int defaultGrams, AcousticProfile profile, GearQuality quality) {
         super(new Properties().stacksTo(1));

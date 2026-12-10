@@ -42,7 +42,8 @@ public final class DisplayPropBlockEntity extends BlockEntity {
         MEDKIT(2),
         SUPPLY(4),
         ARMOR(1),
-        HEADSET(1);
+        HEADSET(1),
+        DOGTAG(5);
 
         public final int maxCount;
         Category(int maxCount) { this.maxCount = maxCount; }
@@ -87,6 +88,7 @@ public final class DisplayPropBlockEntity extends BlockEntity {
         if (item instanceof SupplyItem) return Category.SUPPLY;
         if (item instanceof TacticalArmor) return Category.ARMOR;
         if (item instanceof HeadsetItem) return Category.HEADSET;
+        if (item instanceof dev.momo.fieldkit.dogtag.DogTagItem) return Category.DOGTAG;
         return null;
     }
 
@@ -188,6 +190,20 @@ public final class DisplayPropBlockEntity extends BlockEntity {
             case ARMOR -> {
                 float yaw = wrapAngle(facingPlayer + (rng.nextFloat() - 0.5f) * 8f);
                 entries.add(new Entry(copy, yaw, POSE_UPRIGHT, 0f, 0f, 0));
+            }
+            case DOGTAG -> {
+                float yaw = rng.nextFloat() * 360f;
+                if (idx == 0) {
+                    entries.add(new Entry(copy, yaw, POSE_LYING, 0f, 0f, 0));
+                } else {
+                    if (idx == 1) {
+                        Entry e0 = entries.get(0);
+                        entries.set(0, new Entry(e0.stack(), e0.yaw(), POSE_LYING, MED_CLUSTER[0][0], MED_CLUSTER[0][1], 0));
+                    }
+                    float ox = MED_CLUSTER[idx][0] + (rng.nextFloat() - 0.5f) * 0.04f;
+                    float oz = MED_CLUSTER[idx][1] + (rng.nextFloat() - 0.5f) * 0.04f;
+                    entries.add(new Entry(copy, yaw, POSE_LYING, ox, oz, 0));
+                }
             }
             case HEADSET -> {
                 float yaw = wrapAngle(facingPlayer + (rng.nextFloat() - 0.5f) * 24f);

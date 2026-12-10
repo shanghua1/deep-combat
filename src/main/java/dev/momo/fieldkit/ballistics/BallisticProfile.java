@@ -65,18 +65,25 @@ public final class BallisticProfile {
 
         // Deep Combat tactical armor pieces
         if (item instanceof TacticalArmor armor) {
-            String path = BuiltInRegistries.ITEM.getKey(item).getPath();
+            String path = armor.modelKey();
             if (armor.getEquipmentSlot() == EquipmentSlot.HEAD) {
                 if (path.contains("as_exfil")) return new ArmorSpec(5, 0.60f, false, false); // Lv.5 ballistic helmet
-                if (path.contains("as_police")) return new ArmorSpec(4, 0.62f, false, false); // Lv.4 police ballistic helmet
+                if (path.contains("as_exo5")) return new ArmorSpec(5, 0.78f, false, false);  // Lv.5 enclosed exoskeleton helmet
+                if (path.contains("as_rsh4")) return new ArmorSpec(4, 0.72f, false, false);  // Lv.4 heavy urban riot helmet
+                if (path.contains("as_pasgt")) return new ArmorSpec(3, 0.68f, false, false); // Lv.3 police ballistic helmet
                 return new ArmorSpec(4, 0.65f, false, false);
             }
             if (armor.getEquipmentSlot() == EquipmentSlot.CHEST) {
-                if (path.contains("as_iotv")) return new ArmorSpec(3, 0.65f, true, true); // Lv.3 full soft liner + plate slots up to Lv.6
-                if (path.contains("as_police")) return new ArmorSpec(3, 0.65f, true, false); // Lv.3 police carrier + groin flap + front/back plate slots
+                if (path.contains("as_iotv")) return new ArmorSpec(3, 0.65f, true, true);    // Lv.3 full soft liner + plate slots up to Lv.6
+                if (path.contains("as_exo5")) return new ArmorSpec(5, 0.78f, true, true);    // Lv.5 exoskeleton full soft liner + front/back plates
+                if (path.contains("as_rbav")) return new ArmorSpec(4, 0.72f, true, true);    // Lv.4 urban riot chest+abdomen+upper arms + front/back plates
+                if (path.contains("as_ar12")) return new ArmorSpec(3, 0.68f, false, false);  // Lv.3 upper chest only armored rig + front/back plates
                 return new ArmorSpec(2, 0.65f, false, false);
             }
             if (armor.getEquipmentSlot() == EquipmentSlot.LEGS || armor.getEquipmentSlot() == EquipmentSlot.FEET) {
+                if (path.contains("as_exo5")) return new ArmorSpec(3, 0.78f, false, false);
+                if (path.contains("as_rg4") || path.contains("as_rbx")) return new ArmorSpec(2, 0.72f, false, false);
+                if (path.contains("as_bdu") || path.contains("as_tx")) return new ArmorSpec(1, 0.72f, false, false);
                 return new ArmorSpec(2, 0.65f, false, false);
             }
         }

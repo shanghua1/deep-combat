@@ -104,7 +104,11 @@ public final class FieldKit {
     public static final DeferredItem<SupplyItem> FX_SUPPLY = ITEMS.register("fx_supply_pack", () -> new SupplyItem(GearQuality.BLUE, 850));
     public static final DeferredItem<SupplyItem> AS_SUPPLY = ITEMS.register("as_supply_pack", () -> new SupplyItem(GearQuality.PURPLE, 1350));
     public static final DeferredItem<RationItem> CANNED_BEEF = ITEMS.register("canned_beef", () -> new RationItem("canned_beef", 50, 0.0f, GearQuality.GREEN, 340));
+    public static final DeferredItem<dev.momo.fieldkit.dogtag.DogTagItem> DOG_TAG = ITEMS.register("dog_tag", dev.momo.fieldkit.dogtag.DogTagItem::new);
     private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, ID);
+    public static final Supplier<DataComponentType<dev.momo.fieldkit.dogtag.DogTagData>> DOG_TAG_DATA = COMPONENTS.registerComponentType("dog_tag_data",
+        builder -> builder.persistent(dev.momo.fieldkit.dogtag.DogTagData.CODEC)
+            .networkSynchronized(dev.momo.fieldkit.dogtag.DogTagData.STREAM_CODEC));
     public static final Supplier<DataComponentType<Integer>> WEIGHT_GRAMS = COMPONENTS.registerComponentType("weight_grams",
         builder -> builder.persistent(Codec.intRange(0, Integer.MAX_VALUE)).networkSynchronized(ByteBufCodecs.VAR_INT));
     public static final Supplier<DataComponentType<Boolean>> ROTATED = COMPONENTS.registerComponentType("rotated",
@@ -118,6 +122,12 @@ public final class FieldKit {
     public static final Supplier<MenuType<FieldMenu>> MENU = MENUS.register("loadout", () -> new MenuType<>(FieldMenu::new, FeatureFlags.DEFAULT_FLAGS));
     public static final Supplier<AttachmentType<ItemStackHandler>> EQUIPMENT = DATA.register("equipment",
         () -> AttachmentType.serializable(() -> new ItemStackHandler(2)).copyOnDeath().build());
+    public static final Supplier<AttachmentType<ItemStackHandler>> DOGTAG = DATA.register("dogtag",
+        () -> AttachmentType.serializable(() -> new ItemStackHandler(1)).copyOnDeath().build());
+    public static final Supplier<AttachmentType<String>> PLAYER_FACTION = DATA.register("player_faction",
+        () -> AttachmentType.builder(() -> dev.momo.fieldkit.ai.AiFaction.AS_DEFENSE.id)
+            .serialize(Codec.STRING).copyOnDeath()
+            .sync((holder, recipient) -> holder == recipient, ByteBufCodecs.STRING_UTF8).build());
 
     public static final Supplier<MenuType<GroundGearMenu>> JUNK_MENU = MENUS.register("junk_box",
         () -> new MenuType<>(GroundGearMenu::new, FeatureFlags.DEFAULT_FLAGS));
@@ -161,6 +171,8 @@ public final class FieldKit {
         });
         NeoForge.EVENT_BUS.addListener(dev.momo.fieldkit.ai.AcousticStimulusBus::onGunFire);
         NeoForge.EVENT_BUS.addListener(dev.momo.fieldkit.ai.AiCommands::register);
+        NeoForge.EVENT_BUS.addListener(dev.momo.fieldkit.dogtag.DogTagEvents::registerCommands);
+        NeoForge.EVENT_BUS.addListener(dev.momo.fieldkit.dogtag.DogTagEvents::onLivingDeath);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent e) ->
             dev.momo.fieldkit.ai.SquadBlackboard.clearAll());
         bus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) ->
@@ -168,6 +180,7 @@ public final class FieldKit {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer player) {
                 dev.momo.fieldkit.skill.Training.applyAttributes(player);
+                dev.momo.fieldkit.dogtag.DogTagEvents.ensurePersonalTag(player);
                 var tag = player.getPersistentData();
                 if (!tag.getBoolean("fieldkit_food_100")) {
                     int oldFood = player.getFoodData().getFoodLevel();
@@ -189,6 +202,7 @@ public final class FieldKit {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer player) {
                 dev.momo.fieldkit.skill.Training.applyAttributes(player);
+                dev.momo.fieldkit.dogtag.DogTagEvents.ensurePersonalTag(player);
                 if (!e.isEndConquered()) {
                     player.setHealth(player.getMaxHealth());
                     player.getFoodData().setFoodLevel(PlayerVitals.MAX_FOOD);

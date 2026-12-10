@@ -1,0 +1,37 @@
+{
+  "type": "tacz:gun_smith_table_crafting",
+  "materials": [
+    {
+      "item": {
+        "item": "fieldkit:as_bp36_riot_pack"
+      },
+      "count": 1
+    },
+    {
+      "item": {
+        "item": "fieldkit:as_supply_pack"
+      },
+      "count": 2
+    },
+    {
+      "item": {
+        "tag": "c:ingots/gold"
+      },
+      "count": 3
+    },
+    {
+      "item": {
+        "item": "minecraft:cyan_dye"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "type": "custom",
+    "item": {
+      "id": "fieldkit:as_bp48_exo_pack_cobalt_aegis",
+      "count": 1
+    },
+    "group": "fieldkit:backpacks"
+  }
+}

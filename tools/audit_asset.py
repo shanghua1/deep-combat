@@ -254,6 +254,97 @@ def audit_headset(family: str, model_id: str, finishes: list[str], bbmodel_rel: 
     return all_pass
 
 
+def audit_as_police_lineup() -> bool:
+    zh = load_json(RES / "assets" / "fieldkit" / "lang" / "zh_cn.json")
+    en = load_json(RES / "assets" / "fieldkit" / "lang" / "en_us.json")
+    spec_doc = (REPO / "docs" / "ITEM_SPECS_AND_LORE.md").read_text(encoding="utf-8")
+    purity_ok, purity_detail = check_tooltip_purity(zh, en)
+
+    armor_bases = [
+        ("as_pasgt_helmet", [""], "as_police_t3_armor"),
+        ("as_ar12_rig_armor", [""], "as_police_t3_armor"),
+        ("as_bdu_leggings", [""], "as_police_t3_armor"),
+        ("as_tx_boots", [""], "as_police_t3_armor"),
+        ("as_rsh4_helmet", ["", "night_crimson", "desert_sand", "arctic_cobalt"], "as_riot_t4_armor"),
+        ("as_rbav_armor", ["", "night_crimson", "desert_sand", "arctic_cobalt"], "as_riot_t4_armor"),
+        ("as_rg4_leggings", ["", "night_crimson", "desert_sand", "arctic_cobalt"], "as_riot_t4_armor"),
+        ("as_rbx_boots", ["", "night_crimson", "desert_sand", "arctic_cobalt"], "as_riot_t4_armor"),
+        ("as_exo5_helmet", ["", "obsidian_gold", "crimson_titan", "cobalt_aegis"], "as_exo5_armor"),
+        ("as_exo5_armor", ["", "obsidian_gold", "crimson_titan", "cobalt_aegis"], "as_exo5_armor"),
+        ("as_exo5_leggings", ["", "obsidian_gold", "crimson_titan", "cobalt_aegis"], "as_exo5_armor"),
+        ("as_exo5_boots", ["", "obsidian_gold", "crimson_titan", "cobalt_aegis"], "as_exo5_armor"),
+    ]
+    gear_bases = [
+        ("as_bp24_backpack", [""], "backpacks"),
+        ("as_cr16_riot_rig", ["", "night_crimson", "desert_sand", "arctic_cobalt"], "rigs"),
+        ("as_bp36_riot_pack", ["", "night_crimson", "desert_sand", "arctic_cobalt"], "backpacks"),
+        ("as_cr22_exo_rig", ["", "obsidian_gold", "crimson_titan", "cobalt_aegis"], "rigs"),
+        ("as_bp48_exo_pack", ["", "obsidian_gold", "crimson_titan", "cobalt_aegis"], "backpacks"),
+    ]
+
+    geo_ok = all((RES / "assets/fieldkit/models/equipment" / f"{b}.geo.json").exists() for b, _, _ in armor_bases)
+    armor_ids = [b + (f"_{s}" if s else "") for b, skins, _ in armor_bases for s in skins]
+    armor_models_ok = all((RES / "assets/fieldkit/models/item" / f"{i}.json").exists() and (RES / "assets/fieldkit/textures/item" / f"{i}.png").exists() for i in armor_ids)
+    armor_recipes_ok = all((RES / "data/fieldkit/recipe/station/armor" / f"{i}.json").exists() for i in armor_ids)
+
+    armor_tex_names = sorted({t + (f"_{s}" if s else "") for _, skins, t in armor_bases for s in skins})
+    armor_pbr_ok = all(
+        (RES / "assets/fieldkit/textures/equipment" / f"{t}.png").exists()
+        and check_labpbr_pair(
+            RES / "assets/fieldkit/textures/equipment" / f"{t}_n.png",
+            RES / "assets/fieldkit/textures/equipment" / f"{t}_s.png",
+        )[0]
+        for t in armor_tex_names
+    )
+
+    gear_ids = [(b + (f"_{s}" if s else ""), cat) for b, skins, cat in gear_bases for s in skins]
+    gear_assets_ok = all(
+        (RES / "assets/fieldkit/models/block" / f"{i}.json").exists()
+        and (RES / "assets/fieldkit/models/item" / f"{i}.json").exists()
+        and (RES / "assets/fieldkit/blockstates" / f"{i}.json").exists()
+        and (RES / "data/fieldkit/loot_table/blocks" / f"{i}.json").exists()
+        and (RES / "data/fieldkit/recipe/station" / cat / f"{i}.json").exists()
+        and (RES / "assets/fieldkit/textures/item" / f"{i}.png").exists()
+        and (RES / "assets/fieldkit/textures/block" / f"{i}.png").exists()
+        and check_labpbr_pair(
+            RES / "assets/fieldkit/textures/block" / f"{i}_n.png",
+            RES / "assets/fieldkit/textures/block" / f"{i}_s.png",
+        )[0]
+        for i, cat in gear_ids
+    )
+
+    huds = ["as_pasgt_helmet", "as_ar12_rig_armor", "as_rsh4_helmet", "as_rbav_armor", "as_exo5_helmet", "as_exo5_armor"]
+    huds_ok = all(
+        (RES / "assets/fieldkit/textures/medical" / f"{h}_hud.png").exists()
+        and Image.open(RES / "assets/fieldkit/textures/medical" / f"{h}_hud.png").size == (192, 64)
+        for h in huds
+    )
+
+    lang_ok = purity_ok and all(
+        f"item.fieldkit.{b}" in zh and f"item.fieldkit.{b}" in en
+        and f"description.fieldkit.{b}" in zh and f"description.fieldkit.{b}" in en
+        and b in spec_doc
+        for b in [x[0] for x in armor_bases] + [x[0] for x in gear_bases]
+    ) and all(f"color.fieldkit.{i}" in zh and f"color.fieldkit.{i}" in en for i in armor_ids + [x[0] for x in gear_ids])
+
+    checks = [
+        ("1. 全三档双语名称/配色/文案 + 策划总表 + Tooltip 纯净", lang_ok, f"53 items, tooltip={purity_detail}"),
+        ("2. 12 件护甲 .geo.json + 36 配色 item/icon + 配方", geo_ok and armor_models_ok and armor_recipes_ok, f"geo={geo_ok}, models={armor_models_ok}, recipes={armor_recipes_ok}"),
+        ("3. 9 套护甲全套 LabPBR 1.3 (_n / _s)", armor_pbr_ok, f"{len(armor_tex_names)} armor PBR sets"),
+        ("4. 17 款胸挂/背包 block/item/blockstate/loot/recipe + LabPBR", gear_assets_ok, f"{len(gear_ids)} gear variants"),
+        ("5. 6 张 192x64 白色 HUD 剪影 (零紫黑块)", huds_ok, f"{len(huds)} HUD silhouettes"),
+    ]
+    print("\n================ LINEUP AUDIT: as_police_all_tiers ================")
+    all_pass = True
+    for label, ok, detail in checks:
+        mark = "PASS" if ok else "FAIL"
+        if not ok:
+            all_pass = False
+        print(f"  [{mark}] {label} -> {detail}")
+    print(f"RESULT: {'ALL PASSED (5/5)' if all_pass else 'FAILED - DO NOT DELIVER!'}")
+    return all_pass
+
+
 TARGETS = {
     "canned_beef": lambda: audit_consumable(
         "canned_beef", "ration",
@@ -280,6 +371,15 @@ TARGETS = {
         "showcase_gssh01.png",
         "AcousticProfile.GSSH_RAW",
     ),
+    "as_sordin": lambda: audit_headset(
+        "as_sordin", "as_sordin_headset",
+        ["night_black", "police_blue", "wolf_gray"],
+        "assets_src/tarkov-gear-models/装备配件/AS特警主动拾音耳机/AS特警主动拾音耳机.bbmodel",
+        "assets_src/tarkov-gear-models/装备配件/AS特警主动拾音耳机/icons",
+        "showcase_as_sordin.png",
+        "AcousticProfile.SORDIN_WARM",
+    ),
+    "as_police_lineup": audit_as_police_lineup,
 }
 
 if __name__ == "__main__":

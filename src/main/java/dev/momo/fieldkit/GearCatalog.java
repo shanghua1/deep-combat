@@ -25,11 +25,27 @@ public final class GearCatalog {
     static List<Variant> register(DeferredRegister.Blocks blocks,DeferredRegister.Items items) {
         var result=new ArrayList<Variant>();
         String[] as={"","urban_gray","night_black","police_blue","snow_camo","desert_camo"};
+        String[] riot={"","night_crimson","desert_sand","arctic_cobalt"};
+        String[] exo={"","obsidian_gold","crimson_titan","cobalt_aegis"};
         String[] cloth={"","forest","snow","night"};
         add(result,blocks,items,family("as_medical_rig","AS",GearItem.Mount.RIG,GearQuality.GOLD,1450,-4,3,3,
             rect(0,0,1,3),rect(24,18,2,3),rect(66,0,1,3),rect(0,72,1,2),rect(24,84,2,2),rect(66,72,1,2)),as);
         add(result,blocks,items,family("as_elite_backpack","AS",GearItem.Mount.BACKPACK,GearQuality.GOLD,2400,-5,4,4,
             rect(20,0,6,7),rect(0,18,1,5),rect(130,18,1,5),rect(0,132,2,2),rect(38,132,4,2),rect(112,132,2,2)),as);
+        // AS Police Tactical 3-tier rigs & backpacks
+        add(result,blocks,items,family("as_bp24_backpack","AS",GearItem.Mount.BACKPACK,GearQuality.BLUE,1050,-2,3,3,
+            rect(0,9,1,3),rect(22,0,4,4),rect(98,9,1,3),rect(40,78,2,1)),"");
+        add(result,blocks,items,family("as_cr16_riot_rig","AS",GearItem.Mount.RIG,GearQuality.PURPLE,1150,-3,3,3,
+            rect(0,0,1,2),rect(24,0,1,2),rect(48,0,1,2),rect(72,0,1,2),
+            rect(0,42,1,2),rect(27,42,2,2),rect(72,42,1,2)),riot);
+        add(result,blocks,items,family("as_bp36_riot_pack","AS",GearItem.Mount.BACKPACK,GearQuality.PURPLE,1650,-3,3,4,
+            rect(22,0,4,1),rect(0,24,1,4),rect(22,24,4,5),rect(98,24,1,4),rect(40,120,2,2)),riot);
+        add(result,blocks,items,family("as_cr22_exo_rig","AS",GearItem.Mount.RIG,GearQuality.GOLD,1350,-3,3,3,
+            rect(0,0,1,2),rect(24,0,1,2),rect(48,0,1,2),rect(72,0,1,2),
+            rect(0,42,1,2),rect(27,42,2,2),rect(72,42,1,2),
+            rect(0,84,1,1),rect(27,84,2,2),rect(72,84,1,1)),exo);
+        add(result,blocks,items,family("as_bp48_exo_pack","AS",GearItem.Mount.BACKPACK,GearQuality.GOLD,2050,-4,4,4,
+            rect(31,0,4,1),rect(0,24,1,5),rect(22,24,5,6),rect(116,24,1,5),rect(49,138,2,2)),exo);
         add(result,blocks,items,family("sport_sling","",GearItem.Mount.RIG,GearQuality.GREEN,350,0,2,2,
             rect(0,0,2,2),rect(0,41,2,1)),"","flame_red","volt_grape");
         add(result,blocks,items,family("sport_backpack","",GearItem.Mount.BACKPACK,GearQuality.GREEN,650,0,3,3,

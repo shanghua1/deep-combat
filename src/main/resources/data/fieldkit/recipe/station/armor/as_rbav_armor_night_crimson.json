@@ -1,0 +1,43 @@
+{
+  "type": "tacz:gun_smith_table_crafting",
+  "materials": [
+    {
+      "item": {
+        "item": "minecraft:diamond_chestplate"
+      },
+      "count": 1
+    },
+    {
+      "item": {
+        "item": "fieldkit:as_supply_pack"
+      },
+      "count": 3
+    },
+    {
+      "item": {
+        "tag": "c:ingots/iron"
+      },
+      "count": 6
+    },
+    {
+      "item": {
+        "item": "minecraft:leather"
+      },
+      "count": 4
+    },
+    {
+      "item": {
+        "item": "minecraft:red_dye"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "type": "custom",
+    "item": {
+      "id": "fieldkit:as_rbav_armor_night_crimson",
+      "count": 1
+    },
+    "group": "fieldkit:armor"
+  }
+}

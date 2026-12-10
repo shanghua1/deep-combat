@@ -71,8 +71,8 @@ public final class ItemProfile {
         boolean turned = GearItem.rotated(stack);
         if (item instanceof JunkBox.Item) return orient(BOX, CHEST, turned);
         if (item instanceof HeadsetItem || item instanceof PlateItem || item instanceof WorkbenchBlock.Item) return SQUARE;
-        if (item instanceof MedicalItem med) return med.kit ? SQUARE : Footprint.SINGLE;
-        if (item instanceof RationItem) return Footprint.SINGLE;
+        if (item instanceof MedicalItem) return Footprint.SINGLE;
+        if (item instanceof RationItem || item instanceof dev.momo.fieldkit.dogtag.DogTagItem) return Footprint.SINGLE;
         if (item instanceof TacticalArmor armor) return switch (armor.getType()) {
             case CHESTPLATE -> orient(CHEST, BOX, turned);
             case LEGGINGS -> orient(LEGS, LEGS_TURNED, turned);
@@ -181,6 +181,7 @@ public final class ItemProfile {
         if (item instanceof JunkBox.Item box) return box.quality();
         if (item instanceof SupplyItem supply) return supply.quality();
         if (item instanceof RationItem ration) return ration.quality();
+        if (item instanceof dev.momo.fieldkit.dogtag.DogTagItem) return dev.momo.fieldkit.dogtag.DogTagItem.qualityOf(stack);
         if (item instanceof MedicalItem med) {
             if (med.kit) return GearQuality.PURPLE;
             return switch(med.medicine) {

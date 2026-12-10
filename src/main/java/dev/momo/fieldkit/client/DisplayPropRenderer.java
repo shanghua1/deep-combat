@@ -82,6 +82,10 @@ final class DisplayPropRenderer implements BlockEntityRenderer<DisplayPropBlockE
         }
         if (item instanceof SupplyItem) {
             renderSupplyPack(entry, stack, poses, buffers, light, overlay);
+            return;
+        }
+        if (item instanceof dev.momo.fieldkit.dogtag.DogTagItem) {
+            renderDogTag(entry, stack, poses, buffers, light, overlay);
         }
     }
 
@@ -108,6 +112,20 @@ final class DisplayPropRenderer implements BlockEntityRenderer<DisplayPropBlockE
         float scale = 0.62f;
         float layerY = 0.025f + entry.stackLayer() * 0.048f;
         poses.translate(0.0, layerY, 0.0);
+        poses.mulPose(Axis.YP.rotationDegrees(180f - entry.yaw()));
+        poses.mulPose(Axis.XP.rotationDegrees(90f));
+        poses.scale(scale, scale, scale);
+        Minecraft.getInstance().getItemRenderer().renderStatic(
+            stack, ItemDisplayContext.FIXED, light, overlay, poses, buffers, null, 0
+        );
+    }
+
+    private static void renderDogTag(
+        Entry entry, ItemStack stack, PoseStack poses, MultiBufferSource buffers, int light, int overlay
+    ) {
+        // Ready for future Blockbench 3D dog_tag.geo.json: falls back cleanly to flat-lying metallic item sprite until supplied.
+        float scale = 0.42f;
+        poses.translate(0.0, 0.016f, 0.0);
         poses.mulPose(Axis.YP.rotationDegrees(180f - entry.yaw()));
         poses.mulPose(Axis.XP.rotationDegrees(90f));
         poses.scale(scale, scale, scale);
@@ -165,9 +183,9 @@ final class DisplayPropRenderer implements BlockEntityRenderer<DisplayPropBlockE
     private static void renderArmor(
         Entry entry, ItemStack stack, PoseStack poses, MultiBufferSource buffers, int light, int overlay
     ) {
-        String key = EquipmentModels.key(stack);
         TacticalArmor armor = (TacticalArmor) stack.getItem();
-        RenderType layer = EquipmentModels.layer(armor.textureKey());
+        String key = armor.modelKey();
+        RenderType layer = EquipmentModels.layer(armor.textureKey(), armor.translucent());
         switch (armor.getType()) {
             case HELMET -> {
                 float scale = 0.88f;

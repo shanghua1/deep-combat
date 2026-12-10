@@ -1,0 +1,43 @@
+{
+  "type": "tacz:gun_smith_table_crafting",
+  "materials": [
+    {
+      "item": {
+        "item": "minecraft:netherite_chestplate"
+      },
+      "count": 1
+    },
+    {
+      "item": {
+        "item": "fieldkit:as_supply_pack"
+      },
+      "count": 4
+    },
+    {
+      "item": {
+        "tag": "c:ingots/gold"
+      },
+      "count": 6
+    },
+    {
+      "item": {
+        "item": "minecraft:redstone_block"
+      },
+      "count": 1
+    },
+    {
+      "item": {
+        "item": "minecraft:white_dye"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "type": "custom",
+    "item": {
+      "id": "fieldkit:as_exo5_armor",
+      "count": 1
+    },
+    "group": "fieldkit:armor"
+  }
+}

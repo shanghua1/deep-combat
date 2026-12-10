@@ -164,6 +164,9 @@ public final class FieldScreen extends GearScreen<FieldMenu> {
         if (hoveredSlot != null && hoveredSlot.index >= 20 && hoveredSlot.index <= 21 && !hoveredSlot.hasItem() && menu.getCarried().isEmpty()) {
             g.renderTooltip(font, Component.translatable(hoveredSlot.index == 20 ? "screen.fieldkit.fit_rig" : "screen.fieldkit.fit_pack"), mouseX, mouseY);
         }
+        if (hoveredSlot != null && hoveredSlot.index == menu.dogTagSlotIndex() && !hoveredSlot.hasItem() && menu.getCarried().isEmpty()) {
+            g.renderTooltip(font, Component.translatable("screen.fieldkit.dogtag_slot"), mouseX, mouseY);
+        }
     }
     @Override protected void renderBaseLabels(GuiGraphics g, int mouseX, int mouseY) {
         int localX = creativeX() - leftPos;
@@ -226,6 +229,7 @@ public final class FieldScreen extends GearScreen<FieldMenu> {
         divider(g, 149, 83, 296);
         label(g, "pockets", 151, 99);
         for (SlotGroup group : LoadoutLayout.POCKETS) GridPainter.draw(g, group);
+        GridPainter.draw(g, LoadoutLayout.DOGTAG);
         divider(g, 149, 144, 296);
         label(g, "backpack", 151, 155);
         renderEquipment(g, 1, PACK_GHOST);

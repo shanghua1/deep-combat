@@ -196,14 +196,15 @@ public final class FieldClient {
     }
     private static String descriptionKey(net.minecraft.world.item.Item item) {
         if (item instanceof dev.momo.fieldkit.armor.HeadsetItem headset) return headset.descriptionKey();
+        if (item instanceof dev.momo.fieldkit.armor.TacticalArmor armor) return armor.descriptionKey();
         if (item instanceof dev.momo.fieldkit.storage.JunkBox.Item box)
             return ((dev.momo.fieldkit.storage.JunkBox) box.getBlock()).skin.equals("silver_alu")
                 ? "description.fieldkit.junk_box_silver_alu" : "description.fieldkit.junk_box_luxury";
-        if (item instanceof dev.momo.fieldkit.armor.TacticalArmor
-                || item instanceof dev.momo.fieldkit.armor.PlateItem
+        if (item instanceof dev.momo.fieldkit.armor.PlateItem
                 || item instanceof dev.momo.fieldkit.medical.MedicalItem
                 || item instanceof dev.momo.fieldkit.SupplyItem
                 || item instanceof dev.momo.fieldkit.RationItem
+                || item instanceof dev.momo.fieldkit.dogtag.DogTagItem
                 || item instanceof dev.momo.fieldkit.armor.WorkbenchBlock.Item) {
             var key = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
             if (key != null && FieldKit.ID.equals(key.getNamespace()))

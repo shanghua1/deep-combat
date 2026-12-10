@@ -39,9 +39,17 @@ final class EquipmentModels {
 
     static String key(ItemStack stack) { return BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath(); }
     static RenderType layer(String texture) {
-        return RenderType.entityCutoutNoCull(FieldKit.id("textures/equipment/" + texture + ".png"));
+        return layer(texture, false);
+    }
+    static RenderType layer(String texture, boolean translucent) {
+        var loc = FieldKit.id("textures/equipment/" + texture + ".png");
+        return translucent ? RenderType.entityTranslucent(loc) : RenderType.entityCutoutNoCull(loc);
     }
     static void bodyPart(String model, String texture, String bone, net.minecraft.client.model.geom.ModelPart parent,
+            PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
+        bodyPart(model, texture, false, bone, parent, poses, buffers, light, overlay);
+    }
+    static void bodyPart(String model, String texture, boolean translucent, String bone, net.minecraft.client.model.geom.ModelPart parent,
             PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
         var part = get(model).getNode(bone);
         if (part == null) return;
@@ -49,7 +57,7 @@ final class EquipmentModels {
         parent.translateAndRotate(poses);
         // Bedrock roots use a shared 24-pixel player origin. Vanilla already positioned this joint.
         poses.translate(-part.x / 16f, -part.y / 16f, -part.z / 16f);
-        part.render(poses, ItemDisplayContext.NONE, buffers.getBuffer(layer(texture)), light, overlay);
+        part.render(poses, ItemDisplayContext.NONE, buffers.getBuffer(layer(texture, translucent)), light, overlay);
         poses.popPose();
     }
 

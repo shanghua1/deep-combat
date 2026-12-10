@@ -17,7 +17,8 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 /**
  * In-game tactical AI testing &amp; inspection commands:
  * <ul>
- *   <li>{@code /dc_ai spawn <preset> [count]} — spawn a solo combatant or squad in front of the caller</li>
+ *   <li>{@code /dc_ai spawn <preset> [count] [map]} — spawn a solo combatant or squad under current or specified map profile</li>
+ *   <li>{@code /dc_ai map [map_id]} — inspect or switch active map equipment curve (currently {@code default})</li>
  *   <li>{@code /dc_ai list} — list all registered faction &amp; AI player presets</li>
  *   <li>{@code /dc_ai debug <on|off>} — toggle overhead tactical state &amp; HP/ammo telemetry</li>
  *   <li>{@code /dc_ai clear [radius]} — discard tactical AI within radius (default 128m)</li>
@@ -26,6 +27,8 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 public final class AiCommands {
     private static final SuggestionProvider<CommandSourceStack> PRESET_SUGGESTIONS =
         (ctx, builder) -> SharedSuggestionProvider.suggest(AiPreset.allIds(), builder);
+    private static final SuggestionProvider<CommandSourceStack> MAP_SUGGESTIONS =
+        (ctx, builder) -> SharedSuggestionProvider.suggest(RaidMapProfile.allIds(), builder);
 
     private AiCommands() {}
 
@@ -36,11 +39,22 @@ public final class AiCommands {
                 .then(Commands.literal("spawn")
                     .then(Commands.argument("preset", StringArgumentType.word())
                         .suggests(PRESET_SUGGESTIONS)
-                        .executes(ctx -> spawn(ctx.getSource(), StringArgumentType.getString(ctx, "preset"), -1))
+                        .executes(ctx -> spawn(ctx.getSource(), StringArgumentType.getString(ctx, "preset"), -1, null))
                         .then(Commands.argument("count", IntegerArgumentType.integer(1, 12))
                             .executes(ctx -> spawn(ctx.getSource(),
                                 StringArgumentType.getString(ctx, "preset"),
-                                IntegerArgumentType.getInteger(ctx, "count"))))))
+                                IntegerArgumentType.getInteger(ctx, "count"), null))
+                            .then(Commands.argument("map", StringArgumentType.word())
+                                .suggests(MAP_SUGGESTIONS)
+                                .executes(ctx -> spawn(ctx.getSource(),
+                                    StringArgumentType.getString(ctx, "preset"),
+                                    IntegerArgumentType.getInteger(ctx, "count"),
+                                    StringArgumentType.getString(ctx, "map")))))))
+                .then(Commands.literal("map")
+                    .executes(ctx -> showMap(ctx.getSource()))
+                    .then(Commands.argument("map_id", StringArgumentType.word())
+                        .suggests(MAP_SUGGESTIONS)
+                        .executes(ctx -> setMap(ctx.getSource(), StringArgumentType.getString(ctx, "map_id")))))
                 .then(Commands.literal("list")
                     .executes(ctx -> listPresets(ctx.getSource())))
                 .then(Commands.literal("debug")
@@ -53,11 +67,19 @@ public final class AiCommands {
         );
     }
 
-    private static int spawn(CommandSourceStack src, String presetId, int countOverride) {
+    private static int spawn(CommandSourceStack src, String presetId, int countOverride, String mapId) {
         AiPreset preset = AiPreset.byId(presetId);
         if (preset == null) {
             src.sendFailure(Component.literal("未知 AI 预设: " + presetId + "，可用: " + String.join(", ", AiPreset.allIds())));
             return 0;
+        }
+        RaidMapProfile map = RaidMapProfile.active();
+        if (mapId != null) {
+            map = RaidMapProfile.byId(mapId);
+            if (map == null) {
+                src.sendFailure(Component.literal("未知地图配置: " + mapId + "，可用: " + String.join(", ", RaidMapProfile.allIds())));
+                return 0;
+            }
         }
         ServerLevel level = src.getLevel();
         Vec3 pos = src.getPosition();
@@ -68,11 +90,34 @@ public final class AiCommands {
                 : Vec3.directionFromRotation(0.0f, src.getEntity().getYRot());
             pos = pos.add(forward.scale(4.5));
         }
-        var spawned = preset.spawn(level, pos, countOverride);
+        var spawned = preset.spawn(level, pos, countOverride, map);
+        final RaidMapProfile usedMap = map;
         src.sendSuccess(() -> Component.literal(
-            String.format("[Deep Combat AI] 已生成 %d 名 [%s]（阵营:%s · 强度:%s · 默契:%s）",
-                spawned.size(), preset.zhTitle(), preset.faction().zhName, preset.tier().badge, preset.cohesion().zhLabel)), true);
+            String.format("[Deep Combat AI] 已生成 %d 名 [%s]（阵营:%s · 强度:%s · 默契:%s · 地图:%s）",
+                spawned.size(), preset.zhTitle(), preset.faction().zhName, preset.tier().badge,
+                preset.cohesion().zhLabel, usedMap.zhName())), true);
         return spawned.size();
+    }
+
+    private static int showMap(CommandSourceStack src) {
+        RaidMapProfile cur = RaidMapProfile.active();
+        src.sendSuccess(() -> Component.literal(
+            String.format("[Deep Combat AI] 当前地图: %s (%s) | 外部通用池曲线: %s | 已注册地图: %s",
+                cur.zhName(), cur.id(), cur.formatCurve(), String.join(", ", RaidMapProfile.allIds()))), false);
+        return 1;
+    }
+
+    private static int setMap(CommandSourceStack src, String mapId) {
+        RaidMapProfile next = RaidMapProfile.byId(mapId);
+        if (next == null) {
+            src.sendFailure(Component.literal("未知地图配置: " + mapId + "，可用: " + String.join(", ", RaidMapProfile.allIds())));
+            return 0;
+        }
+        RaidMapProfile.setActive(next);
+        src.sendSuccess(() -> Component.literal(
+            String.format("[Deep Combat AI] 已切换当前地图至 %s (%s) | 外部池曲线: %s",
+                next.zhName(), next.id(), next.formatCurve())), true);
+        return 1;
     }
 
     private static int listPresets(CommandSourceStack src) {

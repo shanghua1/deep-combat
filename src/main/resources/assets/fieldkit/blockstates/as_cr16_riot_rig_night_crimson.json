@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "fieldkit:block/as_cr16_riot_rig_night_crimson"
+    },
+    "facing=east": {
+      "model": "fieldkit:block/as_cr16_riot_rig_night_crimson",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "fieldkit:block/as_cr16_riot_rig_night_crimson",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "fieldkit:block/as_cr16_riot_rig_night_crimson",
+      "y": 270
+    }
+  }
+}

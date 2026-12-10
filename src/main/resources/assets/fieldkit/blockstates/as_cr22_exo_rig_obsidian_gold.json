@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "fieldkit:block/as_cr22_exo_rig_obsidian_gold"
+    },
+    "facing=east": {
+      "model": "fieldkit:block/as_cr22_exo_rig_obsidian_gold",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "fieldkit:block/as_cr22_exo_rig_obsidian_gold",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "fieldkit:block/as_cr22_exo_rig_obsidian_gold",
+      "y": 270
+    }
+  }
+}
