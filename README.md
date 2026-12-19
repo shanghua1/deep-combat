@@ -9,6 +9,8 @@
 ![TaCZ](https://img.shields.io/badge/TaCZ-1.2.0--hotfix-3B82F6?style=flat-square)
 ![Version](https://img.shields.io/badge/Version-0.5.16-8B5CF6?style=flat-square)
 
+<img src="docs/showcase/faction-hardcases.jpg" alt="深度作战：五款阵营装备箱渲染展示" width="100%"/>
+
 </div>
 
 ---
